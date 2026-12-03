@@ -8,6 +8,12 @@
 <meta name="description" content="NexaPay : prototype de démonstration (paiements simulés).">
 <title>NexaPay</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%230B6B4D%22/%3E%3Cpath%20d%3D%22M14.5%2034V15l18%2018.5V21.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2232.5%22%20cy%3D%2212.6%22%20r%3D%223.6%22%20fill%3D%22%237FE3B6%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NexaPay">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <style>
 /* ---------- NexaPay v3 · merchant app ---------- */
@@ -598,6 +604,12 @@ const DICT = {
 
   'pr.title': ['Profil', 'Profile'], 'pr.shop': ['Boutique', 'Shop'], 'pr.name': ['Nom de la boutique', 'Shop name'], 'pr.city': ['Ville', 'City'],
   'pr.activity': ['Activité', 'Business type'], 'pr.activityPh': ['Vêtements, cosmétiques, traiteur…', 'Clothing, cosmetics, catering…'],
+  'pr.install': ['Installer l’application', 'Install the app'],
+  'pr.installP': ['Ajoutez NexaPay à l’écran d’accueil : elle s’ouvre en plein écran, avec son icône, comme une application.', 'Add NexaPay to your home screen: it opens full screen, with its own icon, like an app.'],
+  'pr.installBtn': ['Installer NexaPay', 'Install NexaPay'],
+  'pr.installIos': ['Sur iPhone : ouvrez cette page dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ».', 'On iPhone: open this page in Safari, tap the Share button, then “Add to Home Screen”.'],
+  'pr.installManual': ['Ouvrez le menu du navigateur (⋮), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».', 'Open the browser menu (⋮), then “Install app” or “Add to Home screen”.'],
+  'pr.installed': ['NexaPay est installée sur cet appareil.', 'NexaPay is installed on this device.'],
   'pr.save': ['Enregistrer', 'Save'], 'pr.saved': ['Profil enregistré', 'Profile saved'], 'pr.lang': ['Langue de l’application', 'App language'],
   'pr.data': ['Données de démonstration', 'Demo data'],
   'pr.seedP': ['Ajoute des produits, des clients et 8 semaines de ventes fictives pour présenter l’analyse et les conseils.', 'Adds products, customers and 8 weeks of made-up sales to show the analysis and advice.'],
@@ -1417,6 +1429,18 @@ VIEWS.client = id => {
 };
 
 /* ----- profile ----- */
+function installState() {
+  if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) return 'done';
+  if (S.installEvt) return 'prompt';
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'ios' : 'manual';
+}
+function installSheet() {
+  const st = installState();
+  if (st === 'done') return `<p class="cap">${T('pr.installed')}</p>`;
+  return `<p class="cap">${T('pr.installP')}</p>` + (st === 'prompt'
+    ? `<button class="btn block mt8" data-act="install">${ic('plus', 18, 2)}${T('pr.installBtn')}</button>`
+    : `<p class="cap">${T(st === 'ios' ? 'pr.installIos' : 'pr.installManual')}</p>`);
+}
 VIEWS.profile = () => {
   const p = S.profile;
   return `<h1>${T('pr.title')}</h1>
@@ -1428,6 +1452,7 @@ VIEWS.profile = () => {
       <button class="btn block mt16" data-act="save-profile">${T('pr.save')}</button></div>
     <div class="sheet"><div class="label" id="l-l">${T('pr.lang')}</div>
       <div class="seg" role="group" aria-labelledby="l-l"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">English</button></div></div>
+    <div class="sheet"><h2>${T('pr.install')}</h2>${installSheet()}</div>
     <div class="sheet"><h2>${T('pr.data')}</h2><p class="cap">${T('pr.seedP')}</p>
       <button class="btn sec block mt8" data-act="seed">${T('pr.seed')}</button><p class="cap">${T('pr.fake')}</p>
       <hr style="border:0;border-top:1px solid var(--line-2);margin:16px 0">
@@ -1937,6 +1962,7 @@ document.addEventListener('click', async e => {
       if (S.orders.length || S.products.length) confirmSheet(t('pr.seedReplace'), t('pr.seedYes'), seedDemo);
       else seedDemo();
       break;
+    case 'install': if (S.installEvt) { const ev = S.installEvt; S.installEvt = null; ev.prompt(); try { await ev.userChoice; } catch (_) { /* dismissed */ } render(); } break;
     case 'wipe': confirmSheet(t('pr.wipeConfirm'), t('pr.wipeYes'), async () => {
       const { error } = await sb.rpc('wipe_my_data');
       if (error) return toast(errMsg(error), '', { icon: 'alert' });
@@ -2001,6 +2027,13 @@ setInterval(sweepExpired, 20000);
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && S.user && S.loaded) { try { await loadAll(); sweepExpired(); softRender(); } catch (_) { /* offline */ } }
 });
+
+/* ----- install (PWA) ----- */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installEvt = e; if (S.user && route().name === 'profile') render(); });
+window.addEventListener('appinstalled', () => { S.installEvt = null; if (S.user && route().name === 'profile') render(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => { /* app still works without it */ }));
+}
 
 /* ----- boot ----- */
 async function start(session) {
