@@ -1,7 +1,7 @@
 {
   "name": "NexaPay",
   "short_name": "NexaPay",
-  "description": "Prototype de démonstration : suivi des commandes et analyse financière automatique (paiements simulés).",
+  "description": "Prototype de démonstration : factures, paiements rapides, analyse financière automatique et dossier de revenus (paiements simulés).",
   "lang": "fr",
   "id": "./index.html",
   "start_url": "./index.html",

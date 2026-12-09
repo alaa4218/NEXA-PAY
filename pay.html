@@ -96,6 +96,12 @@ details.demo-opts .btn{margin-top:10px;min-height:44px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path{stroke-dashoffset:0}}
 
 .nobr{white-space:nowrap}
+.doc-kind{margin:0 0 12px;font-size:13px;font-weight:600;color:#0B6B4D;letter-spacing:.01em}
+.vt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.vt th,.vt td{padding:6px 2px;border-top:1px solid #ECF0EE;text-align:left}
+.vt th{font-weight:600;color:#52605A;font-size:12px}
+.vt .n{text-align:right;font-variant-numeric:tabular-nums}
+.result .lines{text-align:left;margin-top:16px}
 
 </style>
 </head>
@@ -108,11 +114,12 @@ details.demo-opts .btn{margin-top:10px;min-height:44px;font-size:14px}
 <script>
 (() => {
 'use strict';
-/* ---------- NexaPay v3 · public payment page (simulation) ---------- */
+/* ---------- NexaPay v4 · public payment page (simulation) ---------- */
 const SUPABASE_URL = 'https://dolcwgdhmbnnulxfvxkd.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbGN3Z2RobWJubnVseGZ2eGtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzg1NDgsImV4cCI6MjExMDk1NDU0OH0.qIvDMDd5E0PWH6PMx6nXOJp6hzbx-4T_fnmrMrT917M';
 const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
 const code = new URLSearchParams(location.search).get('c') || '';
+const rcode = new URLSearchParams(location.search).get('r') || '';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } } };
@@ -144,6 +151,30 @@ const D = {
   'reason.price': ['Le prix est trop élevé', 'The price is too high'], 'reason.changed_mind': ['J’ai changé d’avis', 'I changed my mind'],
   'reason.delivery': ['Le délai de livraison est trop long', 'Delivery takes too long'], 'reason.not_as_described': ['Le produit ne correspond pas à la description', 'The item isn’t as described'],
   'reason.found_elsewhere': ['J’ai trouvé ailleurs', 'I found it elsewhere'], 'reason.other': ['Autre raison', 'Another reason'],
+  'v.banner': ['Démonstration : données fictives, ce dossier n’a aucune valeur.', 'Demo: made-up data, this file has no value.'],
+  'v.badge': ['Vérification NexaPay', 'NexaPay verification'], 'v.title': ['Vérification d’un dossier de revenus', 'Income file verification'],
+  'v.valid': ['Dossier valide', 'Valid file'], 'v.validP': ['Chiffres calculés par NexaPay le {d}, au moment où le titulaire a partagé son dossier. Comparez-les avec le PDF reçu.', 'Figures computed by NexaPay on {d}, when the holder shared the file. Compare them with the PDF you received.'],
+  'v.revoked': ['Dossier révoqué', 'File revoked'], 'v.revokedP': ['Le titulaire a retiré son accord : les chiffres ne sont plus consultables.', 'The holder withdrew consent: the figures can no longer be viewed.'],
+  'v.expired': ['Lien expiré', 'Link expired'], 'v.expiredP': ['Ce lien de vérification a expiré le {d}. Demandez un nouveau dossier au titulaire.', 'This verification link expired on {d}. Ask the holder for a new file.'],
+  'v.notfound': ['Dossier introuvable', 'File not found'], 'v.notfoundP': ['Vérifiez le lien ou le QR reçu.', 'Check the link or QR code you received.'],
+  'v.holder': ['Titulaire', 'Holder'], 'v.activity': ['Activité', 'Business'], 'v.issued': ['Établi le', 'Issued on'], 'v.until': ['Vérifiable jusqu’au', 'Can be checked until'],
+  'v.period': ['Période', 'Period'], 'v.periodV': ['{a} – {b} ({n} mois complets)', '{a} – {b} ({n} full months)'], 'v.score': ['Score de fiabilité', 'Reliability score'],
+  'v.avg': ['Revenu moyen par mois', 'Average monthly income'], 'v.total': ['Total sur la période', 'Total for the period'], 'v.verified': ['Part vérifiée', 'Verified share'],
+  'v.active': ['Mois avec revenus', 'Months with income'], 'v.of': ['{a} sur {n}', '{a} of {n}'], 'v.collect': ['Factures payées', 'Invoices paid'],
+  'v.overdue': ['Factures impayées en retard', 'Unpaid late invoices'], 'v.delay': ['Délai moyen de paiement', 'Average time to get paid'], 'v.days': ['{n} jours', '{n} days'],
+  'v.clients': ['Clients payants', 'Paying customers'], 'v.top': ['Part du principal client', 'Share of the biggest customer'],
+  'v.month': ['Mois', 'Month'], 'v.ver': ['Vérifiés', 'Verified'], 'v.dec': ['Déclarés', 'Declared'], 'v.monthly': ['Revenus par mois', 'Income per month'],
+  'v.def': ['Vérifié : payé par un lien NexaPay. Déclaré : marqué payé à la main par le titulaire ; NexaPay ne peut pas le vérifier.', 'Verified: paid through a NexaPay link. Declared: marked paid by hand by the holder; NexaPay cannot verify it.'],
+  'v.role': ['NexaPay résume l’historique de paiements enregistré dans l’application. NexaPay ne prête pas d’argent et ne décide pas d’un crédit.', 'NexaPay summarises the payment history recorded in the app. NexaPay doesn’t lend money and doesn’t decide on credit.'],
+  'v.demo': ['Prototype : paiements simulés, données fictives. Ce dossier n’a aucune valeur.', 'Prototype: simulated payments, made-up data. This file has no value.'],
+  'v.type.freelance': ['Freelance', 'Freelancer'], 'v.type.services': ['Prestataire de services', 'Service provider'], 'v.type.digital': ['Produits numériques', 'Digital products'], 'v.type.shop': ['Commerce', 'Shop'],
+  phoneHintInv: ['Pour que {shop} puisse vous recontacter au sujet de cette facture.', 'So {shop} can contact you about this invoice.'],
+  invoice: ['Facture', 'Invoice'], billed: ['Facturé à', 'Billed to'], service: ['Prestation', 'Service'],
+  dueOn: ['À régler avant le {d}', 'Due by {d}'], dueLate: ['Échéance dépassée le {d}. Vous pouvez toujours régler cette facture.', 'Due date passed on {d}. You can still pay this invoice.'],
+  quickT: ['Paiement sur place', 'On-the-spot payment'],
+  'r.canceledM.t': ['Demande annulée', 'Request canceled'], 'r.canceledM.p': ['{shop} a annulé cette demande de paiement. Contactez-le si besoin.', '{shop} canceled this payment request. Contact them if needed.'],
+  'r.settled.t': ['Déjà réglé', 'Already settled'], 'r.settled.p': ['{shop} a enregistré ce règlement. Aucun paiement n’est demandé sur cette page.', '{shop} has recorded this payment. Nothing to pay on this page.'],
+  'u.hour': ['{n} h', '{n} h'], 'u.day': ['{n} j', '{n} d'], 'u.month': ['{n} mois', '{n} mo'],
 };
 const t = (k, v) => {
   let s = (D[k] || [k, k])[LANG === 'en' ? 1 : 0];
@@ -175,28 +206,36 @@ let R = null, offset = 0, form = { name: '', phone: '', consent: false }, busy =
 
 function chrome() {
   document.documentElement.lang = LANG;
-  $('#demo').textContent = t('demo');
-  $('#secure').innerHTML = ic(I.lock, 14, 2) + T('secure');
+  $('#demo').textContent = t(rcode ? 'v.banner' : 'demo');
+  $('#secure').innerHTML = rcode ? ic(I.check, 14, 2) + T('v.badge') : ic(I.lock, 14, 2) + T('secure');
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === LANG)));
 }
+const dateOnly = v => new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(v));
+const qtyTxt = r => (['hour', 'day', 'month'].includes(r.unit) ? t('u.' + r.unit, { n: r.quantity }) : '× ' + r.quantity);
 function summary(r) {
-  const shop = r.merchant_name;
-  return `<section class="card" aria-label="${esc(shop)}"><div class="merchant"><span class="mav">${esc(shop.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>
+  const shop = r.merchant_name, inv = r.kind === 'invoice';
+  const late = inv && r.due_at && Date.parse(r.due_at) < Date.now() + offset;
+  const head = inv ? `<p class="doc-kind">${T('invoice')} ${esc(r.ref_no)}</p>` : r.kind === 'quick' ? `<p class="doc-kind">${T('quickT')}</p>` : '';
+  const when = r.status !== 'pending' ? '' : inv ? `<div class="timer${late ? '' : ' calm'}">${ic(I.clock, 16, 2)}<span>${T(late ? 'dueLate' : 'dueOn', { d: dateOnly(r.due_at) })}</span></div>`
+    : r.expires_at ? `<div class="timer" id="timer">${ic(I.clock, 16, 2)}<span id="cd"></span></div>` : `<div class="timer calm">${ic(I.clock, 16, 2)}${T('noLimit')}</div>`;
+  return `<section class="card" aria-label="${esc(shop)}">${head}<div class="merchant"><span class="mav">${esc(shop.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>
     <div><b>${esc(shop)}</b>${r.merchant_city ? `<span>${esc(r.merchant_city)}</span>` : ''}</div></div>
-    <dl class="lines"><div class="line item"><dt>${esc(r.product_name)}</dt><dd>× ${r.quantity}</dd></div>
+    <dl class="lines"><div class="line item"><dt>${esc(r.product_name)}</dt><dd>${r.kind === 'quick' && r.quantity === 1 ? '' : esc(qtyTxt(r))}</dd></div>
       ${r.description ? `<div class="line"><dt>${esc(r.description)}</dt><dd></dd></div>` : ''}
+      ${inv && r.billed_to ? `<div class="line"><dt>${T('billed')}</dt><dd>${esc(r.billed_to)}</dd></div>` : ''}
       <div class="line"><dt>${T('ref')}</dt><dd>${esc(r.ref_no)}</dd></div></dl>
     <div class="total"><span>${T('total')}</span><b>${money(r.amount)}</b></div>
-    ${r.status === 'pending' ? (r.expires_at ? `<div class="timer" id="timer">${ic(I.clock, 16, 2)}<span id="cd"></span></div>` : `<div class="timer calm">${ic(I.clock, 16, 2)}${T('noLimit')}</div>`) : ''}</section>`;
+    ${when}</section>`;
 }
 function checkout(r) {
   const shop = r.merchant_name;
+  if (!form.name && r.billed_to) form.name = r.billed_to;
   $('#main').innerHTML = summary(r) + `
   <section class="card"><h2>${T('you')}</h2>
     <div class="field"><label for="f-name">${T('name')} <span class="req" aria-hidden="true">*</span></label>
       <input class="input" id="f-name" maxlength="80" autocomplete="name" placeholder="${T('namePh')}" value="${esc(form.name)}" aria-required="true"><div class="err" id="e-name" role="alert"></div></div>
     <div class="field"><label for="f-phone">${T('phone')}</label>
-      <input class="input" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0550 12 34 56" value="${esc(form.phone)}"><div class="hint">${T('phoneHint', { shop })}</div><div class="err" id="e-phone" role="alert"></div></div>
+      <input class="input" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0550 12 34 56" value="${esc(form.phone)}"><div class="hint">${T(r.kind === 'invoice' ? 'phoneHintInv' : 'phoneHint', { shop })}</div><div class="err" id="e-phone" role="alert"></div></div>
     <label class="check"><input type="checkbox" id="f-consent" ${form.consent ? 'checked' : ''}><span>${T('consent', { shop })}</span></label><div class="err" id="e-consent" role="alert"></div>
   </section>
   <section class="card"><h2>${T('card')}</h2>
@@ -208,7 +247,7 @@ function checkout(r) {
   </section>
   <div class="err" id="e-global" role="alert" style="text-align:center;margin-top:12px"></div>
   <div class="actions"><button class="btn" id="b-pay" type="button">${T('pay', { amount: money(r.amount) })}</button>
-    <button class="btn ghost" id="b-cancel" type="button">${T('cancel')}</button></div>
+    ${r.kind === 'order' || !r.kind ? `<button class="btn ghost" id="b-cancel" type="button">${T('cancel')}</button>` : ''}</div>
   <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div>
     <details class="demo-opts"><summary>${ic(I.chev, 14, 2)}${T('demoOpts')}</summary><button class="btn sec" id="b-decline" type="button">${T('decline')}</button></details></div>`;
   $('#f-name').addEventListener('input', e => { form.name = e.target.value; $('#c-holder').value = form.name.toUpperCase(); $('#e-name').textContent = ''; });
@@ -216,7 +255,7 @@ function checkout(r) {
   $('#f-consent').addEventListener('change', e => { form.consent = e.target.checked; $('#e-consent').textContent = ''; });
   $('#b-pay').addEventListener('click', () => submit('pay'));
   $('#b-decline').addEventListener('click', () => submit('decline'));
-  $('#b-cancel').addEventListener('click', openCancel);
+  if ($('#b-cancel')) $('#b-cancel').addEventListener('click', openCancel);
   tick();
 }
 function validate() {
@@ -275,9 +314,9 @@ function openCancel() {
 function result(r) {
   clearInterval(timer);
   const shop = r ? r.merchant_name : '';
-  const key = !r ? 'notfound' : r.status;
-  const look = { paid: ['ok', I.check], failed: ['bad', I.x], canceled: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search] }[key];
-  const rows = r ? [[t('merchant'), shop], [t('item'), r.product_name + (r.quantity > 1 ? ' × ' + r.quantity : '')], [t('ref'), r.ref_no], [t('amount'), money(r.amount)],
+  const key = !r ? 'notfound' : r.status === 'paid' && r.paid_online === false ? 'settled' : r.status === 'canceled' && r.canceled_by === 'merchant' ? 'canceledM' : r.status;
+  const look = { paid: ['ok', I.check], settled: ['ok', I.check], canceledM: ['muted', I.ban], failed: ['bad', I.x], canceled: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search] }[key];
+  const rows = r ? [[t('merchant'), shop], [t(r.kind === 'invoice' ? 'service' : 'item'), r.product_name + (r.quantity > 1 ? ' ' + qtyTxt(r) : '')], [t('ref'), r.ref_no], [t('amount'), money(r.amount)],
     r.resolved_at ? [t('date'), when(r.resolved_at)] : null, r.status === 'paid' && r.customer_name ? [t('paidBy'), r.customer_name] : null].filter(Boolean) : [];
   $('#main').innerHTML = `<section class="card result"><div class="badge ${look[0]}${key === 'paid' ? ' draw' : ''}">${ic(look[1], 32, 2.2)}</div>
     <h1>${T('r.' + key + '.t')}</h1><p>${T('r.' + key + '.p', { shop })}</p>
@@ -300,7 +339,45 @@ function tick() {
   paint();
   timer = setInterval(paint, 1000);
 }
-function draw() { chrome(); if (!R || R.status !== 'pending') result(R); else checkout(R); }
+function draw() { chrome(); if (rcode) { report(V); return; } if (!R || R.status !== 'pending') result(R); else checkout(R); }
+
+/* ----- income file verification (bank side) ----- */
+let V = null;
+const pctF = x => new Intl.NumberFormat(LOC(), { style: 'percent', maximumFractionDigits: 0 }).format(Number(x));
+const monthF = (ym, o) => { const [y, m] = String(ym).split('-').map(Number); const v = new Intl.DateTimeFormat(LOC(), o || { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1)); return v[0].toUpperCase() + v.slice(1); };
+function report(v) {
+  const st = !v ? 'notfound' : v.status;
+  const look = { valid: ['ok', I.check], revoked: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search] }[st];
+  const s = v && v.snapshot;
+  let body = '';
+  if (s) {
+    const sc = s.score || {}, inv = s.invoices || {}, cl = s.clients || {};
+    const rows = [[t('v.holder'), v.holder], v.activity || v.business_type ? [t('v.activity'), [v.activity, v.business_type ? t('v.type.' + v.business_type) : ''].filter(Boolean).join(' · ')] : null,
+      [t('v.issued'), when(v.created_at)], [t('v.until'), when(v.expires_at)],
+      [t('v.period'), t('v.periodV', { a: monthF(String(s.from).slice(0, 7)), b: monthF(String(s.to).slice(0, 7)), n: s.months })]].filter(Boolean);
+    const figs = [[t('v.score'), sc.total == null ? '—' : sc.total + ' / 100'], [t('v.avg'), money(s.avg_month)], [t('v.total'), money(s.total)],
+      [t('v.verified'), s.verified_share == null ? '—' : pctF(s.verified_share)], [t('v.active'), t('v.of', { a: s.active_months, n: s.months })],
+      [t('v.collect'), inv.paid_rate == null ? '—' : pctF(inv.paid_rate)], [t('v.overdue'), inv.n_overdue ? inv.n_overdue + ' (' + money(inv.overdue_amount) + ')' : '0'],
+      [t('v.delay'), inv.avg_delay_days == null ? '—' : t('v.days', { n: Math.round(Number(inv.avg_delay_days)) })],
+      [t('v.clients'), String(cl.n || 0)], [t('v.top'), cl.top_share == null ? '—' : pctF(cl.top_share)]];
+    const months = (s.monthly || []).map(m => `<tr><td>${esc(monthF(m.month))}</td><td class="n">${money(m.verified)}</td><td class="n">${money(m.declared)}</td></tr>`).join('');
+    body = `<dl class="lines">${rows.map(([k, x]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></section>
+      <section class="card"><dl class="lines">${figs.map(([k, x]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></section>
+      <section class="card"><h2>${T('v.monthly')}</h2><table class="vt"><thead><tr><th>${T('v.month')}</th><th class="n">${T('v.ver')}</th><th class="n">${T('v.dec')}</th></tr></thead><tbody>${months}</tbody></table>
+      <p class="note">${ic(I.info, 16, 2)}<span>${T('v.def')}</span></p>`;
+  }
+  $('#main').innerHTML = `<section class="card result"><p class="doc-kind">${T('v.title')}</p><div class="badge ${look[0]}">${ic(look[1], 32, 2.2)}</div>
+    <h1>${T('v.' + st)}</h1><p>${T('v.' + st + 'P', { d: v ? when(st === 'expired' ? v.expires_at : v.created_at) : '' })}</p>${s ? '' : '</section>'}
+    ${body}${s ? '</section>' : ''}
+    <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('v.role')}</div><div style="margin-top:6px"><b>${T('v.demo')}</b></div></div>`;
+}
+async function loadReport() {
+  if (!/^[0-9a-f]{32}$/.test(rcode)) { V = null; draw(); return; }
+  const { data, error } = await sb.rpc('get_income_report', { p_code: rcode });
+  if (error) { $('#main').innerHTML = `<section class="card result"><div class="badge muted">${ic(I.info, 32, 2.2)}</div><p>${T('err.net')}</p></section>`; return; }
+  V = data || null;
+  draw();
+}
 async function load(track) {
   if (!/^[0-9a-f]{32}$/.test(code)) { R = null; draw(); return; }
   const { data, error } = await sb.rpc('get_order', { p_code: code, p_track: track });
@@ -314,7 +391,7 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
   if (R && R.status === 'pending') { const n = $('#f-name'); if (n) form.name = n.value; }
   draw();
 }));
-if (!sb) { chrome(); $('#main').innerHTML = `<section class="card result"><p>${T('err.net')}</p></section>`; } else { chrome(); load(true); }
+if (!sb) { chrome(); $('#main').innerHTML = `<section class="card result"><p>${T('err.net')}</p></section>`; } else { chrome(); if (rcode) loadReport(); else load(true); }
 
 })();
 </script>
