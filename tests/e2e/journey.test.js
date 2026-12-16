@@ -7,6 +7,7 @@
 // Screenshots: tests/e2e/shots/
 const { chromium } = require('playwright');
 const fs = require('fs');
+const crypto = require('crypto');
 const path = require('path');
 const { startServer } = require('./server');
 const { makeDb, attachMocks } = require('./mock-backend');
@@ -19,13 +20,18 @@ const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: '
 async function run({ scenario, lang }) {
   const db = makeDb(scenario);
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR' });
+  const noVibrate = scenario === 'shop' && lang === 'en';
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
+    reducedMotion: noVibrate ? 'reduce' : 'no-preference' });
+  await ctx.addInitScript(noVibrate
+    ? () => { delete Navigator.prototype.vibrate; }
+    : () => { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: () => { window.__vibrated = true; return true; } }); });
   const errors = [];
   const watch = (page, name) => {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
     page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message}`));
   };
-  await attachMocks(ctx, db);
+  const { pushRealtime } = await attachMocks(ctx, db);
 
   const page = await ctx.newPage(); watch(page, 'app');
   const shots = [];
@@ -104,6 +110,19 @@ async function run({ scenario, lang }) {
     await shot('clients-empty');
     await page.click('#more-btn');
     await check('no overflow (new account)', noOverflow);
+    await check('long shop name fits', async () => {
+      await go('nav.menu a[href="#profile"]', '#profile');
+      await page.fill('#p-name', 'Alimentation générale et quincaillerie des frères Benyahia, Oran');
+      await page.click('[data-act="save-profile"]');
+      await page.waitForTimeout(200);
+      await go('#tabs a[href="#new"]', '#new');
+      await keys(['1', '5', '0', '0']);
+      await page.click('[data-act="create"]');
+      await page.waitForFunction(() => location.hash.startsWith('#qr/'));
+      await page.waitForSelector('.qr-card', { timeout: 4000 });
+      await noOverflow();
+    });
+    await shot('qr-long-name');
     return;
   }
 
@@ -239,7 +258,20 @@ async function run({ scenario, lang }) {
   await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
   await check('QR shown, step 2 active', async () => { await page.waitForSelector('.qr-box svg'); await expectText('.stepbar li.on', /2/); await expectText('#view', FR ? /Montrez ce QR au client/ : /Show this QR code to the customer/); });
   await check('QR: no overflow', noOverflow);
+  await check('QR is full screen', async () => {
+    await page.waitForSelector('.qr-card svg', { timeout: 4000 });
+    const r = await page.evaluate(() => ({ top: getComputedStyle(document.querySelector('.top')).display, tabs: getComputedStyle(document.querySelector('#tabs')).display }));
+    if (r.top !== 'none' || r.tabs !== 'none') throw new Error(JSON.stringify(r));
+    await expectText('#view', /Épicerie Amel[\s\S]*1[\s\u202f\u00a0,]?500/);
+  });
   await shot('getpaid-step2-qr');
+  await check('back from QR restores tabs', async () => {
+    await page.goBack(); await page.waitForFunction(() => location.hash.startsWith('#new'));
+    const d = await page.evaluate(() => getComputedStyle(document.querySelector('#tabs')).display);
+    if (d === 'none') throw new Error('tabs still hidden');
+    await page.goForward(); await page.waitForFunction(() => location.hash.startsWith('#qr/'));
+    await page.waitForSelector('[data-act="copy"]');
+  });
 
   // ---- customer scans: pay.html on a second phone
   const code = await page.locator('[data-act="copy"]').first().getAttribute('data-url');
@@ -267,13 +299,28 @@ async function run({ scenario, lang }) {
   await check('pay.html: green "Paiement reçu"', async () => { await expectText('.result h1', FR ? /Paiement reçu/ : /Payment received/, cust); const c = await cust.locator('.result h1').getAttribute('class'); if (!/ok/.test(c)) throw new Error(c); });
   await cust.screenshot({ path: path.join(OUT, `${lang}-pay-2-received.png`), fullPage: true });
   // ---- merchant sees it live
-  await check('merchant QR screen turns to paid live', async () => { await page.waitForSelector('.st.paid, .live.paid, .live .st.paid', { timeout: 6000 }); });
+  await check(FR ? 'paid moment' : 'paid without vibrate API', async () => {
+    await page.waitForSelector('.paid-screen.celebrate', { timeout: 6000 }).catch(async () => {
+      const st = await page.evaluate(() => ({ hash: location.hash, paid: (document.querySelector('.paid-screen') || {}).className || 'none', vis: document.visibilityState, active: document.activeElement && document.activeElement.tagName }));
+      throw new Error('no celebration: ' + JSON.stringify(st));
+    });
+    await expectText('.paid-screen', FR ? /Paiement reçu[\s\S]*1[\s\u202f\u00a0]?500/ : /Payment received[\s\S]*1,500/);
+    const r = await page.evaluate(() => { const pth = document.querySelector('.paid-screen .check path'); return { vib: window.__vibrated === true, anim: pth ? getComputedStyle(pth).animationName : 'no check path' }; });
+    if (FR && (!r.vib || r.anim === 'none')) throw new Error(JSON.stringify(r));
+    if (!FR && errors.some(e => e.includes('pageerror'))) throw new Error(errors.join(' | '));
+  });
+  if (!FR) {
+    await check('reduced motion', async () => {
+      const a = await page.evaluate(() => { const pth = document.querySelector('.paid-screen .check path'); return pth ? getComputedStyle(pth).animationName : 'no check path'; });
+      if (a !== 'none') throw new Error(a);
+    });
+  }
   await shot('qr-paid-live');
   await check('pay.html: no overflow', async () => { const w = await cust.evaluate(() => document.documentElement.scrollWidth); if (w > 390) throw new Error(w); });
   await cust.close();
 
   // ---- Get paid with a product + options (invoice needs a customer)
-  await page.click('#tabs a[href="#new"]');
+  await page.click('.paid-screen a[href="#new"]');
   await page.waitForSelector('#d-amount');
   await check('product then keypad', async () => {
     await page.locator('.pchip', { hasText: 'Huile' }).click({ timeout: 4000 });
@@ -319,20 +366,46 @@ async function run({ scenario, lang }) {
   await page.locator('[data-cpick]').first().click();
   await page.click('[data-act="create"]');
   await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
-  await check('invoice created (FAC-)', async () => { await expectText('#view .back', /FAC-/); });
+  await check('invoice created (FAC-)', async () => { await expectText('#view .qr-top', /FAC-/); });
   // mark paid by hand
   await page.click('[data-act="mark-paid"]');
   await page.click('[data-mp="transfer"]');
   await page.click('#mp-go');
-  await check('mark as paid by hand', async () => { await page.waitForSelector('.live.paid', { timeout: 5000 }); });
+  await check('mark as paid by hand', async () => {
+    await page.waitForSelector('.paid-screen', { timeout: 5000 });
+    await expectText('.paid-screen', FR ? /Paiement enregistré/ : /Payment recorded/);
+  });
   await shot('invoice-paid');
 
   // ---- History
+  await go('.paid-screen .close', '#home');
   await go('#tabs a[href="#sales"]', '#sales');
   await page.click('[data-act="sales-f"][data-f="all"]');
   await check('history lists payments with status colours', async () => { await page.waitForSelector('#view .st.paid'); await page.waitForSelector('#view .st.late, #view .st.pending'); });
   await check('history: no overflow', noOverflow);
   await shot('history');
+  await check('no takeover for another order', async () => {
+    const o = db.orders.find(x => x.status === 'pending' && x.kind === 'order');
+    Object.assign(o, { status: 'paid', method: 'card_simulation', resolved_at: new Date().toISOString() });
+    pushRealtime('orders', 'UPDATE', o);
+    pushRealtime('notifications', 'INSERT', { id: crypto.randomUUID(), merchant_id: o.merchant_id, type: 'paid', order_id: o.id, product_id: null,
+      data: { ref: o.ref_no, amount: o.amount, customer: o.customer_name }, read_at: null, created_at: new Date().toISOString() });
+    await page.waitForSelector(`.toast:has-text("${o.ref_no}")`, { timeout: 4000 });
+    if (await page.locator('.paid-screen').count()) throw new Error('full-screen takeover');
+    if (!(await page.evaluate(() => location.hash === '#sales'))) throw new Error('left the history');
+  });
+  await check('long amount fits on QR', async () => {
+    await go('#tabs a[href="#new"]', '#new');
+    await keys(Array(9).fill('9'));
+    await page.click('[data-act="create"]');
+    await page.waitForFunction(() => location.hash.startsWith('#qr/'));
+    await page.waitForSelector('.qr-amount', { timeout: 4000 });
+    const r = await page.evaluate(() => { const e = document.querySelector('.qr-amount'); return { sw: e.scrollWidth, cw: e.clientWidth }; });
+    if (r.sw > r.cw) throw new Error(JSON.stringify(r));
+    await noOverflow();
+  });
+  await shot('qr-long-amount');
+  await go('.qr-top .close', '#home');
 
   // ---- Plus menu: every tool still there
   await page.click('#more-btn');
