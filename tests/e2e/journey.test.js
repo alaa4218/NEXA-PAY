@@ -525,9 +525,15 @@ async function run({ scenario, lang }) {
   await check('logout returns to sign-in', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
 
   // service worker installed with the current version
-  await check('service worker v5 active', async () => {
-    const v = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return r && (r.active || r.waiting || r.installing) ? (await caches.keys()).join(',') : 'none'; });
-    if (!/nexapay-v5-1/.test(v)) throw new Error(v);
+  await check('service worker v6 active', async () => {
+    const r = await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
+      const keys = await caches.keys();
+      const c = keys.includes('nexapay-v6-1') ? await caches.open('nexapay-v6-1') : null;
+      return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
+    });
+    if (!/nexapay-v6-1/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
   });
   };
   try { await body(); } catch (e) { ok.push('FAIL flow stopped — ' + e.message.split('\n')[0]); }
