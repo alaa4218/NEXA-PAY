@@ -50,6 +50,7 @@ svg{flex:none}
 /* money figures: the wide cut of Readex Pro (HEXP axis) is the app's typographic signature */
 .fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--sh-card)}
+.fit{white-space:nowrap}
 
 /* ---------- frame ---------- */
 .app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
@@ -401,17 +402,34 @@ ul.plain li svg{color:var(--brand);margin-top:2px}
 .more-btn[aria-current="page"]{color:#fff;background:var(--brand)}
 .more-btn .count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-full);background:var(--bad);color:#fff;
   font-size:12px;font-weight:700;line-height:18px;text-align:center;border:2px solid var(--paper)}
-.hello{font-size:24px;margin:6px 0 4px}
-.hm{display:block;border-radius:var(--r-sheet);padding:18px;margin-top:12px;text-decoration:none;color:var(--ink)}
-.hm-k{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
-.hm-v{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums}
-.hm-s{font-size:17px;margin-top:6px}
-.hm-tip{font-size:15px;color:var(--ink-2);margin-top:8px}
-.hm-paid{background:var(--ok-bg)}.hm-paid .hm-k{color:var(--ok)}
-.hm-wait{background:var(--warn-bg)}.hm-wait .hm-k{color:var(--warn)}
-.hm-wait .go{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}
-.hm-late{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--bad);font-weight:600;font-size:15px;background:var(--surface);border-radius:var(--r-full);padding:6px 12px}
-.getpaid{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:80px;margin-top:18px;border-radius:22px;background:var(--brand);color:#fff;
+.hello{font-size:22px;margin:4px 0 0}
+/* home: a flex column, so the big button sits low, near the thumb */
+.view.home{display:flex;flex-direction:column;min-height:calc(100dvh - 64px - env(safe-area-inset-top,0px))}
+.view.home .getpaid{margin-top:auto}
+.view.home .wait-card{margin-bottom:18px}
+/* money card: the deep green hero, today's total in the wide figures, and the week drawn as 7 bars */
+.money{background:var(--pine);color:#fff;border-radius:var(--r-hero);padding:20px 20px 16px;margin-top:12px}
+.money-k{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--mint)}
+.money-v{font-size:46px;line-height:1.05;margin-top:8px;color:#fff}
+.week{display:block;width:100%;height:auto;margin-top:14px;overflow:visible}
+.week .track{fill:rgba(127,227,182,.12)}
+.week .bar{fill:rgba(127,227,182,.5)}
+.week .bar.today{fill:var(--mint)}
+.week text{font:600 13px var(--font);fill:#A9CBBE;text-anchor:middle}
+.week text.today{fill:#fff}
+.money-week{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:16px;color:#CFE6DC}
+.money-week b{font-size:20px;color:#fff}
+.money-tip{margin:10px 0 0;font-size:15px;color:#CFE6DC}
+/* waiting card: white, with an orange edge; late invoices in red */
+.wait-card{display:block;position:relative;overflow:hidden;margin-top:12px;padding:16px 18px 16px 24px;color:var(--ink);text-decoration:none}
+.wait-card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:6px;background:var(--warn-edge)}
+.wait-card.none::before{background:var(--line)}
+.wait-k{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:var(--warn)}
+.wait-go{display:inline-flex;align-items:center;gap:2px;color:var(--brand);font-weight:600}
+.wait-v{font-size:32px;line-height:1.1;margin-top:6px}
+.wait-s{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:6px;font-size:16px;color:var(--ink-2)}
+.tag-late{display:inline-flex;align-items:center;gap:6px;color:var(--bad);background:var(--bad-bg);font-weight:600;font-size:14px;border-radius:var(--r-full);padding:4px 10px}
+.getpaid{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:80px;margin-top:18px;border-radius:24px;background:var(--brand);color:#fff;
   font-size:24px;font-weight:700;text-decoration:none;box-shadow:var(--sh-cta)}
 .getpaid:active{background:var(--brand-press)}
 .getpaid-hint{text-align:center;font-size:15px;color:var(--ink-2);margin:10px 0 0}
@@ -487,6 +505,7 @@ const DICT = {
   'home.then': ['À regarder en premier : {a}', 'First thing to look at: {a}'],
   'home.seeAdvice': ['Voir les conseils', 'See advice'], 'home.newSale': ['Nouvel encaissement', 'Get paid again'],
   'home.moneyAria': ['Argent reçu', 'Money received'], 'home.today': ['Reçu aujourd’hui', 'Received today'], 'home.week': ['Cette semaine : {a}', 'This week: {a}'],
+  'home.byDay': ['Encaissé chaque jour cette semaine', 'Received each day this week'], 'home.weekL': ['Cette semaine', 'This week'],
   'home.firstTip': ['Pas encore de paiement. Touchez « Encaisser » pour commencer.', 'No payments yet. Tap “Get paid” to start.'],
   'home.waiting': ['Paiements en attente', 'Payments waiting'], 'home.waitN': [['{n} paiement', '{n} paiements'], ['{n} payment', '{n} payments']],
   'home.waitNone': ['Aucun paiement en attente.', 'No payments waiting.'], 'home.waitSee': ['Voir', 'See'],
@@ -1569,33 +1588,64 @@ function scoreCard(sc, sp, prefix) {
 }
 /* screens that live under the "Plus" menu start with a way back to it */
 function backMore() { return `<button class="back" data-act="go" data-href="#more">${ic('chevL', 18)}${T('nav.more')}</button>`; }
+/* shrinks a money figure (class "fit") until it fits on one line: long amounts, "DZD 25,000" vs "25 000 DZD" */
+function fitFigure(el, min = 24) {
+  if (!el) return;
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > min) { size -= 2; el.style.fontSize = size + 'px'; }
+}
+const fitAll = root => $$('.fit', root || document).forEach(el => fitFigure(el));
 function emptyState(icon, title, text, actions) {
   return `<div class="empty"><div class="ic">${ic(icon, 26)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${actions || ''}</div>`;
 }
 
 /* ----- home: only three things: money received, payments waiting, one big "get paid" button ----- */
+/* this week, Monday to Sunday: what was paid each day (by payment time) */
+function weekBars(now = Date.now()) {
+  const d0 = new Date(now); d0.setHours(0, 0, 0, 0);
+  const mon = new Date(d0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const paid = S.orders.filter(o => o.status === 'paid');
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(mon); day.setDate(mon.getDate() + i);
+    const next = new Date(day); next.setDate(day.getDate() + 1);
+    const v = sum(paid.filter(o => { const w = whenPaid(o); return w >= +day && w < +next; }), amt);
+    return { day, label: fDate(day, { weekday: 'narrow' }), v, today: +day === +d0, future: +day > +d0 };
+  });
+}
+function moneyCard() {
+  const bars = weekBars(), today = bars.find(b => b.today).v, week = sum(bars, b => b.v);
+  const max = Math.max(1, ...bars.map(b => b.v)), H = 60, base = 66, slot = 42;
+  const cols = bars.map((b, i) => {
+    const h = b.future ? 0 : b.v ? Math.max(6, Math.round((b.v / max) * H)) : 3, x = i * slot + 10;
+    return `<g><title>${esc(fDate(b.day, { weekday: 'long' }))} ${esc(money(b.v))}</title>`
+      + `<rect class="track" x="${x}" y="${base - H}" width="22" height="${H}" rx="6"/>`
+      + `<rect class="bar${b.today ? ' today' : ''}" x="${x}" y="${base - h}" width="22" height="${h}" rx="${Math.min(6, h / 2)}"/>`
+      + `<text${b.today ? ' class="today"' : ''} x="${x + 11}" y="${base + 20}">${esc(b.label)}</text></g>`;
+  }).join('');
+  const desc = bars.map(b => `${fDate(b.day, { weekday: 'long' })} ${money(b.v)}`).join(', ');
+  return `<section class="money" aria-label="${T('home.moneyAria')}">
+    <div class="money-k">${ic('check', 18, 2.4)}${T('home.today')}</div>
+    <div class="money-v fig fit">${esc(money(today))}</div>
+    <svg class="week" viewBox="0 0 294 92" role="img" aria-labelledby="wk-t wk-d"><title id="wk-t">${T('home.byDay')}</title><desc id="wk-d">${esc(desc)}</desc>${cols}</svg>
+    <div class="money-week"><span>${T('home.weekL')}</span><b class="fig week-total">${esc(money(week))}</b></div>
+    ${S.orders.some(o => o.status === 'paid') ? '' : `<p class="money-tip">${T('home.firstTip')}</p>`}
+  </section>`;
+}
+function waitCard() {
+  const now = Date.now(), wait = S.orders.filter(o => o.status === 'pending'), late = wait.filter(o => isLate(o, now)).length;
+  return `<a class="wait-card card${wait.length ? '' : ' none'}" href="#sales" data-act="go-sales" data-f="pending">
+    <div class="wait-k">${ic('clock', 18, 2.2)}<span>${T('home.waiting')}</span><span class="grow"></span>${wait.length ? `<span class="wait-go">${T('home.waitSee')}${ic('chevR', 18, 2)}</span>` : ''}</div>
+    ${wait.length ? `<div class="wait-v fig fit">${esc(money(sum(wait, amt)))}</div>
+    <div class="wait-s"><span>${T('home.waitN', { n: wait.length })}</span>${late ? `<span class="tag-late">${ic('alert', 15, 2.2)}${T('home.late', { n: late })}</span>` : ''}</div>`
+    : `<div class="wait-s">${T('home.waitNone')}</div>`}
+  </a>`;
+}
 VIEWS.home = () => {
   const name = S.profile.name || '';
-  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-  const w0 = new Date(d0); w0.setDate(w0.getDate() - ((w0.getDay() + 6) % 7)); // this week, from Monday
-  const paidAt = o => ts(o.resolved_at || o.created_at);
-  const paid = S.orders.filter(o => o.status === 'paid');
-  const today = sum(paid.filter(o => paidAt(o) >= +d0), amt), week = sum(paid.filter(o => paidAt(o) >= +w0), amt);
-  const now = Date.now(), wait = S.orders.filter(o => o.status === 'pending'), late = wait.filter(o => isLate(o, now)).length;
   return `<h1 class="hello">${T('home.hello')}${name ? ', ' + esc(name) : ''}</h1>
-  <section class="hm hm-paid" aria-label="${T('home.moneyAria')}">
-    <div class="hm-k">${ic('check', 22, 2.4)}${T('home.today')}</div>
-    <div class="hm-v">${money(today)}</div>
-    <div class="hm-s">${T('home.week', { a: money(week) })}</div>
-    ${paid.length ? '' : `<div class="hm-tip">${T('home.firstTip')}</div>`}
-  </section>
-  <a class="hm hm-wait" href="#sales" data-act="go-sales" data-f="pending">
-    <div class="hm-k">${ic('clock', 22, 2.2)}${T('home.waiting')}</div>
-    ${wait.length ? `<div class="hm-v">${money(sum(wait, amt))}</div>
-    <div class="go"><span>${T('home.waitN', { n: wait.length })}</span><span class="link">${T('home.waitSee')}${ic('chevR', 18, 2)}</span></div>
-    ${late ? `<div class="hm-late">${ic('alert', 16, 2.2)}${T('home.late', { n: late })}</div>` : ''}`
-    : `<div class="hm-s">${T('home.waitNone')}</div>`}
-  </a>
+  ${moneyCard()}
+  ${waitCard()}
   <a class="getpaid" href="#new" data-act="new-charge">${ic('qr', 30, 2.2)}${T('nav.new')}</a>
   <p class="getpaid-hint">${T('home.btnHint')}</p>`;
 };
@@ -3165,10 +3215,12 @@ function render() {
   // the catalogue tab follows the business type (stock for shops, services or products otherwise)
   if (S.loaded && S.profile.type && ((r.name === 'stock' && !isShop()) || (r.name === 'catalog' && isShop()))) { history.replaceState(null, '', isShop() ? '#stock' : '#catalog'); r = route(); }
   if (!S.loaded) { $('#view').innerHTML = `<p class="lead mt24">${T('loading')}</p>`; }
-  else if (!S.profile.type) { $('#view').innerHTML = typeView(); $('#tabs').innerHTML = ''; paintHeader(); return; }
+  else if (!S.profile.type) { $('#view').className = 'view'; $('#view').innerHTML = typeView(); $('#tabs').innerHTML = ''; paintHeader(); return; }
   else {
     const y = S.lastRoute === location.hash ? window.scrollY : 0;
+    $('#view').className = 'view ' + r.name;
     $('#view').innerHTML = VIEWS[r.name](r.arg);
+    fitAll($('#view'));
     if (S.lastRoute !== location.hash) window.scrollTo(0, 0); else window.scrollTo(0, y);
     S.lastRoute = location.hash;
   }
@@ -3340,6 +3392,9 @@ addEventListener('hashchange', () => {
   render();
   if (r.name === 'new' && S.draft) { const a = $('#d-amount'); if (a && !a.value) a.focus(); }
 });
+
+if (document.fonts) document.fonts.ready.then(() => fitAll());
+addEventListener('resize', () => fitAll());
 
 /* ----- timers: countdowns every second, expiry sweep every 20 s ----- */
 setInterval(() => {

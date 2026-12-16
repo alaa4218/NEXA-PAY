@@ -71,9 +71,20 @@ async function run({ scenario, lang }) {
     await page.locator('[data-t="shop"]').first().click();
     await page.waitForSelector('.getpaid', { timeout: 6000 });
     await check('empty home: 3 things only + tip', async () => {
-      await expectText('.hm-paid', FR ? /Reçu aujourd’hui[\s\S]*0[\s\S]*Cette semaine[\s\S]*Encaisser/ : /Received today[\s\S]*0[\s\S]*This week[\s\S]*Get paid/);
-      await expectText('.hm-wait', FR ? /Aucun paiement en attente/ : /No payments waiting/);
+      await expectText('.money', FR ? /Reçu aujourd’hui[\s\S]*0[\s\S]*Cette semaine/ : /Received today[\s\S]*0[\s\S]*This week/);
+      await expectText('.wait-card', FR ? /Aucun paiement en attente/ : /No payments waiting/);
+      await expectText('.getpaid', FR ? /Encaisser/ : /Get paid/);
       const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n);
+    });
+    await check('home: empty money card', async () => {
+      await expectText('.money .money-v', /^0/);
+      await expectText('.money', FR ? /Pas encore de paiement/ : /No payments yet/);
+      const hs = await page.$$eval('.money svg.week rect.bar', rs => rs.map(r => Number(r.getAttribute('height'))));
+      if (hs.length !== 7 || hs.some(h => !(h <= 4))) throw new Error(JSON.stringify(hs));
+    });
+    await check('home: button in thumb zone (empty account)', async () => {
+      const r = await page.evaluate(() => { const b = document.querySelector('.getpaid').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, tabs: t.height }; });
+      if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
     });
     await shot('home-empty');
     await page.click('#tabs a[href="#sales"]');
@@ -95,8 +106,12 @@ async function run({ scenario, lang }) {
 
   if (scenario === 'services') {
     await page.waitForSelector('.getpaid', { timeout: 6000 });
-    await check('services home: received today + late invoice', async () => { await expectText('.hm-paid .hm-v', /25[\s\u202f\u00a0,]?000/); await expectText('.hm-wait', FR ? /1 en retard/ : /1 late/); });
+    await check('services home: received today + late invoice', async () => { await expectText('.money .money-v', /25[\s\u202f\u00a0,]?000/); await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/); });
     await check('services: 3 tabs', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n); });
+    await check('home: money figure stays on one line', async () => {
+      const r = await page.evaluate(() => { const e = document.querySelector('.money .money-v'); const fs = parseFloat(getComputedStyle(e).fontSize); return { sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height, fs }; });
+      if (r.sw > r.cw || r.h > r.fs * 1.4) throw new Error(JSON.stringify(r));
+    });
     await shot('home');
     await go('#tabs a[href="#new"]', '#new');
     await page.click('[data-act="more-opts"]');
@@ -121,12 +136,28 @@ async function run({ scenario, lang }) {
   // ---- home: 3 things
   await page.waitForSelector('.getpaid', { timeout: 6000 });
   await page.waitForTimeout(300);
-  await check('home: today/week amounts', async () => {
-    // today: 1 200 + 800 = 2 000; this week also has 2 500 from yesterday (if yesterday is in this week)
-    await expectText('.hm-paid .hm-v', /2[\s\u202f\u00a0,]?000/);
+  await check('home: money card today', async () => {
+    // today: 1 200 + 800 = 2 000
+    await expectText('.money .money-v', /2[\s\u202f\u00a0,]?000/);
   });
-  await check('home: payments waiting (2) with 1 late, orange/red', async () => {
-    await expectText('.hm-wait', FR ? /8[\s\u202f\u00a0]?400[\s\S]*2 paiements[\s\S]*1 en retard/ : /8,400[\s\S]*2 payments[\s\S]*1 late/);
+  await check('home: 7 bars, today highlighted', async () => {
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length,
+      title: (document.querySelector('.money svg.week title') || {}).textContent }));
+    if (r.n !== 7 || r.today !== 1 || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
+  });
+  await check('home: week total', async () => {
+    // this week = today's 2 000 + yesterday's 2 500 when yesterday falls on or after this Monday
+    const exp = await page.evaluate(() => { const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7)); return 2000 + (Date.now() - 26 * 36e5 >= +mon ? 2500 : 0); });
+    const txt = await page.locator('.money .week-total').innerText();
+    if (txt.replace(/\D/g, '') !== String(exp)) throw new Error(txt + ' vs ' + exp);
+  });
+  await check('home: waiting card', async () => {
+    await expectText('.wait-card', FR ? /8[\s\u202f\u00a0]?400[\s\S]*2 paiements/ : /8,400[\s\S]*2 payments/);
+    await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/);
+  });
+  await check('home: button in thumb zone', async () => {
+    const r = await page.evaluate(() => { const b = document.querySelector('.getpaid').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, tabs: t.height }; });
+    if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
   });
   await check('home: only 3 blocks (+greeting, hint)', async () => { const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n); });
   await check('3 tabs exactly', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n + ' tabs'); await expectText('#tabs', FR ? /Accueil[\s\S]*Encaisser[\s\S]*Historique/ : /Home[\s\S]*Get paid[\s\S]*History/); });
@@ -154,8 +185,10 @@ async function run({ scenario, lang }) {
   await shot('home');
 
   // ---- waiting card -> history filtered on pending
-  await page.click('.hm-wait');
-  await check('waiting card opens history filtered on waiting', async () => { await page.waitForFunction(() => location.hash === '#sales'); await expectText('#view h1', FR ? /Historique/ : /History/); });
+  await check('waiting card opens history filtered on waiting', async () => {
+    await page.click('.wait-card', { timeout: 4000 });
+    await page.waitForFunction(() => location.hash === '#sales'); await expectText('#view h1', FR ? /Historique/ : /History/);
+  });
   await shot('history-waiting');
 
   // ---- Get paid: step 1 amount
