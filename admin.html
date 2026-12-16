@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wp8cj1VrYbj6p7QrsAvnIwC5QyFeQFlpDchprhKSXM8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-BZpP5x7p37+bgIRutHaY6uhV3zlfg29GZKsKIdWrsms='; font-src https://cdn.jsdelivr.net; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#FFFFFF">
+<title>NexaPay · Admin (démonstration)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%230B6B4D%22/%3E%3Cpath%20d%3D%22M14.5%2034V15l18%2018.5V21.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2232.5%22%20cy%3D%2212.6%22%20r%3D%223.6%22%20fill%3D%22%237FE3B6%22/%3E%3C/svg%3E">
+<style>
+/* ---------- NexaPay · admin console (team only) ---------- */
+@font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
+  src:url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2-variations"),url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --paper:#F4F6F5;--surface:#FFFFFF;--ink:#14201B;--ink-2:#52605A;--ink-3:#6B7872;--line:#E1E7E4;--line-2:#ECF0EE;
+  --brand:#0B6B4D;--brand-press:#085239;--brand-ink:#063826;--brand-tint:#E5F2EC;--mint:#7FE3B6;
+  --ok:#0F7A4A;--ok-bg:#E3F3EA;--warn:#8A5A00;--warn-bg:#FFF1CF;--bad:#B42318;--bad-bg:#FDEBE9;--muted:#4F5965;--muted-bg:#ECEFF3;
+  --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.i-sm{width:16px;height:16px}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.nowrap{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+
+/* demo band: always visible */
+.demo{background:var(--warn-bg);color:#5E3D00;font-size:13px;line-height:1.4;text-align:center;padding:7px 14px;font-weight:500}
+
+/* top bar */
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.tag{background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;letter-spacing:.02em}
+.pill-demo{background:var(--warn-bg);color:#5E3D00;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who{font-size:13px;color:var(--ink-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{border:0;background:none;font-size:13px;font-weight:600;padding:6px 11px;color:var(--ink-2);min-height:36px}
+.lang button[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-ink)}
+.nav{max-width:1180px;margin:0 auto;display:flex;gap:4px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+.nav a{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:3px solid transparent;color:var(--ink-2);text-decoration:none;font-weight:500;white-space:nowrap;min-height:44px}
+.nav a[aria-current="page"]{color:var(--brand-ink);border-bottom-color:var(--brand)}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.015em;margin:0 0 4px;font-weight:600}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+.sub{color:var(--ink-2);margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.mt{margin-top:18px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+
+/* stat tiles */
+.kpi .lbl{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.kpi .val{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
+.kpi .hint{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.st{border-radius:14px;padding:14px;border:1px solid transparent}
+.st .lbl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.st .val{font-size:24px;font-weight:600;margin-top:2px}
+.st .hint{font-size:12.5px}
+.st-ok{background:var(--ok-bg);color:var(--ok)}
+.st-warn{background:var(--warn-bg);color:var(--warn)}
+.st-bad{background:var(--bad-bg);color:var(--bad)}
+.st-mut{background:var(--muted-bg);color:var(--muted)}
+.st .val,.st .hint{color:var(--ink)}
+
+/* charts */
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--brand)}
+.chart .hit{fill:transparent}
+.chart g:hover .bar{fill:var(--brand-press)}
+.chart .base{stroke:var(--line);stroke-width:1}
+.chart text{font-family:var(--font);fill:var(--ink-2);font-size:10px}
+.chart text.v{fill:var(--ink);font-weight:600}
+details.tv{margin-top:8px;font-size:13px}
+details.tv summary{cursor:pointer;color:var(--brand);min-height:32px;display:flex;align-items:center}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
+th{font-size:12.5px;font-weight:600;color:var(--ink-2);background:#FAFBFA;white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:end}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#F7FAF8}
+.empty{padding:28px;text-align:center;color:var(--ink-2)}
+
+/* badges */
+.b{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.b .i{width:14px;height:14px}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-bad{background:var(--bad-bg);color:var(--bad)}
+.b-mut{background:var(--muted-bg);color:var(--muted)}
+.b-ink{background:var(--ink);color:#fff}
+.b-demo{background:var(--warn-bg);color:#5E3D00}
+
+/* forms & buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
+.btn:hover{border-color:#C9D3CE}
+.btn-pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-pri:hover{background:var(--brand-press)}
+.btn-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn-bad-o{color:var(--bad);border-color:#F2C6C0}
+.btn-sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--brand);font-weight:600;padding:4px 2px;font-size:13px;display:inline-flex;align-items:center;gap:4px;min-height:32px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.in{width:100%;min-height:44px;border:1px solid #C9D3CE;border-radius:12px;padding:9px 12px;background:#fff}
+.in:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-tint)}
+select.in{padding-right:30px}
+textarea.in{min-height:84px;resize:vertical}
+.filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+.search{position:relative}
+.search .i{position:absolute;left:12px;top:12px;color:var(--ink-3)}
+.search .in{padding-left:40px}
+
+/* segmented tabs (merchant detail) */
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* pager */
+.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--ink-2)}
+
+/* auth screens */
+.auth{max-width:440px;margin:6vh auto;padding:0 18px}
+.auth .card{padding:24px}
+.auth h1{font-size:22px}
+.auth .logo-big{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:600;font-size:19px}
+.stack>*+*{margin-top:14px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px}
+.info{background:var(--brand-tint);color:var(--brand-ink);border-radius:12px;padding:10px 12px;font-size:14px}
+.qr{display:flex;justify-content:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.qr img{width:200px;height:200px}
+.secret{word-break:break-all;background:var(--paper);border-radius:10px;padding:8px 10px}
+.code{letter-spacing:.4em;font-size:22px;text-align:center;font-variant-numeric:tabular-nums}
+ol.steps{padding-left:20px;margin:0;color:var(--ink-2);font-size:14px}
+ol.steps li+li{margin-top:4px}
+
+/* profile header */
+.ph-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.av{width:52px;height:52px;border-radius:14px;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0 0;font-size:14px}
+dl.kv dt{color:var(--ink-2)}
+dl.kv dd{margin:0}
+.danger{border-color:#F2C6C0}
+.danger h2{color:var(--bad)}
+
+/* idle warning, toast, modal */
+.idle{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+.idle .btn{min-height:38px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:calc(100% - 24px)}
+.toast.bad{background:var(--bad)}
+.ov{position:fixed;inset:0;background:rgba(20,32,27,.45);z-index:80;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border-radius:18px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{font-size:19px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.word{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bad-bg);color:var(--bad);padding:1px 6px;border-radius:6px;font-weight:700}
+
+.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,#EDF1EF,#F6F8F7,#EDF1EF);background-size:200% 100%;animation:sk 1.2s infinite linear}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+@media (max-width:640px){
+  .top-in{padding:10px 14px}
+  .wrap{padding:16px 14px 60px}
+  .who{display:none}
+  h1{font-size:21px}
+  .kpi .val{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>
+(() => {
+'use strict';
+/* Never shown inside another site's frame. */
+if (window.top !== window.self) { document.getElementById('app').textContent = ''; return; }
+
+/* ---------- config: public key only, every check is in the database ---------- */
+const SUPABASE_URL = 'https://dolcwgdhmbnnulxfvxkd.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbGN3Z2RobWJubnVseGZ2eGtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzg1NDgsImV4cCI6MjExMDk1NDU0OH0.qIvDMDd5E0PWH6PMx6nXOJp6hzbx-4T_fnmrMrT917M';
+const IDLE_MS = 15 * 60e3, WARN_MS = 14 * 60e3, PING_MS = 60e3;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PAGE_M = 50, PAGE_O = 100, PAGE_A = 100;
+
+/* ---------- text (fr, en) ---------- */
+const DICT = {
+  demo: ['Démonstration : toutes les données et tous les paiements sont simulés. Aucun argent réel.', 'Demo: all data and all payments are simulated. No real money.'],
+  demo_pill: ['Démonstration · simulé', 'Demo · simulated'],
+  admin: ['Admin', 'Admin'],
+  team_only: ['Réservé à l\u2019équipe NexaPay. Chaque consultation est enregistrée.', 'NexaPay team only. Every view is logged.'],
+  email: ['E-mail', 'Email'],
+  password: ['Mot de passe', 'Password'],
+  sign_in: ['Se connecter', 'Sign in'],
+  sign_out: ['Se déconnecter', 'Sign out'],
+  login_title: ['Console d\u2019administration', 'Admin console'],
+  login_err: ['E-mail ou mot de passe incorrect.', 'Wrong email or password.'],
+  net_err: ['Connexion impossible. Vérifiez votre réseau.', 'Cannot connect. Check your network.'],
+  lib_err: ['Le module de connexion n\u2019a pas pu être chargé. Rechargez la page.', 'The sign-in module could not load. Reload the page.'],
+  mfa_title: ['Code de vérification', 'Verification code'],
+  mfa_text: ['Ouvrez votre application d\u2019authentification et tapez le code à 6 chiffres.', 'Open your authenticator app and type the 6-digit code.'],
+  mfa_enroll_title: ['Activer la double vérification', 'Turn on two-step verification'],
+  mfa_enroll_1: ['Installez une application d\u2019authentification (Google Authenticator, Microsoft Authenticator, 1Password, Aegis…).', 'Install an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Aegis…).'],
+  mfa_enroll_2: ['Scannez ce QR code avec l\u2019application.', 'Scan this QR code with the app.'],
+  mfa_enroll_3: ['Tapez le code à 6 chiffres affiché.', 'Type the 6-digit code it shows.'],
+  mfa_secret: ['Pas de caméra ? Saisissez cette clé :', 'No camera? Type this key:'],
+  mfa_required: ['La double vérification est obligatoire pour la console.', 'Two-step verification is required for the console.'],
+  verify: ['Vérifier', 'Verify'],
+  code_err: ['Code incorrect ou expiré. Réessayez.', 'Wrong or expired code. Try again.'],
+  denied_title: ['Accès refusé', 'Access denied'],
+  denied_text: ['Ce compte n\u2019est pas administrateur. La base de données a refusé l\u2019accès et la session est fermée.', 'This account is not an admin. The database refused access and the session is closed.'],
+  back_login: ['Retour à la connexion', 'Back to sign in'],
+  bye_idle: ['Déconnecté après 15 minutes sans activité.', 'Signed out after 15 minutes without activity.'],
+  bye_expired: ['Votre session admin a expiré. Reconnectez-vous.', 'Your admin session expired. Sign in again.'],
+  bye_manual: ['Vous êtes déconnecté.', 'You are signed out.'],
+  idle_warn: ['Aucune activité : déconnexion dans {s} s.', 'No activity: signing out in {s} s.'],
+  stay: ['Rester connecté', 'Stay signed in'],
+  loading: ['Chargement…', 'Loading…'],
+  load_err: ['Impossible de charger ces données.', 'Could not load this data.'],
+  retry: ['Réessayer', 'Retry'],
+
+  nav_overview: ['Vue d\u2019ensemble', 'Overview'],
+  nav_merchants: ['Marchands', 'Merchants'],
+  nav_orders: ['Commandes', 'Orders'],
+  nav_audit: ['Journal', 'Audit log'],
+
+  ov_sub: ['Toute la plateforme. Montants simulés, en dinars algériens (DZD).', 'Whole platform. Simulated amounts, in Algerian dinars (DZD).'],
+  k_merchants: ['Marchands', 'Merchants'],
+  k_merchants_h: ['{a} actifs sur 30 j · {s} suspendus', '{a} active in 30 days · {s} suspended'],
+  k_orders: ['Demandes de paiement', 'Payment requests'],
+  k_orders_h: ['{p} produits · {c} clients · {r} dossiers', '{p} products · {c} customers · {r} income files'],
+  k_paid: ['Total reçu (simulé)', 'Total received (simulated)'],
+  k_paid_h: ['Par lien {l} · déclaré à la main {d}', 'By link {l} · marked by hand {d}'],
+  k_pending: ['En attente (simulé)', 'Waiting (simulated)'],
+  k_pending_h: ['dont données de démo : {n} demandes', 'of which demo seed: {n} requests'],
+  by_status: ['Par statut', 'By status'],
+  per_week: ['Par semaine (12 dernières semaines, heure d\u2019Alger)', 'Per week (last 12 weeks, Algiers time)'],
+  ch_signups: ['Inscriptions', 'Sign-ups'],
+  ch_orders: ['Demandes créées', 'Requests created'],
+  ch_paid: ['Montant reçu (simulé)', 'Amount received (simulated)'],
+  week_of: ['Semaine du {d}', 'Week of {d}'],
+  see_table: ['Voir les chiffres', 'See the numbers'],
+  week: ['Semaine', 'Week'],
+
+  st_paid: ['Payé', 'Paid'],
+  st_pending: ['En attente', 'Waiting'],
+  st_failed: ['Échoué', 'Failed'],
+  st_canceled: ['Annulé', 'Canceled'],
+  st_expired: ['Expiré', 'Expired'],
+  st_late: ['En retard', 'Late'],
+  st_all: ['Tous les statuts', 'All statuses'],
+
+  kind_order: ['Commande', 'Order'],
+  kind_invoice: ['Facture', 'Invoice'],
+  kind_quick: ['Encaissement', 'Quick charge'],
+  m_card_simulation: ['Carte (simulée)', 'Card (simulated)'],
+  m_cash: ['Espèces', 'Cash'],
+  m_transfer: ['Virement', 'Transfer'],
+  bt_freelance: ['Indépendant', 'Freelancer'],
+  bt_services: ['Services', 'Services'],
+  bt_digital: ['Numérique', 'Digital'],
+  bt_shop: ['Boutique', 'Shop'],
+
+  m_sub: ['Recherche par nom, ville, activité, e-mail ou identifiant.', 'Search by name, city, activity, email or ID.'],
+  search: ['Rechercher', 'Search'],
+  m_none: ['Aucun marchand ne correspond.', 'No merchant matches.'],
+  c_shop: ['Boutique', 'Shop'],
+  c_city: ['Ville', 'City'],
+  c_type: ['Type', 'Type'],
+  c_joined: ['Inscrit le', 'Joined'],
+  c_orders: ['Demandes', 'Requests'],
+  c_received: ['Reçu (simulé)', 'Received (simulated)'],
+  c_status: ['Statut', 'Status'],
+  active: ['Actif', 'Active'],
+  suspended: ['Suspendu', 'Suspended'],
+  is_admin: ['Admin', 'Admin'],
+  of_n: ['{a}–{b} sur {n}', '{a}–{b} of {n}'],
+  prev: ['Précédent', 'Previous'],
+  next: ['Suivant', 'Next'],
+
+  back_list: ['Tous les marchands', 'All merchants'],
+  not_found: ['Marchand introuvable.', 'Merchant not found.'],
+  last_login: ['Dernière connexion', 'Last sign-in'],
+  activity: ['Activité', 'Activity'],
+  confirmed: ['E-mail confirmé', 'Email confirmed'],
+  id: ['Identifiant', 'ID'],
+  yes: ['Oui', 'Yes'],
+  no: ['Non', 'No'],
+  t_orders: ['Demandes', 'Requests'],
+  t_customers: ['Clients', 'Customers'],
+  t_products: ['Produits', 'Products'],
+  t_reports: ['Dossiers de revenus', 'Income files'],
+  see_all_orders: ['Voir toutes ses demandes', 'See all their requests'],
+  shown_last: ['300 plus récentes affichées sur {n}.', 'Latest 300 shown of {n}.'],
+  danger: ['Actions qui modifient des données', 'Actions that change data'],
+  danger_text: ['Chaque action demande un motif et un mot de confirmation, et elle est enregistrée dans le journal.', 'Each action asks for a reason and a confirmation word, and is written to the audit log.'],
+  a_suspend: ['Suspendre le marchand', 'Suspend merchant'],
+  a_unsuspend: ['Réactiver le marchand', 'Reactivate merchant'],
+  a_delete: ['Supprimer ses données', 'Delete their data'],
+  a_suspend_t: ['Le marchand ne pourra plus se connecter. Ses sessions ouvertes sont fermées (un jeton déjà émis reste valable 1 heure au plus). Ses données sont gardées.', 'The merchant can no longer sign in. Open sessions are closed (a token already issued stays valid for 1 hour at most). Their data is kept.'],
+  a_unsuspend_t: ['Le marchand pourra de nouveau se connecter.', 'The merchant will be able to sign in again.'],
+  a_delete_t: ['Supprime définitivement ses demandes, clients, produits, notifications et dossiers de revenus. Le compte et le profil restent. Impossible d\u2019annuler.', 'Permanently deletes their requests, customers, products, notifications and income files. The account and profile stay. Cannot be undone.'],
+  reason: ['Motif (obligatoire, 5 caractères minimum)', 'Reason (required, 5 characters minimum)'],
+  type_word: ['Pour confirmer, tapez {w}', 'To confirm, type {w}'],
+  cancel: ['Annuler', 'Cancel'],
+  done_suspend: ['Marchand suspendu.', 'Merchant suspended.'],
+  done_unsuspend: ['Marchand réactivé.', 'Merchant reactivated.'],
+  done_delete: ['Données supprimées : {o} demandes, {c} clients, {p} produits.', 'Data deleted: {o} requests, {c} customers, {p} products.'],
+  e_CONFIRMATION_REQUISE: ['Mot de confirmation incorrect.', 'Wrong confirmation word.'],
+  e_MOTIF_REQUIS: ['Indiquez un motif (5 caractères minimum).', 'Give a reason (5 characters minimum).'],
+  e_CIBLE_ADMIN: ['Impossible : ce compte est administrateur.', 'Not allowed: this account is an admin.'],
+  e_MARCHAND_INTROUVABLE: ['Marchand introuvable.', 'Merchant not found.'],
+  e_FILTRE_INVALIDE: ['Filtre invalide.', 'Invalid filter.'],
+  e_generic: ['L\u2019opération a échoué.', 'The operation failed.'],
+
+  c_date: ['Date', 'Date'],
+  c_ref: ['Réf.', 'Ref.'],
+  c_kind: ['Type', 'Type'],
+  c_item: ['Article', 'Item'],
+  c_customer: ['Client', 'Customer'],
+  c_phone: ['Téléphone', 'Phone'],
+  c_amount: ['Montant', 'Amount'],
+  c_method: ['Mode', 'Method'],
+  c_merchant: ['Marchand', 'Merchant'],
+  c_name: ['Nom', 'Name'],
+  c_consent: ['Accord WhatsApp', 'WhatsApp consent'],
+  c_notes: ['Notes du marchand', 'Merchant notes'],
+  c_seen: ['Dernière visite', 'Last seen'],
+  c_price: ['Prix', 'Price'],
+  c_unit: ['Unité', 'Unit'],
+  c_stock: ['Stock (réservé · vendu)', 'Stock (reserved · sold)'],
+  c_active: ['En vente', 'On sale'],
+  c_months: ['Mois', 'Months'],
+  c_score: ['Score', 'Score'],
+  c_total: ['Total', 'Total'],
+  c_avg: ['Moyenne / mois', 'Average / month'],
+  c_expires: ['Expire', 'Expires'],
+  c_revoked: ['Révoqué', 'Revoked'],
+  c_opens: ['Ouvertures', 'Opens'],
+  no_rows: ['Rien pour le moment.', 'Nothing yet.'],
+  show: ['Afficher', 'Show'],
+  shown_logged: ['consultation enregistrée', 'view logged'],
+  demo_row: ['démo', 'demo'],
+  not_tracked: ['non suivi', 'not tracked'],
+
+  o_sub: ['Toutes les demandes de paiement de tous les marchands.', 'Every payment request from every merchant.'],
+  f_status: ['Statut', 'Status'],
+  f_from: ['Du', 'From'],
+  f_to: ['Au', 'To'],
+  f_merchant: ['Marchand', 'Merchant'],
+  f_all_merchants: ['Tous les marchands', 'All merchants'],
+  f_search: ['Réf., article, client, boutique', 'Ref., item, customer, shop'],
+  apply: ['Filtrer', 'Filter'],
+  reset: ['Effacer', 'Clear'],
+  o_totals: ['{n} demandes · montant {a} · dont reçu {p} (simulé)', '{n} requests · amount {a} · received {p} (simulated)'],
+
+  a_sub: ['Qui a consulté ou modifié quoi, et quand. Ce journal ne peut être ni modifié ni effacé.', 'Who viewed or changed what, and when. This log cannot be edited or deleted.'],
+  f_action: ['Type d\u2019entrée', 'Entry type'],
+  f_all_actions: ['Tout', 'Everything'],
+  f_view: ['Consultations', 'Views'],
+  f_reveal: ['Numéros affichés', 'Phones shown'],
+  f_actionx: ['Actions (modifications)', 'Actions (changes)'],
+  f_session: ['Connexions', 'Sessions'],
+  c_when: ['Date et heure', 'Date and time'],
+  c_admin: ['Admin', 'Admin'],
+  c_action: ['Action', 'Action'],
+  c_detail: ['Détail', 'Detail'],
+  'session.start': ['Connexion admin', 'Admin sign-in'],
+  'session.end': ['Déconnexion', 'Sign-out'],
+  'view.overview': ['Vue d\u2019ensemble consultée', 'Overview viewed'],
+  'view.merchants': ['Liste des marchands consultée', 'Merchant list viewed'],
+  'view.merchant': ['Fiche marchand consultée', 'Merchant viewed'],
+  'view.orders': ['Commandes consultées', 'Orders viewed'],
+  'view.audit': ['Journal consulté', 'Audit log viewed'],
+  'reveal.phone': ['Numéro de téléphone affiché', 'Phone number shown'],
+  'action.suspend': ['Marchand suspendu', 'Merchant suspended'],
+  'action.unsuspend': ['Marchand réactivé', 'Merchant reactivated'],
+  'action.delete_data': ['Données supprimées', 'Data deleted']
+};
+let LANG = localStorage.getItem('nx_admin_lang') === 'en' ? 'en' : 'fr';
+const t = (k, v) => {
+  let s = (DICT[k] || [k, k])[LANG === 'en' ? 1 : 0];
+  if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => (v[x] == null ? '' : v[x]));
+  return s;
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const T = (k, v) => esc(t(k, v));
+const LOC = () => (LANG === 'en' ? 'en-GB' : 'fr-FR');
+const nf = (n, o) => new Intl.NumberFormat(LOC(), o).format(n);
+const int = n => nf(Number(n) || 0);
+const money = n => nf(Math.round(Number(n) || 0), { style: 'currency', currency: 'DZD', maximumFractionDigits: 0, minimumFractionDigits: 0 });
+const fmtD = (s, time) => (s ? new Intl.DateTimeFormat(LOC(), time === false
+  ? { dateStyle: 'medium', timeZone: 'Africa/Algiers' }
+  : { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Algiers' }).format(new Date(s)) : '—');
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- icons ---------- */
+const IC = {
+  grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+  store: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  hour: '<path d="M7 3h10M7 21h10M8 3v3l4 6-4 6v3M16 3v3l-4 6 4 6v3"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>',
+  right: '<path d="M9 6l6 6-6 6"/>',
+  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>',
+  money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  filter: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'
+};
+const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n] || ''}</svg>`;
+const LOGO = s => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0B6B4D"/><path d="M14.5 34V15l18 18.5V21.5" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32.5" cy="12.6" r="3.6" fill="#7FE3B6"/></svg>`;
+
+/* ---------- state ---------- */
+const A = {
+  me: null, seq: 0, lastAct: Date.now(), lastPing: 0, actSincePing: false, timer: null, bye: '',
+  mq: '', mOff: 0, merchList: null,
+  of: { status: '', from: '', to: '', merchant: '', q: '', off: 0 },
+  af: { action: '', merchant: '', off: 0 },
+  mTab: 'orders', detail: null
+};
+const app = document.getElementById('app');
+const sb = window.supabase && window.supabase.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
+      auth: { storage: window.sessionStorage, storageKey: 'nx-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    })
+  : null;
+
+/* ---------- small UI helpers ---------- */
+let toastT = 0;
+function toast(msg, bad) {
+  let el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.className = 'toast' + (bad ? ' bad' : '');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.hidden = true; }, 4200);
+}
+const demoBand = () => `<div class="demo" role="note">${T('demo')}</div>`;
+const langBtns = () => `<div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-act="lang" data-v="fr" aria-pressed="${LANG === 'fr'}">FR</button><button type="button" data-act="lang" data-v="en" aria-pressed="${LANG === 'en'}">EN</button></div>`;
+const STATUS = {
+  paid: ['b-ok', 'check'], pending: ['b-warn', 'clock'], failed: ['b-bad', 'x'],
+  canceled: ['b-mut', 'ban'], expired: ['b-mut', 'hour'], late: ['b-bad', 'alert']
+};
+function badge(status) {
+  const s = STATUS[status] || ['b-mut', 'clock'];
+  return `<span class="b ${s[0]}">${ic(s[1])}${T('st_' + status)}</span>`;
+}
+const orderBadge = o => badge(o.late ? 'late' : o.status);
+const kindTxt = k => (DICT['kind_' + k] ? t('kind_' + k) : esc(k || '—'));
+const methodTxt = m => (m ? (DICT['m_' + m] ? T('m_' + m) : esc(m)) : '—');
+const btTxt = b => (b && DICT['bt_' + b] ? T('bt_' + b) : '—');
+const phoneFmt = p => (/^\d+$/.test(p || '') ? '+' + p : p || '');
+function phoneCell(src, id, masked, has) {
+  if (!has) return '<span class="muted">—</span>';
+  return `<span class="nowrap"><span class="num">${esc(masked)}</span> <button type="button" class="link" data-act="reveal" data-src="${src}" data-id="${esc(id)}" aria-label="${T('show')} ${T('c_phone')}">${ic('eye', 'i-sm')}${T('show')}</button></span>`;
+}
+function table(cols, rows, empty) {
+  if (!rows.length) return `<div class="tw"><div class="empty">${esc(empty || t('no_rows'))}</div></div>`;
+  return `<div class="tw"><table><thead><tr>${cols.map(c => `<th${c.r ? ' class="r"' : ''} scope="col">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function pager(total, off, size, act) {
+  if (total <= size) return '';
+  const a = total ? off + 1 : 0, b = Math.min(off + size, total);
+  return `<div class="pager"><span>${T('of_n', { a: int(a), b: int(b), n: int(total) })}</span>
+    <button type="button" class="btn btn-sm" data-act="${act}" data-off="${Math.max(0, off - size)}" ${off <= 0 ? 'disabled' : ''}>${ic('left', 'i-sm')}${T('prev')}</button>
+    <button type="button" class="btn btn-sm" data-act="${act}" data-off="${off + size}" ${b >= total ? 'disabled' : ''}>${T('next')}${ic('right', 'i-sm')}</button></div>`;
+}
+const loadingHtml = () => `<div class="grid g4" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><p class="muted">${T('loading')}</p>`;
+const errorHtml = () => `<div class="card"><p class="err">${T('load_err')}</p><button type="button" class="btn" data-act="retry">${ic('refresh')}${T('retry')}</button></div>`;
+
+/* ---------- database calls (every check happens in the database) ---------- */
+class GateError extends Error {}
+const ERR_CODE = e => {
+  const m = String((e && (e.message || e.details || e.hint)) || '');
+  const k = ['ACCES_REFUSE', 'MFA_REQUISE', 'SESSION_INVALIDE', 'SESSION_EXPIREE', 'CONFIRMATION_REQUISE', 'MOTIF_REQUIS', 'CIBLE_ADMIN', 'MARCHAND_INTROUVABLE', 'FILTRE_INVALIDE', 'SOURCE_INVALIDE'].find(x => m.includes(x));
+  return k || '';
+};
+async function rpc(name, args) {
+  const { data, error } = await sb.rpc(name, args || {});
+  A.lastPing = Date.now(); A.actSincePing = false;
+  if (error) {
+    const code = ERR_CODE(error);
+    if (code === 'ACCES_REFUSE') { await denied(); throw new GateError(code); }
+    if (code === 'MFA_REQUISE' || code === 'SESSION_INVALIDE' || code === 'SESSION_EXPIREE') { await logout('expired', true); throw new GateError(code); }
+    const err = new Error(code || 'e_generic'); err.code = code; throw err;
+  }
+  return data;
+}
+const errText = e => t(e && e.code && DICT['e_' + e.code] ? 'e_' + e.code : 'e_generic');
+
+/* ---------- sign-in, two-step verification, sign-out ---------- */
+function authShell(inner) {
+  stopIdle();
+  app.innerHTML = `${demoBand()}<div class="auth"><div class="row"><div class="logo-big">${LOGO(36)}<span>NexaPay</span> <span class="tag">${T('admin')}</span></div><span class="sp"></span>${langBtns()}</div><div class="card stack">${inner}</div><p class="muted small">${T('team_only')}</p></div>`;
+}
+function showLogin(msg, isErr) {
+  A.me = null;
+  authShell(`<h1>${T('login_title')}</h1>
+    ${msg ? `<p class="${isErr ? 'err' : 'info'}" role="alert">${esc(msg)}</p>` : ''}
+    ${sb ? '' : `<p class="err" role="alert">${T('lib_err')}</p>`}
+    <form id="f-login" class="stack" novalidate>
+      <div><label class="f" for="em">${T('email')}</label><input class="in" id="em" type="email" autocomplete="username" required></div>
+      <div><label class="f" for="pw">${T('password')}</label><input class="in" id="pw" type="password" autocomplete="current-password" required></div>
+      <p class="err" id="login-err" role="alert" hidden></p>
+      <button class="btn btn-pri" type="submit" ${sb ? '' : 'disabled'}>${ic('lock')}${T('sign_in')}</button>
+    </form>`);
+  const em = $('#em'); if (em) em.focus();
+}
+function codeForm(id, extra) {
+  return `<form id="${id}" class="stack" novalidate>
+    ${extra || ''}
+    <div><label class="f" for="code">${T('mfa_title')}</label><input class="in code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+    <p class="err" id="code-err" role="alert" hidden></p>
+    <button class="btn btn-pri" type="submit">${ic('shield')}${T('verify')}</button>
+    <button class="btn" type="button" data-act="logout">${ic('out')}${T('sign_out')}</button>
+  </form>`;
+}
+function showMfaVerify(factor) {
+  A.factorId = factor.id;
+  authShell(`<h1>${T('mfa_title')}</h1><p class="muted">${T('mfa_text')}</p>${codeForm('f-mfa')}`);
+  $('#code').focus();
+}
+async function showMfaEnroll(all) {
+  // remove half-finished set-ups, then start a fresh one
+  for (const f of all || []) if (f.factor_type === 'totp' && f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id });
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'NexaPay Admin' });
+  if (error || !data) return showLogin(t('e_generic'), true);
+  A.factorId = data.id;
+  authShell(`<h1>${T('mfa_enroll_title')}</h1><p class="info">${T('mfa_required')}</p>
+    <ol class="steps"><li>${T('mfa_enroll_1')}</li><li>${T('mfa_enroll_2')}</li><li>${T('mfa_enroll_3')}</li></ol>
+    <div class="qr"><img id="qr" alt="QR code"></div>
+    <div class="small muted">${T('mfa_secret')}</div><div class="secret mono" id="secret"></div>
+    ${codeForm('f-mfa')}`);
+  // set as properties, never through HTML
+  let raw = String(data.totp.qr_code || '');
+  raw = raw.slice(raw.indexOf(',') + 1);
+  if (!raw.includes('<')) { try { raw = decodeURIComponent(raw); } catch (_) { /* keep */ } }
+  $('#qr').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
+  $('#secret').textContent = data.totp.secret || '';
+  $('#code').focus();
+}
+async function denied() {
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* ignore */ }
+  authShell(`<h1>${T('denied_title')}</h1><p class="err">${T('denied_text')}</p><button class="btn" type="button" data-act="to-login">${T('back_login')}</button>`);
+}
+async function logout(why, skipEnd) {
+  stopIdle();
+  if (!skipEnd && A.me) { try { await sb.rpc('admin_end_session', { p_reason: why === 'idle' ? 'idle' : 'manual' }); } catch (_) { /* ignore */ } }
+  A.me = null; A.merchList = null; A.detail = null;
+  try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* ignore */ }
+  history.replaceState(null, '', location.pathname);
+  showLogin(t(why === 'idle' ? 'bye_idle' : why === 'expired' ? 'bye_expired' : 'bye_manual'), why === 'expired');
+}
+/* Decide what to show: sign-in, code, set-up, refusal, or the console. */
+async function gate() {
+  if (!sb) return showLogin();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin(A.bye);
+  const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!lvl || lvl.currentLevel !== 'aal2') {
+    const { data: f, error } = await sb.auth.mfa.listFactors();
+    if (error) return showLogin(t('net_err'), true);
+    const ok = (f.totp || []).filter(x => x.status === 'verified');
+    return ok.length ? showMfaVerify(ok[0]) : showMfaEnroll(f.all);
+  }
+  try { A.me = await rpc('admin_whoami'); } catch (e) { if (!(e instanceof GateError)) showLogin(t('net_err'), true); return; }
+  shell(); startIdle(); route();
+}
+
+/* ---------- inactivity: sign out after 15 minutes ---------- */
+function onActivity() { A.lastAct = Date.now(); A.actSincePing = true; const w = $('#idle'); if (w && !w.hidden) w.hidden = true; }
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, onActivity, { passive: true, capture: true }));
+let moveT = 0;
+window.addEventListener('pointermove', () => { const n = Date.now(); if (n - moveT > 5000) { moveT = n; onActivity(); } }, { passive: true });
+function startIdle() {
+  stopIdle();
+  A.lastAct = Date.now(); A.lastPing = Date.now();
+  A.timer = setInterval(async () => {
+    if (!A.me) return;
+    const idle = Date.now() - A.lastAct;
+    if (idle >= IDLE_MS) return logout('idle');
+    const w = $('#idle');
+    if (idle >= WARN_MS && w) {
+      w.hidden = false;
+      $('#idle-txt').textContent = t('idle_warn', { s: Math.max(0, Math.ceil((IDLE_MS - idle) / 1000)) });
+    }
+    // keep the server-side session alive only while someone is really using the page
+    if (A.actSincePing && Date.now() - A.lastPing >= PING_MS) { try { await rpc('admin_ping'); } catch (_) { /* handled in rpc */ } }
+  }, 1000);
+}
+function stopIdle() { if (A.timer) clearInterval(A.timer); A.timer = null; }
+
+/* ---------- console shell ---------- */
+const NAV = [['overview', 'grid', 'nav_overview'], ['merchants', 'store', 'nav_merchants'], ['orders', 'receipt', 'nav_orders'], ['audit', 'shield', 'nav_audit']];
+function shell() {
+  app.innerHTML = `${demoBand()}
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#/overview">${LOGO(30)}<span>NexaPay</span><span class="tag">${T('admin')}</span></a>
+      <span class="pill-demo">${T('demo_pill')}</span>
+      <div class="top-r"><span class="who" title="${esc(A.me && A.me.email)}">${esc(A.me && A.me.email)}</span>${langBtns()}<button type="button" class="btn btn-sm" data-act="logout">${ic('out', 'i-sm')}${T('sign_out')}</button></div>
+    </div>
+    <nav class="nav" aria-label="Admin">${NAV.map(([k, i, l]) => `<a href="#/${k}" data-nav="${k}">${ic(i)}${T(l)}</a>`).join('')}</nav>
+  </header>
+  <main id="main" class="wrap" tabindex="-1"></main>
+  <div class="idle" id="idle" role="alertdialog" aria-live="assertive" hidden><span id="idle-txt"></span><button type="button" class="btn btn-sm btn-pri" data-act="stay">${T('stay')}</button></div>`;
+}
+function setNav(name) {
+  const cur = name === 'merchant' ? 'merchants' : name;
+  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+async function route() {
+  if (!A.me) return;
+  const main = $('#main'); if (!main) return;
+  const parts = (location.hash.replace(/^#\/?/, '') || 'overview').split('/');
+  let name = parts[0], arg = parts[1];
+  if (!VIEWS[name] || (name === 'merchant' && !UUID.test(arg || ''))) { name = 'overview'; arg = null; }
+  setNav(name);
+  const seq = ++A.seq;
+  main.innerHTML = loadingHtml();
+  try {
+    const html = await VIEWS[name](arg);
+    if (seq === A.seq && $('#main')) { $('#main').innerHTML = html; }
+  } catch (e) {
+    if (e instanceof GateError) return;
+    if (seq === A.seq && $('#main')) $('#main').innerHTML = errorHtml();
+  }
+}
+
+/* ---------- charts: one series each, brand green, hover + table view ---------- */
+function barChart(weeks, key, fmt, title) {
+  const W = 360, H = 170, padL = 6, padR = 6, padT = 22, padB = 26;
+  const n = weeks.length, slot = (W - padL - padR) / n, bw = Math.max(6, slot - 6);
+  const vals = weeks.map(w => Number(w[key]) || 0);
+  const max = Math.max(1, ...vals);
+  const iMax = vals.indexOf(Math.max(...vals)), iLast = n - 1;
+  const ph = H - padT - padB;
+  const short = d => new Intl.DateTimeFormat(LOC(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
+  const bars = weeks.map((w, i) => {
+    const v = vals[i], h = v > 0 ? Math.max(2, (v / max) * ph) : 0;
+    const x = padL + i * slot + (slot - bw) / 2, y = padT + ph - h, r = Math.min(4, bw / 2, h);
+    const path = h > 0 ? `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${y + h}Z` : '';
+    const label = (i === iLast || (i === iMax && v > 0)) && v > 0
+      ? `<text class="v" x="${x + bw / 2}" y="${y - 6}" text-anchor="middle">${esc(fmt(v))}</text>` : '';
+    const tick = (i === 0 || i === iLast || i === Math.floor(n / 2)) ? `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(short(w.week))}</text>` : '';
+    return `<g><title>${esc(t('week_of', { d: short(w.week) }))} : ${esc(fmt(v))}</title><rect class="hit" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${ph}"/>${path ? `<path class="bar" d="${path}"/>` : ''}${label}${tick}</g>`;
+  }).join('');
+  const sum = vals.reduce((a, b) => a + b, 0);
+  return `<div class="card chart"><h2>${esc(title)}</h2>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)} : ${esc(fmt(sum))}">${bars}<line class="base" x1="${padL}" x2="${W - padR}" y1="${padT + ph + .5}" y2="${padT + ph + .5}"/></svg>
+    <details class="tv"><summary>${T('see_table')}</summary>${table([{ h: t('week') }, { h: title, r: 1 }], weeks.map((w, i) => `<tr><td>${esc(short(w.week))}</td><td class="r num">${esc(fmt(vals[i]))}</td></tr>`))}</details></div>`;
+}
+
+/* ---------- screens ---------- */
+const VIEWS = {};
+
+VIEWS.overview = async () => {
+  const d = await rpc('admin_overview');
+  const o = d.orders || {}, a = d.amounts || {};
+  const st = (cls, icn, key, n, amt) => `<div class="st ${cls}"><div class="lbl">${ic(icn)}${T(key)}</div><div class="val num">${int(n)}</div>${amt != null ? `<div class="hint num">${esc(money(amt))}</div>` : ''}</div>`;
+  return `<h1>${T('nav_overview')}</h1><p class="sub">${T('ov_sub')}</p>
+  <div class="grid g4">
+    <div class="card kpi"><div class="lbl">${ic('store')}${T('k_merchants')}</div><div class="val num">${int(d.merchants)}</div><div class="hint">${T('k_merchants_h', { a: int(d.merchants_active_30d), s: int(d.merchants_suspended) })}</div></div>
+    <div class="card kpi"><div class="lbl">${ic('receipt')}${T('k_orders')}</div><div class="val num">${int(o.total)}</div><div class="hint">${T('k_orders_h', { p: int(d.products), c: int(d.customers), r: int(d.income_reports) })}</div></div>
+    <div class="card kpi"><div class="lbl">${ic('money')}${T('k_paid')}</div><div class="val num">${esc(money(a.paid))}</div><div class="hint">${T('k_paid_h', { l: money(a.paid_link), d: money(a.paid_declared) })}</div></div>
+    <div class="card kpi"><div class="lbl">${ic('clock')}${T('k_pending')}</div><div class="val num">${esc(money(a.pending))}</div><div class="hint">${T('k_pending_h', { n: int(o.demo_seed) })}</div></div>
+  </div>
+  <h2 class="mt">${T('by_status')}</h2>
+  <div class="grid g6">
+    ${st('st-ok', 'check', 'st_paid', o.paid, a.paid)}
+    ${st('st-warn', 'clock', 'st_pending', o.pending, a.pending)}
+    ${st('st-bad', 'x', 'st_failed', o.failed, a.failed)}
+    ${st('st-mut', 'hour', 'st_expired', o.expired, a.expired)}
+    ${st('st-mut', 'ban', 'st_canceled', o.canceled, null)}
+    ${st('st-bad', 'alert', 'st_late', o.late, null)}
+  </div>
+  <h2 class="mt">${T('per_week')}</h2>
+  <div class="grid g3">
+    ${barChart(d.weeks || [], 'signups', int, t('ch_signups'))}
+    ${barChart(d.weeks || [], 'orders', int, t('ch_orders'))}
+    ${barChart(d.weeks || [], 'paid_amount', money, t('ch_paid'))}
+  </div>`;
+};
+
+function merchantRows(rows) {
+  return rows.map(m => `<tr class="click" data-act="open-m" data-id="${esc(m.id)}" tabindex="0">
+    <td><a href="#/merchant/${esc(m.id)}"><strong>${esc(m.name || '—')}</strong></a><div class="small muted">${esc(m.email || '')}</div></td>
+    <td>${esc(m.city || '—')}</td><td>${btTxt(m.business_type)}</td><td class="nowrap">${fmtD(m.created_at, false)}</td>
+    <td class="r num">${int(m.n_orders)} <span class="small muted">(${int(m.n_paid)} ${T('st_paid').toLowerCase()})</span></td>
+    <td class="r num nowrap">${esc(money(m.paid_amount))}</td>
+    <td>${m.suspended ? `<span class="b b-bad">${ic('pause')}${T('suspended')}</span>` : `<span class="b b-ok">${ic('check')}${T('active')}</span>`}${m.is_admin ? ` <span class="b b-ink">${T('is_admin')}</span>` : ''}</td></tr>`);
+}
+async function merchantsResults() {
+  const d = await rpc('admin_merchants', { p_search: A.mq || null, p_limit: PAGE_M, p_offset: A.mOff });
+  return table([{ h: t('c_shop') }, { h: t('c_city') }, { h: t('c_type') }, { h: t('c_joined') }, { h: t('c_orders'), r: 1 }, { h: t('c_received'), r: 1 }, { h: t('c_status') }],
+    merchantRows(d.rows || []), t('m_none')) + pager(d.total, A.mOff, PAGE_M, 'm-page');
+}
+VIEWS.merchants = async () => {
+  const res = await merchantsResults();
+  return `<h1>${T('nav_merchants')}</h1><p class="sub">${T('m_sub')}</p>
+    <div class="search"><label class="f" for="mq">${T('search')}</label>${ic('search')}<input class="in" id="mq" type="search" value="${esc(A.mq)}" autocomplete="off" maxlength="100"></div>
+    <div id="m-res" class="mt">${res}</div>`;
+};
+async function refreshMerchants() {
+  const box = $('#m-res'); if (!box) return;
+  const seq = ++A.seq;
+  try { const html = await merchantsResults(); if (seq === A.seq && $('#m-res')) $('#m-res').innerHTML = html; }
+  catch (e) { if (!(e instanceof GateError) && $('#m-res')) $('#m-res').innerHTML = errorHtml(); }
+}
+
+function orderRows(rows, withMerchant) {
+  return rows.map(o => `<tr>
+    <td class="nowrap">${fmtD(o.created_at)}</td>
+    <td class="nowrap mono">${esc(o.ref_no || '—')}${o.demo ? ` <span class="b b-demo">${T('demo_row')}</span>` : ''}</td>
+    ${withMerchant ? `<td><a href="#/merchant/${esc(o.merchant_id)}">${esc(o.merchant_name || '—')}</a></td>` : ''}
+    <td>${kindTxt(o.kind)}</td>
+    <td>${esc(o.product_name || o.description || '—')}${o.quantity > 1 ? ` <span class="muted">× ${int(o.quantity)}</span>` : ''}</td>
+    <td>${esc(o.customer_name || '—')}</td>
+    <td>${phoneCell('order', o.id, o.phone_masked, o.has_phone)}</td>
+    <td class="r num nowrap">${esc(money(o.amount))}</td>
+    <td>${orderBadge(o)}</td>
+    <td class="nowrap">${methodTxt(o.method)}</td></tr>`);
+}
+const orderCols = withMerchant => [{ h: t('c_date') }, { h: t('c_ref') }].concat(withMerchant ? [{ h: t('c_merchant') }] : [])
+  .concat([{ h: t('c_kind') }, { h: t('c_item') }, { h: t('c_customer') }, { h: t('c_phone') }, { h: t('c_amount'), r: 1 }, { h: t('c_status') }, { h: t('c_method') }]);
+
+VIEWS.merchant = async id => {
+  const d = await rpc('admin_merchant', { p_merchant: id });
+  A.detail = d;
+  if (!d) return `<a class="btn" href="#/merchants">${ic('left')}${T('back_list')}</a><div class="card mt"><p class="err">${T('not_found')}</p></div>`;
+  return merchantHtml(d);
+};
+function merchantHtml(d) {
+  const p = d.profile || {};
+  const counts = { orders: d.orders_total, customers: (d.customers || []).length, products: (d.products || []).length, reports: (d.income_reports || []).length };
+  const by = d.orders_by_status || {};
+  const tabs = [['orders', 't_orders'], ['customers', 't_customers'], ['products', 't_products'], ['reports', 't_reports']];
+  let body = '';
+  if (A.mTab === 'orders') {
+    body = table(orderCols(false), orderRows(d.orders || [], false))
+      + `<p class="small muted">${d.orders_total > 300 ? T('shown_last', { n: int(d.orders_total) }) + ' ' : ''}<a href="#/orders" data-act="m-orders" data-id="${esc(p.id)}">${T('see_all_orders')}</a></p>`;
+  } else if (A.mTab === 'customers') {
+    body = table([{ h: t('c_name') }, { h: t('c_phone') }, { h: t('c_consent') }, { h: t('c_notes') }, { h: t('c_joined') }, { h: t('c_seen') }],
+      (d.customers || []).map(c => `<tr><td>${esc(c.name || '—')}</td><td>${phoneCell('customer', c.id, c.phone_masked, c.has_phone)}</td>
+        <td>${c.consent_at ? `<span class="b b-ok">${ic('check')}${T('yes')}</span>` : `<span class="b b-mut">${T('no')}</span>`}</td>
+        <td>${esc(c.notes || '—')}</td><td class="nowrap">${fmtD(c.created_at, false)}</td><td class="nowrap">${fmtD(c.last_seen_at, false)}</td></tr>`));
+  } else if (A.mTab === 'products') {
+    body = table([{ h: t('c_name') }, { h: t('c_price'), r: 1 }, { h: t('c_unit') }, { h: t('c_stock'), r: 1 }, { h: t('c_active') }],
+      (d.products || []).map(x => `<tr><td>${esc(x.name)}</td><td class="r num nowrap">${esc(money(x.price))}</td><td>${esc(x.unit || '—')}</td>
+        <td class="r num">${x.track_stock ? `${int(x.stock)} <span class="small muted">(${int(x.reserved)} · ${int(x.sold)})</span>` : `<span class="muted">${T('not_tracked')}</span> <span class="small muted">(${int(x.sold)})</span>`}</td>
+        <td>${x.active ? `<span class="b b-ok">${ic('check')}${T('yes')}</span>` : `<span class="b b-mut">${T('no')}</span>`}</td></tr>`));
+  } else {
+    body = table([{ h: t('c_joined') }, { h: t('c_months'), r: 1 }, { h: t('c_score'), r: 1 }, { h: t('c_total'), r: 1 }, { h: t('c_avg'), r: 1 }, { h: t('c_expires') }, { h: t('c_revoked') }, { h: t('c_opens'), r: 1 }],
+      (d.income_reports || []).map(r => `<tr><td class="nowrap">${fmtD(r.created_at)}</td><td class="r num">${int(r.months)}</td><td class="r num">${esc(r.score == null ? '—' : r.score)}</td>
+        <td class="r num nowrap">${r.total == null ? '—' : esc(money(r.total))}</td><td class="r num nowrap">${r.avg_month == null ? '—' : esc(money(r.avg_month))}</td>
+        <td class="nowrap">${fmtD(r.expires_at, false)}</td><td class="nowrap">${r.revoked_at ? fmtD(r.revoked_at) : '—'}</td><td class="r num">${int(r.open_count)}</td></tr>`));
+  }
+  return `<a class="btn btn-sm" href="#/merchants">${ic('left', 'i-sm')}${T('back_list')}</a>
+  <div class="grid g3 mt">
+    <div class="card">
+      <div class="ph-head"><div class="av" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</div>
+        <div><h1>${esc(p.name || '—')}</h1><div class="row">${p.suspended ? `<span class="b b-bad">${ic('pause')}${T('suspended')}</span>` : `<span class="b b-ok">${ic('check')}${T('active')}</span>`}${p.is_admin ? `<span class="b b-ink">${T('is_admin')}</span>` : ''}<span class="b b-demo">${T('demo_pill')}</span></div></div></div>
+      <dl class="kv">
+        <dt>${T('email')}</dt><dd>${esc(p.email || '—')}</dd>
+        <dt>${T('c_city')}</dt><dd>${esc(p.city || '—')}</dd>
+        <dt>${T('activity')}</dt><dd>${esc(p.activity || '—')}</dd>
+        <dt>${T('c_type')}</dt><dd>${btTxt(p.business_type)}</dd>
+        <dt>${T('c_joined')}</dt><dd>${fmtD(p.created_at)}</dd>
+        <dt>${T('last_login')}</dt><dd>${fmtD(p.last_sign_in_at)}</dd>
+        <dt>${T('confirmed')}</dt><dd>${p.email_confirmed_at ? T('yes') : T('no')}</dd>
+        <dt>${T('id')}</dt><dd class="mono">${esc(p.id)}</dd>
+      </dl>
+    </div>
+    <div class="card kpi">
+      <div class="lbl">${ic('money')}${T('k_paid')}</div><div class="val num">${esc(money(d.paid_amount))}</div>
+      <div class="row mt">${['paid', 'pending', 'failed', 'expired', 'canceled'].map(s => `${badge(s)}<span class="num">${int(by[s])}</span>`).join(' ')}</div>
+    </div>
+    <div class="card danger">
+      <h2>${ic('alert')} ${T('danger')}</h2><p class="small muted">${T('danger_text')}</p>
+      <div class="row">${p.suspended
+        ? `<button type="button" class="btn" data-act="action" data-kind="unsuspend">${ic('play')}${T('a_unsuspend')}</button>`
+        : `<button type="button" class="btn btn-bad-o" data-act="action" data-kind="suspend" ${p.is_admin ? 'disabled' : ''}>${ic('pause')}${T('a_suspend')}</button>`}
+        <button type="button" class="btn btn-bad-o" data-act="action" data-kind="delete" ${p.is_admin ? 'disabled' : ''}>${ic('trash')}${T('a_delete')}</button></div>
+    </div>
+  </div>
+  <div class="seg" role="group" aria-label="${T('t_orders')}">${tabs.map(([k, l]) => `<button type="button" data-act="m-tab" data-v="${k}" aria-pressed="${A.mTab === k}">${T(l)} <span class="num">${int(counts[k])}</span></button>`).join('')}</div>
+  ${body}`;
+}
+
+async function loadMerchList() {
+  if (A.merchList) return A.merchList;
+  const d = await rpc('admin_merchants', { p_search: null, p_limit: 200, p_offset: 0 });
+  A.merchList = (d.rows || []).map(m => ({ id: m.id, name: m.name || m.email || m.id })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  return A.merchList;
+}
+VIEWS.orders = async () => {
+  const f = A.of;
+  const [list, d] = await Promise.all([loadMerchList(), rpc('admin_orders', {
+    p_status: f.status || null, p_from: f.from || null, p_to: f.to || null, p_merchant: f.merchant || null,
+    p_search: f.q || null, p_limit: PAGE_O, p_offset: f.off
+  })]);
+  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
+  return `<h1>${T('nav_orders')}</h1><p class="sub">${T('o_sub')}</p>
+  <form id="f-orders" class="card filters" novalidate>
+    <div><label class="f" for="o-st">${T('f_status')}</label><select class="in" id="o-st">${opt('', t('st_all'), f.status)}${['paid', 'pending', 'failed', 'canceled', 'expired', 'late'].map(s => opt(s, t('st_' + s), f.status)).join('')}</select></div>
+    <div><label class="f" for="o-from">${T('f_from')}</label><input class="in" id="o-from" type="date" value="${esc(f.from)}"></div>
+    <div><label class="f" for="o-to">${T('f_to')}</label><input class="in" id="o-to" type="date" value="${esc(f.to)}"></div>
+    <div><label class="f" for="o-m">${T('f_merchant')}</label><select class="in" id="o-m">${opt('', t('f_all_merchants'), f.merchant)}${list.map(m => opt(m.id, m.name, f.merchant)).join('')}</select></div>
+    <div><label class="f" for="o-q">${T('search')}</label><input class="in" id="o-q" type="search" placeholder="${T('f_search')}" value="${esc(f.q)}" maxlength="100"></div>
+    <div class="row"><button class="btn btn-pri" type="submit">${ic('filter')}${T('apply')}</button><button class="btn" type="button" data-act="o-reset">${T('reset')}</button></div>
+  </form>
+  <p class="mt"><strong>${T('o_totals', { n: int(d.total), a: money(d.amount), p: money(d.paid_amount) })}</strong></p>
+  ${table(orderCols(true), orderRows(d.rows || [], true))}
+  ${pager(d.total, f.off, PAGE_O, 'o-page')}`;
+};
+
+function detailTxt(x) {
+  if (!x || typeof x !== 'object') return '';
+  return Object.keys(x).filter(k => x[k] !== null && x[k] !== '' && !(k === 'offset' && !x[k]))
+    .map(k => `${k}: ${typeof x[k] === 'object' ? JSON.stringify(x[k]) : x[k]}`).join(' · ');
+}
+VIEWS.audit = async () => {
+  const f = A.af;
+  const d = await rpc('admin_audit_log', { p_action: f.action || null, p_merchant: f.merchant || null, p_limit: PAGE_A, p_offset: f.off });
+  const opt = (v, l) => `<option value="${v}" ${v === f.action ? 'selected' : ''}>${esc(l)}</option>`;
+  const cls = a => (a.startsWith('action.') ? 'b-bad' : a.startsWith('reveal.') ? 'b-warn' : a.startsWith('session.') ? 'b-mut' : 'b-ok');
+  return `<h1>${T('nav_audit')}</h1><p class="sub">${T('a_sub')}</p>
+  <div class="card filters">
+    <div><label class="f" for="a-act">${T('f_action')}</label><select class="in" id="a-act">${opt('', t('f_all_actions'))}${opt('view', t('f_view'))}${opt('reveal', t('f_reveal'))}${opt('action', t('f_actionx'))}${opt('session', t('f_session'))}</select></div>
+    ${f.merchant ? `<div><span class="f">${T('f_merchant')}</span><button type="button" class="btn btn-sm" data-act="a-clear-m">${ic('x', 'i-sm')}<span class="mono">${esc(f.merchant.slice(0, 8))}…</span></button></div>` : ''}
+  </div>
+  <div class="mt">${table([{ h: t('c_when') }, { h: t('c_admin') }, { h: t('c_action') }, { h: t('c_merchant') }, { h: t('c_detail') }],
+    (d.rows || []).map(r => `<tr><td class="nowrap">${fmtD(r.at)}</td><td>${esc(r.admin_email || '—')}</td>
+      <td><span class="b ${cls(r.action)}">${esc(DICT[r.action] ? t(r.action) : r.action)}</span></td>
+      <td>${r.merchant_id ? `<a href="#/merchant/${esc(r.merchant_id)}">${esc(r.merchant_name || r.merchant_id.slice(0, 8) + '…')}</a> <button type="button" class="link" data-act="a-filter-m" data-id="${esc(r.merchant_id)}" aria-label="${T('apply')}">${ic('filter', 'i-sm')}</button>` : '—'}</td>
+      <td class="small">${esc(detailTxt(r.detail))}</td></tr>`))}</div>
+  ${pager(d.total, f.off, PAGE_A, 'a-page')}`;
+};
+
+/* ---------- confirmation dialog for actions that change data ---------- */
+const WORD = { suspend: 'SUSPENDRE', unsuspend: 'REACTIVER', delete: 'SUPPRIMER' };
+function openAction(kind) {
+  const p = (A.detail && A.detail.profile) || {};
+  if (!p.id) return;
+  const ov = document.createElement('div');
+  ov.className = 'ov'; ov.id = 'ov';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h2 id="mt">${T('a_' + kind)} · ${esc(p.name || '')}</h2>
+    <p class="${kind === 'unsuspend' ? 'info' : 'err'}">${T('a_' + kind + '_t')}</p>
+    <form id="f-action" class="stack" novalidate>
+      <div><label class="f" for="ac-r">${T('reason')}</label><textarea class="in" id="ac-r" maxlength="500" required></textarea></div>
+      <div><label class="f" for="ac-w">${t('type_word', { w: '' })}<span class="word">${WORD[kind]}</span></label><input class="in mono" id="ac-w" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
+      <p class="err" id="ac-err" role="alert" hidden></p>
+      <div class="acts"><button type="button" class="btn" data-act="close-ov">${T('cancel')}</button>
+        <button type="submit" class="btn ${kind === 'unsuspend' ? 'btn-pri' : 'btn-bad'}" id="ac-go" disabled>${ic(kind === 'delete' ? 'trash' : kind === 'suspend' ? 'pause' : 'play')}${T('a_' + kind)}</button></div>
+    </form></div>`;
+  ov.dataset.kind = kind;
+  document.body.appendChild(ov);
+  $('#ac-r').focus();
+}
+function closeOv() { const ov = $('#ov'); if (ov) ov.remove(); }
+function checkAction() {
+  const ov = $('#ov'); if (!ov) return;
+  const ok = $('#ac-r').value.trim().length >= 5 && $('#ac-w').value.trim() === WORD[ov.dataset.kind];
+  $('#ac-go').disabled = !ok;
+}
+async function submitAction() {
+  const ov = $('#ov'); if (!ov) return;
+  const kind = ov.dataset.kind, p = A.detail.profile;
+  const fn = { suspend: 'admin_suspend_merchant', unsuspend: 'admin_unsuspend_merchant', delete: 'admin_delete_merchant_data' }[kind];
+  $('#ac-go').disabled = true;
+  try {
+    const r = await rpc(fn, { p_merchant: p.id, p_reason: $('#ac-r').value.trim(), p_confirm: $('#ac-w').value.trim() });
+    closeOv();
+    toast(kind === 'delete' ? t('done_delete', { o: int(r.orders), c: int(r.customers), p: int(r.products) }) : t('done_' + kind));
+    A.merchList = null;
+    route();
+  } catch (e) {
+    if (e instanceof GateError) { closeOv(); return; }
+    const box = $('#ac-err'); if (box) { box.textContent = errText(e); box.hidden = false; }
+    checkAction();
+  }
+}
+
+/* ---------- events ---------- */
+let mqT = 0;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'mq') { clearTimeout(mqT); mqT = setTimeout(() => { A.mq = el.value.trim(); A.mOff = 0; refreshMerchants(); }, 400); }
+  if (el.id === 'ac-r' || el.id === 'ac-w') checkAction();
+  if (el.id === 'code') el.value = el.value.replace(/\D/g, '').slice(0, 6);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'a-act') { A.af.action = el.value; A.af.off = 0; route(); }
+});
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'f-login') {
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    const box = $('#login-err'); box.hidden = true;
+    const email = $('#em').value.trim(), password = $('#pw').value;
+    if (!email || !password) { box.textContent = t('login_err'); box.hidden = false; btn.disabled = false; return; }
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) { box.textContent = t(/fetch|network/i.test(error.message || '') ? 'net_err' : 'login_err'); box.hidden = false; btn.disabled = false; return; }
+      A.bye = '';
+      await gate();
+    } catch (_) { box.textContent = t('net_err'); box.hidden = false; btn.disabled = false; }
+  } else if (f.id === 'f-mfa') {
+    const code = $('#code').value.trim(), box = $('#code-err'), btn = f.querySelector('button[type=submit]');
+    box.hidden = true;
+    if (!/^\d{6}$/.test(code)) { box.textContent = t('code_err'); box.hidden = false; return; }
+    btn.disabled = true;
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: A.factorId, code });
+    if (error) { box.textContent = t('code_err'); box.hidden = false; btn.disabled = false; $('#code').select(); return; }
+    await gate();
+  } else if (f.id === 'f-orders') {
+    A.of = { status: $('#o-st').value, from: $('#o-from').value, to: $('#o-to').value, merchant: $('#o-m').value, q: $('#o-q').value.trim(), off: 0 };
+    route();
+  } else if (f.id === 'f-action') {
+    submitAction();
+  }
+});
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'open-m' && e.target.closest('a,button')) return; // the link handles it
+  switch (act) {
+    case 'lang':
+      LANG = el.dataset.v === 'en' ? 'en' : 'fr';
+      localStorage.setItem('nx_admin_lang', LANG);
+      document.documentElement.lang = LANG;
+      if (A.me) { shell(); route(); } else { gate(); }
+      break;
+    case 'logout': logout('manual'); break;
+    case 'to-login': A.bye = ''; showLogin(); break;
+    case 'stay': onActivity(); try { await rpc('admin_ping'); } catch (_) { /* handled */ } break;
+    case 'retry': route(); break;
+    case 'open-m': location.hash = '#/merchant/' + el.dataset.id; break;
+    case 'm-page': A.mOff = Math.max(0, +el.dataset.off || 0); refreshMerchants(); break;
+    case 'o-page': A.of.off = Math.max(0, +el.dataset.off || 0); route(); break;
+    case 'a-page': A.af.off = Math.max(0, +el.dataset.off || 0); route(); break;
+    case 'o-reset': A.of = { status: '', from: '', to: '', merchant: '', q: '', off: 0 }; route(); break;
+    case 'm-orders': e.preventDefault(); A.of = { status: '', from: '', to: '', merchant: el.dataset.id, q: '', off: 0 }; if (location.hash === '#/orders') route(); else location.hash = '#/orders'; break;
+    case 'm-tab': A.mTab = el.dataset.v; if (A.detail) $('#main').innerHTML = merchantHtml(A.detail); break;
+    case 'a-filter-m': A.af.merchant = el.dataset.id; A.af.off = 0; route(); break;
+    case 'a-clear-m': A.af.merchant = ''; A.af.off = 0; route(); break;
+    case 'action': openAction(el.dataset.kind); break;
+    case 'close-ov': closeOv(); break;
+    case 'reveal': {
+      el.disabled = true;
+      try {
+        const r = await rpc('admin_reveal_phone', { p_source: el.dataset.src, p_id: el.dataset.id });
+        const cell = el.closest('span.nowrap');
+        if (cell) cell.innerHTML = `<span class="num">${esc(phoneFmt(r && r.phone) || '—')}</span> <span class="small muted">${T('shown_logged')}</span>`;
+      } catch (err) { if (!(err instanceof GateError)) { toast(errText(err), true); el.disabled = false; } }
+      break;
+    }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#ov')) closeOv();
+  if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.click')) location.hash = '#/merchant/' + e.target.dataset.id;
+});
+window.addEventListener('hashchange', () => { if (A.me) { if (!location.hash.startsWith('#/merchant/')) A.mTab = 'orders'; route(); } });
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && A.me) { A.me = null; stopIdle(); showLogin(t('bye_expired'), true); } });
+
+document.documentElement.lang = LANG;
+gate().catch(() => showLogin(t('net_err'), true));
+})();
+</script>
+</body>
+</html>
