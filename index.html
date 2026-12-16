@@ -508,10 +508,22 @@ ul.plain li svg{color:var(--brand);margin-top:2px}
   background:var(--surface);box-shadow:var(--sh-card);color:var(--ink);font-weight:600;font-size:16px;text-align:start}
 .opts-btn .grow small{display:block;font-weight:400;font-size:14px;color:var(--ink-2)}
 .opts-btn[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
-.menu{background:var(--surface);border-radius:var(--r-card);padding:0 16px;margin-top:12px;box-shadow:var(--sh-card)}
-.menu .row{min-height:72px}
-.menu .t{font-size:16px}
-.menu .badge{min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+/* Plus: the profile on top, then every other tool as a big tile, two per row */
+.profile-card{display:flex;align-items:center;gap:14px;padding:16px;margin-top:12px;text-decoration:none;color:inherit}
+.profile-card .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.profile-card b{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-card .edit{display:inline-flex;align-items:center;gap:6px;color:var(--brand);font-weight:600;min-height:48px;flex:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:16px;border:0;border-radius:var(--r-card);
+  background:var(--surface);box-shadow:var(--sh-card);text-align:start;text-decoration:none;color:var(--ink);font:inherit;transition:transform .08s ease}
+.tile:active{transform:scale(.98)}
+.tile-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:8px}
+.tile-ic.idea{background:var(--brand-tint);color:var(--brand)}
+.tile-ic.urgent{background:var(--bad-bg);color:var(--bad)}
+.tile-ic.good{background:var(--ok-bg);color:var(--ok)}
+.tile-t{font-size:16px;font-weight:600;line-height:1.25}
+.tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
+.tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
 </style>
 </head>
 <body>
@@ -578,6 +590,7 @@ const DICT = {
   'more.wa': ['Messages WhatsApp', 'WhatsApp messages'], 'more.waS': ['Écrire à un client avec un message prêt', 'Write to a customer with a ready-made message'],
   'more.an': ['Mes chiffres et conseils', 'My numbers and advice'], 'more.anS': ['Ventes, score et conseils', 'Sales, score and advice'],
   'more.incS': ['Montrer vos revenus à une banque', 'Show your income to a bank'],
+  'more.edit': ['Modifier', 'Edit'],
   'more.profile': ['Mon profil', 'My profile'], 'more.profileS': ['Nom, ville, installer l’app, données de démo', 'Name, city, install the app, demo data'],
   'wa.pickTitle': ['À qui écrire ?', 'Who to write to?'], 'wa.noClient': ['Sans client : choisir dans WhatsApp', 'No customer: choose in WhatsApp'],
   'get.step1': ['Montant', 'Amount'], 'get.step2': ['QR', 'QR code'], 'get.steps': ['Étapes', 'Steps'],
@@ -2763,19 +2776,23 @@ VIEWS.more = () => {
   const unread = S.notifs.filter(n => !n.read_at).length;
   const digital = S.profile.type === 'digital';
   const cat = isShop() ? ['#stock', 'box', 'nav.stock', 'more.stockS'] : ['#catalog', digital ? 'layers' : 'briefcase', catLabel(), digital ? 'more.productsS' : 'more.catalogS'];
-  const item = (to, icon, lvl, title, sub, end) => {
-    const open = to[0] === '#' ? `a class="row" href="${to}"` : `button type="button" class="row" data-act="${to}"`;
-    return `<${open}><span class="lvl ${lvl}">${ic(icon, 20)}</span><span class="main"><span class="t" style="display:block">${title}</span><span class="s" style="display:block;white-space:normal">${sub}</span></span>${end || ''}${ic('chevR', 18)}</${open.split(' ')[0]}>`;
+  const tile = (to, icon, tone, title, sub, badge) => {
+    const tag = to[0] === '#' ? 'a' : 'button';
+    const open = tag === 'a' ? `a class="tile" href="${to}"` : `button type="button" class="tile" data-act="${to}"`;
+    return `<${open}><span class="tile-ic ${tone}">${ic(icon, 22)}</span>${badge ? `<span class="badge">${badge}</span>` : ''}<span class="tile-t">${title}</span><span class="tile-s">${sub}</span></${tag}>`;
   };
+  const name = S.profile.name || 'NexaPay';
   return `<h1>${T('nav.more')}</h1><p class="lead">${T('more.lead')}</p>
-  <nav class="menu" aria-label="${T('nav.more')}">
-    ${item('notifs', 'bell', unread ? 'urgent' : 'idea', T('more.notifs'), T('more.notifsS'), unread ? `<span class="badge">${unread > 99 ? '99+' : unread}</span>` : '')}
-    ${item(cat[0], cat[1], 'idea', T(cat[2]), T(cat[3]))}
-    ${item('#clients', 'users', 'idea', T('nav.clients'), T('more.clientsS'))}
-    ${item('wa-tool', 'msg', 'good', T('more.wa'), T('more.waS'))}
-    ${item('#analysis', 'chart', 'idea', T('more.an'), T('more.anS'))}
-    ${item('#income', 'bank', 'idea', T('inc.title'), T('more.incS'))}
-    ${item('#profile', 'user', 'idea', T('more.profile'), T('more.profileS'))}
+  <a class="profile-card card" href="#profile"><span class="avatar lg">${esc(initials(name))}</span>
+    <span class="main"><span class="cap">${T('more.profile')}</span><b>${esc(name)}</b>${S.profile.city ? `<span class="cap">${esc(S.profile.city)}</span>` : ''}</span>
+    <span class="edit">${ic('edit', 18, 2)}${T('more.edit')}</span></a>
+  <nav class="tiles" aria-label="${T('nav.more')}">
+    ${tile('notifs', 'bell', unread ? 'urgent' : 'idea', T('more.notifs'), T('more.notifsS'), unread ? (unread > 99 ? '99+' : String(unread)) : '')}
+    ${tile(cat[0], cat[1], 'idea', T(cat[2]), T(cat[3]))}
+    ${tile('#clients', 'users', 'idea', T('nav.clients'), T('more.clientsS'))}
+    ${tile('wa-tool', 'msg', 'good', T('more.wa'), T('more.waS'))}
+    ${tile('#analysis', 'chart', 'idea', T('more.an'), T('more.anS'))}
+    ${tile('#income', 'bank', 'idea', T('inc.title'), T('more.incS'))}
   </nav>
   <div class="sheet"><div class="label" id="ml-l">${T('pr.lang')}</div>
     <div class="seg" role="group" aria-labelledby="ml-l"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">${ic('globe', 16, 2)} Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">${ic('globe', 16, 2)} English</button></div></div>

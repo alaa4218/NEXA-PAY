@@ -101,17 +101,17 @@ async function run({ scenario, lang }) {
     await check('empty history explains next step', async () => { await expectText('#view .empty', FR ? /Encaisser/ : /Get paid/); });
     await shot('history-empty');
     await page.click('#more-btn');
-    await page.click('a.row[href="#stock"]');
+    await page.click('nav.tiles a[href="#stock"]');
     await check('empty stock explains next step', async () => { await page.waitForSelector('#view .empty'); });
     await shot('stock-empty');
     await page.click('#more-btn');
-    await page.click('a.row[href="#clients"]');
+    await page.click('nav.tiles a[href="#clients"]');
     await check('empty clients explains next step', async () => { await page.waitForSelector('#view .empty'); });
     await shot('clients-empty');
     await page.click('#more-btn');
     await check('no overflow (new account)', noOverflow);
     await check('long shop name fits', async () => {
-      await go('nav.menu a[href="#profile"]', '#profile');
+      await go('.profile-card', '#profile');
       await page.fill('#p-name', 'Alimentation générale et quincaillerie des frères Benyahia, Oran');
       await page.click('[data-act="save-profile"]');
       await page.waitForTimeout(200);
@@ -143,11 +143,11 @@ async function run({ scenario, lang }) {
     await check('services: nothing cut sideways', hiddenScroll);
     await shot('getpaid');
     await page.click('#more-btn');
-    await check('services Plus menu: catalogue instead of stock', async () => { await page.waitForSelector('nav.menu a[href="#catalog"]'); if (await page.locator('nav.menu a[href="#stock"]').count()) throw new Error('stock shown'); });
-    await go('nav.menu a[href="#catalog"]', '#catalog');
+    await check('services Plus menu: catalogue instead of stock', async () => { await page.waitForSelector('nav.tiles a[href="#catalog"]'); if (await page.locator('nav.tiles a[href="#stock"]').count()) throw new Error('stock shown'); });
+    await go('nav.tiles a[href="#catalog"]', '#catalog');
     await check('services catalogue + back', async () => { await expectText('#view', /Logo/); await page.waitForSelector('#view .back'); });
     await go('#view .back', '#more');
-    await go('nav.menu a[href="#analysis"]', '#analysis');
+    await go('nav.tiles a[href="#analysis"]', '#analysis');
     await check('services analysis: monthly summary + score', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); });
     await check('services analysis: no overflow', noOverflow);
     await shot('analysis');
@@ -425,31 +425,39 @@ async function run({ scenario, lang }) {
   await go('.qr-top .close', '#home');
 
   // ---- Plus menu: every tool still there
-  await page.click('#more-btn');
+  await go('#more-btn', '#more');
   await check('Plus menu lists every tool', async () => {
-    const t = await page.locator('nav.menu').innerText();
+    const t = await page.locator('#view').innerText();
     for (const re of FR ? [/Alertes/, /Stock/, /Clients/, /WhatsApp/, /Mes chiffres/, /revenus/i, /Mon profil/] : [/Alerts/, /Stock/, /Customers|Clients/, /WhatsApp/, /My numbers/, /income/i, /My profile/]) if (!re.test(t)) throw new Error('missing ' + re);
   });
   await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
+  await check('plus: tiles 2 per row', async () => {
+    const r = await page.$$eval('nav.tiles .tile', ts => ts.map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
+    if (r.length !== 6 || r[0].top !== r[1].top || r.some(x => x.h < 96)) throw new Error(JSON.stringify(r));
+  });
+  await check('plus: profile card', async () => {
+    await expectText('.profile-card', /Épicerie Amel/);
+    const h = await page.getAttribute('.profile-card', 'href'); if (h !== '#profile') throw new Error(h);
+  });
   await shot('more');
   // notifications
-  await page.click('nav.menu [data-act="notifs"]');
+  await page.click('nav.tiles [data-act="notifs"]');
   await check('alerts sheet opens', async () => { await page.waitForSelector('.modal'); });
   await shot('alerts');
   await page.click('[data-act="close-sheet"]');
   // stock
-  await go('nav.menu a[href="#stock"]', '#stock');
+  await go('nav.tiles a[href="#stock"]', '#stock');
   await check('stock screen + back to Plus', async () => { await page.waitForSelector('#view .back[data-href="#more"]'); await expectText('#view', /Huile/); });
   await check('stock: no overflow', noOverflow);
   await shot('stock');
   await go('#view .back', '#more');
   // clients
-  await go('nav.menu a[href="#clients"]', '#clients');
+  await go('nav.tiles a[href="#clients"]', '#clients');
   await check('clients screen', async () => { await expectText('#view', /Karim/); });
   await shot('clients');
   await go('#view .back', '#more');
   // WhatsApp tool
-  await page.click('nav.menu [data-act="wa-tool"]');
+  await page.click('nav.tiles [data-act="wa-tool"]');
   await check('WhatsApp: pick a customer', async () => { await page.waitForSelector('[data-cpick]'); await page.waitForSelector('[data-act="wa-free"]'); });
   await shot('wa-pick');
   await page.locator('[data-cpick]').first().click();
@@ -457,18 +465,18 @@ async function run({ scenario, lang }) {
   await shot('wa-message');
   await page.click('[data-act="close-sheet"]');
   // analysis
-  await go('nav.menu a[href="#analysis"]', '#analysis');
+  await go('nav.tiles a[href="#analysis"]', '#analysis');
   await check('analysis keeps weekly summary + score + charts', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); await page.waitForSelector('#view .chart, #view svg'); });
   await check('analysis: no overflow', noOverflow);
   await shot('analysis');
   await go('#view .back', '#more');
   // income file
-  await go('nav.menu a[href="#income"]', '#income');
+  await go('nav.tiles a[href="#income"]', '#income');
   await check('income file screen', async () => { await page.waitForSelector('#view .score-big', { timeout: 5000 }); });
   await shot('income');
   await go('#view .back', '#more');
   // profile
-  await go('nav.menu a[href="#profile"]', '#profile');
+  await go('.profile-card', '#profile');
   await check('profile screen with save + demo data', async () => { await page.waitForSelector('#p-name'); await page.waitForSelector('[data-act="seed"]'); });
   await shot('profile');
   await go('#view .back', '#more');
@@ -488,7 +496,7 @@ async function run({ scenario, lang }) {
   await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
   // logout
   await page.click('#more-btn');
-  await page.click('nav.menu ~ button[data-act="logout"], #view [data-act="logout"]');
+  await page.click('#view [data-act="logout"]');
   await check('logout returns to sign-in', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
 
   // service worker installed with the current version
