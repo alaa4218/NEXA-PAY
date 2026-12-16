@@ -1,0 +1,147 @@
+# NexaPay v5: simpler merchant app
+
+Goal: a shop owner with little tech experience understands the app in 30 seconds.
+
+- The database did not change at all.
+- Every existing feature still works. Some features moved under **Plus**.
+- Files changed: `index.html`, `pay.html`, `sw.js` (cache version `nexapay-v4-1` → `nexapay-v5-1`).
+
+## What moved where
+
+### Navigation
+
+| Before (v4) | After (v5) |
+|---|---|
+| 5 tabs, shop: Accueil · Ventes · **+ Encaisser** · Stock · Clients | **3 tabs:** Accueil · **Encaisser** · Historique |
+| 5 tabs, services: Accueil · Paiements · **+** · Services/Produits · Clients | Same 3 tabs for every business type |
+| Bell icon (alerts) at the top | **Plus → Alertes**. The **Plus** button shows the number of unread alerts |
+| Round avatar at the top → Profil | **Plus → Mon profil** |
+| Stock tab (shops) | **Plus → Stock** (with a back button to Plus) |
+| Services / Produits tab (services, digital) | **Plus → Services / Produits** |
+| Clients tab | **Plus → Clients** (client page, notes and WhatsApp unchanged) |
+| "Ventes" / "Paiements" tab | **Historique** tab: same list, filters, search, order page, cancel, copy, mark paid |
+| — | **Plus → Messages WhatsApp**: pick a customer, then a ready-made message (or write without a customer) |
+| Language switch only in Profil | Also at the bottom of **Plus**. Still in Profil |
+| Sign out only in Profil | Also at the bottom of **Plus**. Still in Profil |
+
+### Home screen (Accueil)
+
+| Before | After |
+|---|---|
+| Greeting + date | Greeting only |
+| Weekly summary panel + "Voir les conseils" | Moved to **Plus → Mes chiffres et conseils** (top of the page) |
+| 4 KPI tiles (sales, success rate, average basket, waiting) | Moved to **Mes chiffres et conseils** |
+| Business score card | Moved to **Mes chiffres et conseils** |
+| "Dossier de revenus" teaser card | Removed from home; the file itself is in **Plus → Dossier de revenus** |
+| 3 advice cards | Already in **Mes chiffres et conseils** (all advice) |
+| Last 5 sales | **Historique** tab |
+| Empty account: "load demo data" button | Home shows a tip: "Pas encore de paiement. Touchez « Encaisser » pour commencer." Demo data: **Plus → Mon profil** |
+
+The home screen now shows exactly 3 things:
+
+1. **Reçu aujourd'hui** (green), with **Cette semaine** under it. The week starts on Monday.
+2. **Paiements en attente** (orange): total, count, and a red **en retard** line
+   when an invoice is past its due date. Tapping it opens Historique, filtered on waiting.
+3. One big green **Encaisser** button (80 px high).
+
+### Getting paid (Encaisser): 2 steps
+
+| Before | After |
+|---|---|
+| First choose a type: Vente / Paiement rapide / Facture | **Step 1 – Montant:** type the amount. A product is optional: tap a product chip, tap it again to remove it |
+| Product list with radio buttons + "Autre" | Product chips under the amount, with price and stock. A sold-out product shows a red alert and a **Réapprovisionner** button |
+| Quantity, description, customer, validity always shown | Under **Plus d'options** (closed by default) |
+| Invoice = separate form | **Plus d'options → Comment le client paie ?** offers 3 choices (2 for services): "Maintenant, devant moi" · "Plus tard, avec un lien" · "Facture" |
+| Buttons "Créer la demande" / "Créer le paiement" / "Créer la facture" | **Afficher le QR** (default) · **Créer le lien** · **Créer la facture** |
+| QR page | **Step 2 – QR:** "Montrez ce QR au client". When the customer pays, the screen turns green live |
+
+How the 3 choices behave:
+
+- **Default** ("Maintenant, devant moi"): an on-the-spot payment, QR valid for 30 minutes.
+  This is the old "Paiement rapide", and it can now carry a product and a quantity.
+- **"Plus tard, avec un lien"**: the old "Vente" link. Validity is still 15 min / 1 h / 24 h / 7 days / no limit.
+- **Facture**: still needs a customer and a due date. If either is missing, the
+  app opens the options and says what is missing.
+- Links that point straight to `#new/invoice` or `#new/order` (duplicate, "new one" buttons)
+  still open the right type with the options already open.
+
+### Wording (plain words, no jargon)
+
+- "Charge" → **Get paid**.
+- "Ventes / Paiements" → **Historique / History**.
+- "Exporter (CSV)" → **Télécharger** ("Liste téléchargée (s'ouvre avec Excel)").
+- pay.html:
+
+  | Before | After |
+  |---|---|
+  | "Paiement accepté" | **Paiement reçu** |
+  | "Vos coordonnées" | **Qui paie ?** |
+  | "Carte bancaire" | **Carte de test** |
+  | "Titulaire" | **Nom sur la carte** |
+  | "CVV2" | **Code (CVV)** |
+  | "Simuler un refus de la banque" | **Tester un paiement refusé** |
+  | "Annuler la commande" | **Je ne veux plus payer** |
+
+- Colours used everywhere:
+  - **green** = paid / received
+  - **orange** = waiting
+  - **red** = failed or late
+- Every button has an icon and a label. Every tap target is at least 48 px. The base text size is 16 px.
+- Empty screens say what to do next. Examples:
+  - empty Historique has an **Encaisser** button;
+  - empty Stock has **Ajouter un produit**.
+
+## pay.html (customer page)
+
+- The **Démonstration** banner is kept. It is now bigger, stays at the top while
+  scrolling, and reads "Démonstration : aucun vrai paiement. N'utilisez jamais une vraie carte."
+- The header showed a lock and "Paiement sécurisé", which looks like a real bank.
+  It is replaced by an orange **Démonstration** badge.
+- The test card is still prefilled and locked: `4242 4242 4242 4242`, `12/30`, `123`.
+  It cannot be typed over.
+- NexaPay branding only. No bank, CIB, Edahabia or Algérie Poste wording or look.
+- Bigger text and buttons: language buttons are 48 px, the pay button is 56 px,
+  and each button has an icon. The result title is green for "Paiement reçu" and red for "Paiement refusé".
+- The income-file check page (`pay.html?r=…`) is unchanged, apart from the larger text.
+
+## Ready for Arabic (right-to-left)
+
+Both pages use start/end CSS properties instead of left/right. The page mirrors
+itself when `dir="rtl"`. This was checked by forcing `dir=rtl` at 390 px wide:
+no sideways scrolling, and the header, cards and tabs flip correctly.
+
+Steps to add Arabic:
+
+1. **index.html:**
+   - In `LANGS`, add `ar: { i: 2, loc: 'ar-DZ', dir: 'rtl' }`.
+   - Add a third text to each `DICT` entry. A missing one falls back to French.
+   - Plurals (`['un', 'plusieurs']` pairs) need a plural rule for `ar` in `t()`. There is a comment there.
+   - Add an `<button data-act="lang" data-l="ar">العربية</button>` next to Français / English:
+     in **Plus**, in **Mon profil**, and on the sign-in screen.
+2. **pay.html:**
+   - Same `LANGS` line.
+   - A third text in each `D` entry.
+   - A `<button data-lang="ar">ع</button>` in the header.
+3. Numbers, phone numbers and the test card already stay left-to-right (`dir="ltr"`).
+
+## Tests run (390 × 844 phone screen)
+
+Playwright with Chromium. The Supabase API, Auth and Realtime were replaced by an
+in-memory copy with the same table shapes. The real database was not touched.
+
+| Run | What was checked |
+|---|---|
+| Shop account, French | sign in → home (today, this week, waiting, late) → Encaisser (amount → QR) → customer opens `pay.html` on a second phone and pays with the test card → merchant screen turns "paid" live → product + quantity → sold-out alert → Plus d'options → invoice without customer (error) → with customer → mark paid by hand → Historique → every Plus item (alerts, stock, clients, WhatsApp, chiffres, dossier de revenus, profil) → language switch → right-to-left preview → sign out |
+| Shop account, English | same journey |
+| Brand-new account | business type choice, empty home, empty Historique / Stock / Clients |
+| Services account | 3 tabs, 2 ways to get paid, hourly service, catalogue in Plus, monthly analysis |
+
+On every screen the test also checked:
+
+- no sideways scrolling and nothing cut off;
+- every tap target is at least 44 px;
+- every button has an icon.
+
+Result: **115 / 115 checks passed, 0 browser errors, 0 warnings.**
+
+The service worker `nexapay-v5-1` installed and cached the app. `admin.html` is never cached.

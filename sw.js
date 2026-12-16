@@ -1,6 +1,6 @@
 /* NexaPay service worker: makes the app installable and opens it quickly.
    Never touches Supabase traffic (data always comes live from the server). */
-const VERSION = 'nexapay-v4-1';
+const VERSION = 'nexapay-v5-1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -27,6 +27,7 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;            // Supabase and anything else: untouched
   if (url.pathname.endsWith('/pay.html')) return;         // customer page: always live
+  if (url.pathname.endsWith('/admin.html')) return;       // team console: never cached on a device
   // App files: network first, cached copy when offline.
   e.respondWith(fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
