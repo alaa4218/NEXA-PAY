@@ -383,6 +383,23 @@ async function run({ scenario, lang }) {
   await page.click('[data-act="sales-f"][data-f="all"]');
   await check('history lists payments with status colours', async () => { await page.waitForSelector('#view .st.paid'); await page.waitForSelector('#view .st.late, #view .st.pending'); });
   await check('history: no overflow', noOverflow);
+  await check('history: day totals', async () => {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const exp = db.orders.filter(o => o.status === 'paid' && Date.parse(o.created_at) >= +d0).reduce((a, o) => a + Number(o.amount), 0);
+    await expectText('.day-head', FR ? /Aujourd’hui/ : /Today/);
+    const txt = await page.locator('.day-head .fig').first().innerText({ timeout: 4000 });
+    if (txt.replace(/\D/g, '') !== String(exp)) throw new Error(txt + ' vs ' + exp);
+  });
+  await check('history: hides empty filters', async () => {
+    const chips = await page.$$eval('[data-act="sales-f"]', bs => bs.map(b => ({ n: Number((b.querySelector('b') || {}).textContent), on: b.getAttribute('aria-pressed') === 'true', f: b.dataset.f })));
+    const empty = chips.filter(c => c.n === 0 && !c.on);
+    if (!chips.length || empty.length) throw new Error(JSON.stringify(empty.length ? empty : chips));
+  });
+  await check('history: status tags colours', async () => {
+    const r = await page.evaluate(() => ({ paid: getComputedStyle(document.querySelector('.st.paid')).color, wait: getComputedStyle(document.querySelector('.st.pending, .st.late')).color,
+      waitCls: document.querySelector('.st.pending') ? 'pending' : 'late' }));
+    if (r.paid !== 'rgb(15, 122, 74)' || (r.waitCls === 'pending' ? r.wait !== 'rgb(138, 83, 0)' : r.wait !== 'rgb(180, 35, 24)')) throw new Error(JSON.stringify(r));
+  });
   await shot('history');
   await check('no takeover for another order', async () => {
     const o = db.orders.find(x => x.status === 'pending' && x.kind === 'order');
