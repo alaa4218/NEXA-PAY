@@ -52,6 +52,7 @@ function makeDb(kind) {
   };
   const oil = P('Huile d’olive 1 L', 1200, 12), honey = P('Miel de jujubier', 3500, 0);
   P('Sac cadeau', 300, 0, false);
+  for (const [n, pr] of [['Café moulu 250 g', 450], ['Thé vert 200 g', 380], ['Dattes Deglet Nour 1 kg', 900], ['Harissa maison', 350], ['Savon d’Alep', 600]]) P(n, pr, 0, false);
   const C = (name, phone) => {
     const c = { id: uuid(), merchant_id: UID, name, phone, consent_at: iso(now - 9 * D), notes: null, created_at: iso(now - 20 * D), last_seen_at: iso(now - 2 * D) };
     db.customers.push(c); return c;

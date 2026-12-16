@@ -34,6 +34,8 @@ async function run({ scenario, lang }) {
   const check = async (label, fn) => { try { await fn(); ok.push('PASS ' + label); } catch (e) { ok.push('FAIL ' + label + ' — ' + e.message.split('\n')[0]); } };
   const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
+  const keys = async ks => { for (const k of ks) await page.click(`.keypad [data-k="${k}"]`, { timeout: 4000 }); };
+  const amountIs = async re => { const v = await page.inputValue('#d-amount'); if (!re.test(v)) throw new Error('amount ' + JSON.stringify(v)); };
   const noOverflow = async () => {
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
     if (w > 390) {
@@ -43,7 +45,8 @@ async function run({ scenario, lang }) {
     }
   };
   const hiddenScroll = async () => {
-    const s = await page.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.closest('.chart, .tbl'))
+    // chip rows (.chips, .pchips) are allowed to scroll sideways: they show a fade at their end
+    const s = await page.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.closest('.chart, .tbl, .chips, .pchips'))
       .map(e => e.className + ' ' + (e.innerText || '').slice(0, 30)));
     if (s.length) throw new Error('content cut/scrolls sideways: ' + s.join(' | '));
   };
@@ -53,6 +56,7 @@ async function run({ scenario, lang }) {
   const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn')]
     .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
 
+  const body = async () => {
   await page.goto(`http://localhost:${PORT}/index.html`);
   await page.evaluate(l => localStorage.setItem('nx_lang', l), lang);
   await page.reload();
@@ -100,8 +104,7 @@ async function run({ scenario, lang }) {
     await shot('clients-empty');
     await page.click('#more-btn');
     await check('no overflow (new account)', noOverflow);
-    await browser.close();
-    return { ok, errors, shots };
+    return;
   }
 
   if (scenario === 'services') {
@@ -117,7 +120,7 @@ async function run({ scenario, lang }) {
     await page.click('[data-act="more-opts"]');
     await check('services: 2 ways to get paid (now / invoice)', async () => { const n = await page.locator('[data-act="kind"]').count(); if (n !== 2) throw new Error(n); });
     await page.locator('.pchip', { hasText: 'Heure' }).click();
-    await check('services: hourly service shows an hours stepper', async () => { await page.waitForSelector('.stepper'); const v = await page.inputValue('#d-amount'); if (v !== '3000') throw new Error(v); });
+    await check('services: hourly service shows an hours stepper', async () => { await page.waitForSelector('.stepper'); const v = await page.inputValue('#d-amount'); if (v.replace(/\D/g, '') !== '3000') throw new Error(v); });
     await check('services: nothing cut sideways', hiddenScroll);
     await shot('getpaid');
     await page.click('#more-btn');
@@ -129,8 +132,7 @@ async function run({ scenario, lang }) {
     await check('services analysis: monthly summary + score', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); });
     await check('services analysis: no overflow', noOverflow);
     await shot('analysis');
-    await browser.close();
-    return { ok, errors, shots };
+    return;
   }
 
   // ---- home: 3 things
@@ -199,11 +201,39 @@ async function run({ scenario, lang }) {
   await check('get paid: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('get paid: buttons have icons', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
   await shot('getpaid-step1');
+  await check('no phone keyboard', async () => { const m = await page.getAttribute('#d-amount', 'inputmode'); if (m !== 'none') throw new Error(m); });
+  await check('keypad: 1,5,0,0 → 1 500', async () => { await keys(['1', '5', '0', '0']); await amountIs(/^1[\s\u202f\u00a0,]?500$/); });
+  await check('keypad: 00 and erase', async () => {
+    await keys(['00']); await amountIs(/^150[\s\u202f\u00a0,]?000$/);
+    await keys(['del']); await amountIs(/^15[\s\u202f\u00a0,]?000$/);
+  });
+  await check('keypad: no leading zero', async () => { await keys(['del', 'del', 'del', 'del', 'del']); await amountIs(/^$/); await keys(['0', '00']); await amountIs(/^$/); });
+  await check('long amount fits', async () => {
+    await keys(Array(10).fill('9'));
+    const r = await page.evaluate(() => { const e = document.querySelector('#d-amount'); return { digits: e.value.replace(/\D/g, ''), sw: e.scrollWidth, cw: e.clientWidth }; });
+    if (r.digits !== '999999999' || r.sw > r.cw) throw new Error(JSON.stringify(r));
+    await noOverflow();
+  });
+  await shot('getpaid-long');
+  await check('hardware keyboard', async () => {
+    await keys(Array(9).fill('del'));
+    await page.focus('#d-amount'); await page.keyboard.type('25a00');
+    await amountIs(FR ? /^2[\s\u202f\u00a0]500$/ : /^2,500$/);
+  });
+  await check('keypad rtl order', async () => {
+    const r = await page.evaluate(() => {
+      document.documentElement.dir = 'rtl';
+      const k = [...document.querySelectorAll('.keypad .key')], a = k[0].getBoundingClientRect().left, b = k[1].getBoundingClientRect().left;
+      document.documentElement.dir = 'ltr';
+      return { a, b };
+    });
+    if (!(r.a < r.b)) throw new Error(JSON.stringify(r));
+  });
   // validation: too small
-  await page.fill('#d-amount', '50');
-  await page.click('[data-act="create"]');
-  await check('amount < 100 refused with a plain message', async () => { await expectText('#d-err', /100/); });
-  await page.fill('#d-amount', '1500');
+  await check('amount < 100 refused with a plain message', async () => {
+    await keys(['del', 'del', 'del', 'del', '5', '0']); await page.click('[data-act="create"]'); await expectText('#d-err', /100/);
+  });
+  await keys(['del', 'del', '1', '5', '0', '0']);
   await page.click('[data-act="create"]');
   // ---- step 2: QR
   await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
@@ -245,18 +275,36 @@ async function run({ scenario, lang }) {
   // ---- Get paid with a product + options (invoice needs a customer)
   await page.click('#tabs a[href="#new"]');
   await page.waitForSelector('#d-amount');
-  await page.locator('.pchip', { hasText: 'Huile' }).click();
-  await check('product chip fills the amount', async () => { const v = await page.inputValue('#d-amount'); if (v !== '1200') throw new Error(v); });
-  await page.click('[data-act="qty"][data-d="1"]');
-  await check('quantity updates the amount', async () => { const v = await page.inputValue('#d-amount'); if (v !== '2400') throw new Error(v); });
+  await check('product then keypad', async () => {
+    await page.locator('.pchip', { hasText: 'Huile' }).click({ timeout: 4000 });
+    await amountIs(/^1[\s\u202f\u00a0,]?200$/);
+    await page.click('[data-act="qty"][data-d="1"]');
+    await amountIs(/^2[\s\u202f\u00a0,]?400$/);
+    await keys(['del']);
+    await amountIs(/^240$/);
+  });
   await page.locator('.pchip', { hasText: 'Miel' }).click({ force: true }); // sold out: marked aria-disabled, but a tap still shows the restock alert
   await check('out-of-stock product: red alert + restock button', async () => { await page.waitForSelector('.inline-alert.bad [data-act="restock"]'); });
   await page.locator('.pchip', { hasText: 'Miel' }).click({ force: true }); // tap again = no product
   await check('tap again removes the product', async () => { const n = await page.locator('.pchip[aria-pressed="true"]').count(); if (n) throw new Error('still selected'); });
+  await check('chips: 6 products + Tous', async () => {
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('.pchips .pchip:not(.all)').length, all: (document.querySelector('.pchips .pchip.all') || {}).textContent || '' }));
+    if (r.n !== 6 || !/(Tous|All) \(8\)/.test(r.all)) throw new Error(JSON.stringify(r));
+  });
+  await check('all products sheet', async () => {
+    await page.click('.pchip.all', { timeout: 4000 });
+    await page.waitForSelector('#pp-q', { timeout: 4000 });
+    await page.fill('#pp-q', 'savon');
+    await page.click('[data-ppick]');
+    await amountIs(/^600$/);
+    await expectText('.pchip[aria-pressed="true"]', /Savon/);
+    await page.locator('.pchip[aria-pressed="true"]').click(); // tap again = no product
+    await amountIs(/^$/);
+  });
   await page.click('[data-act="more-opts"]');
   await check('"Plus d’options" opens the advanced choices', async () => { await page.waitForSelector('[data-act="kind"][data-k="invoice"]'); });
   await page.click('[data-act="kind"][data-k="invoice"]');
-  await page.fill('#d-amount', '4500');
+  await keys(['4', '5', '0', '0']);
   await page.fill('#d-label', 'Panier de fin d’année');
   await page.click('[data-act="create"]');
   await check('invoice without customer: clear error', async () => { await expectText('#d-err', FR ? /client/i : /customer/i); });
@@ -358,6 +406,8 @@ async function run({ scenario, lang }) {
     const v = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return r && (r.active || r.waiting || r.installing) ? (await caches.keys()).join(',') : 'none'; });
     if (!/nexapay-v5-1/.test(v)) throw new Error(v);
   });
+  };
+  try { await body(); } catch (e) { ok.push('FAIL flow stopped — ' + e.message.split('\n')[0]); }
   await browser.close();
   return { ok, errors, shots };
 }
