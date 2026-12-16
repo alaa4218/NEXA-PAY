@@ -447,6 +447,16 @@ async function run({ scenario, lang }) {
     await noOverflow();
   });
   await shot('qr-long-amount');
+  await check('pay: long amount fits', async () => {
+    const url = await page.locator('[data-act="copy"]').first().getAttribute('data-url', { timeout: 4000 });
+    const c2 = await ctx.newPage(); watch(c2, 'pay');
+    await c2.goto(url.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`));
+    await c2.waitForSelector('.total b');
+    await c2.evaluate(() => document.fonts.ready);
+    const r = await c2.evaluate(() => { const e = document.querySelector('.total b'); const fs = parseFloat(getComputedStyle(e).fontSize); return { sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height, fs }; });
+    await c2.close();
+    if (r.sw > r.cw || r.h > r.fs * 1.4) throw new Error(JSON.stringify(r));
+  });
   await go('.qr-top .close', '#home');
 
   // ---- Plus menu: every tool still there

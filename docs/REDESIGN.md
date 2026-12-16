@@ -37,7 +37,7 @@ It runs four scenarios on a 390×844 phone:
 
 The backend is an in-memory copy of the real data shapes.
 
-**Result: 175 / 175 checks passed, twice in a row, with 0 browser errors or warnings.**
+**Result: 177 / 177 checks passed, with 0 browser errors or warnings.**
 
 ---
 

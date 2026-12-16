@@ -38,6 +38,7 @@ button{cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-ink)}
 main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
 .fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em}
+.fit{white-space:nowrap}
 .card{background:var(--surface);border-radius:20px;padding:18px;margin-top:12px;box-shadow:var(--sh-card)}
 .merchant{display:flex;align-items:center;gap:12px}
 .mav{width:48px;height:48px;border-radius:50%;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-weight:600;flex:none}
@@ -49,7 +50,7 @@ main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
 .line.item dt{color:var(--ink);font-weight:500}
 .total{border-top:1px solid var(--line-2);margin-top:14px;padding-top:12px}
 .total span{display:block;color:var(--ink-2);font-size:15px}
-.total b{display:block;font-size:44px;line-height:1.1;margin-top:2px;overflow-wrap:anywhere}
+.total b{display:block;font-size:44px;line-height:1.1;margin-top:2px}
 .timer{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#5E3D00;background:var(--warn-bg);border-radius:12px;padding:8px 12px}
 .timer.calm{background:var(--line-2);color:var(--ink-2)}
 h2{font-size:17px;font-weight:600;margin:0 0 4px}
@@ -255,7 +256,7 @@ function summary(r) {
       ${r.description ? `<div class="line"><dt>${esc(r.description)}</dt><dd></dd></div>` : ''}
       ${inv && r.billed_to ? `<div class="line"><dt>${T('billed')}</dt><dd>${esc(r.billed_to)}</dd></div>` : ''}
       <div class="line"><dt>${T('ref')}</dt><dd>${esc(r.ref_no)}</dd></div></dl>
-    <div class="total"><span>${T('total')}</span><b class="fig">${money(r.amount)}</b></div>
+    <div class="total"><span>${T('total')}</span><b class="fig fit">${money(r.amount)}</b></div>
     ${when}</section>`;
 }
 /* a drawn NexaPay test card (no chip, no card network): shows the locked test numbers and the payer's name */
@@ -267,6 +268,14 @@ function testCard(holder) {
     <div class="tc-bottom"><div><small>${T('holder')}</small><span class="holder">${esc(holder || '—')}</span></div><div><small>${T('exp')}</small><span>12/30</span></div><div><small>${T('cvv')}</small><span>123</span></div></div>
   </div>`;
 }
+function fitFigure(el, min = 24) {
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > min) { size -= 2; el.style.fontSize = size + 'px'; }
+}
+const fitAll = () => document.querySelectorAll('.fit').forEach(el => fitFigure(el));
+if (document.fonts) document.fonts.ready.then(fitAll);
+addEventListener('resize', fitAll);
 function checkout(r) {
   const shop = r.merchant_name;
   if (!form.name && r.billed_to) form.name = r.billed_to;
@@ -293,6 +302,7 @@ function checkout(r) {
   $('#b-pay').addEventListener('click', () => submit('pay'));
   $('#b-decline').addEventListener('click', () => submit('decline'));
   if ($('#b-cancel')) $('#b-cancel').addEventListener('click', openCancel);
+  fitAll();
   tick();
 }
 function validate() {
@@ -356,9 +366,10 @@ function result(r) {
   const rows = r ? [[t('merchant'), shop], [t(r.kind === 'invoice' ? 'service' : 'item'), r.product_name + (r.quantity > 1 ? ' ' + qtyTxt(r) : '')], [t('ref'), r.ref_no], [t('amount'), money(r.amount)],
     r.resolved_at ? [t('date'), when(r.resolved_at)] : null, r.status === 'paid' && r.customer_name ? [t('paidBy'), r.customer_name] : null].filter(Boolean) : [];
   $('#main').innerHTML = `<section class="card result"><div class="badge ${look[0]}${key === 'paid' ? ' draw' : ''}">${ic(look[1], look[0] === 'ok' ? 44 : 32, look[0] === 'ok' ? 3 : 2.2)}</div>
-    <h1 class="${look[0] === 'ok' ? 'ok' : look[0] === 'bad' ? 'bad' : ''}">${T('r.' + key + '.t')}</h1>${r ? `<div class="r-amount fig">${money(r.amount)}</div>` : ''}<p>${T('r.' + key + '.p', { shop })}</p>
+    <h1 class="${look[0] === 'ok' ? 'ok' : look[0] === 'bad' ? 'bad' : ''}">${T('r.' + key + '.t')}</h1>${r ? `<div class="r-amount fig fit">${money(r.amount)}</div>` : ''}<p>${T('r.' + key + '.p', { shop })}</p>
     ${rows.length ? `<dl class="lines">${rows.map(([k, v]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</section>
     <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div></div>`;
+  fitAll();
 }
 function tick() {
   clearInterval(timer);
