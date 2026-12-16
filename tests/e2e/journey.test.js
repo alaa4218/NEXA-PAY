@@ -134,6 +134,23 @@ async function run({ scenario, lang }) {
   await check('home: no overflow', noOverflow);
   await check('home: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('home: every button has an icon', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
+  await check('font: Readex Pro loaded', async () => {
+    const r = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const face = [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Readex Pro' && f.status === 'loaded');
+      const file = performance.getEntriesByType('resource').find(e => e.name.includes('fonts/readex-pro-latin-full.woff2'));
+      return { face, check: document.fonts.check('600 16px "Readex Pro"'), status: file ? file.responseStatus : 'not requested' };
+    });
+    if (!r.face || !r.check || r.status !== 200) throw new Error(JSON.stringify(r));
+  });
+  await check('tokens: paper background', async () => {
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    if (bg !== 'rgb(241, 245, 242)') throw new Error(bg);
+  });
+  await check('tabs: Encaisser pill', async () => {
+    const bg = await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; });
+    if (bg !== 'rgb(11, 107, 77)') throw new Error(bg);
+  });
   await shot('home');
 
   // ---- waiting card -> history filtered on pending
