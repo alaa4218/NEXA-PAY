@@ -296,9 +296,21 @@ async function run({ scenario, lang }) {
     const txt = await cust.locator('body').innerText();
     if (/sécurisé|secure payment|Algérie Poste|CIB|Edahabia|BaridiMob/i.test(txt)) throw new Error('bank-like wording found');
   });
-  await check('pay.html: test card locked to 4242', async () => {
-    const v = await cust.inputValue('#c-num'); if (v !== '4242 4242 4242 4242') throw new Error(v);
-    if (!(await cust.locator('#c-num').getAttribute('readonly') !== null)) throw new Error('not readonly');
+  await check('pay: drawn test card', async () => {
+    await expectText('.test-card', /4242 4242 4242 4242[\s\S]*12\/30/, cust);
+    await expectText('.test-card', /TEST/, cust);
+  });
+  await check('pay: no card inputs', async () => {
+    const n = await cust.evaluate(() => document.querySelectorAll('input[id^="c-"], input[autocomplete^="cc-"]').length);
+    if (n) throw new Error(n + ' card inputs');
+  });
+  await check('pay: font', async () => {
+    const r = await cust.evaluate(async () => {
+      await document.fonts.ready;
+      const file = performance.getEntriesByType('resource').find(e => e.name.includes('fonts/readex-pro-latin-full.woff2'));
+      return { check: document.fonts.check('600 16px "Readex Pro"'), loaded: [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Readex Pro' && f.status === 'loaded'), file: file ? file.responseStatus : 'not requested' };
+    });
+    if (!r.check || !r.loaded || r.file !== 200) throw new Error(JSON.stringify(r));
   });
   await check('pay.html: targets >= 44px', async () => {
     const s = await cust.evaluate(() => [...document.querySelectorAll('button, summary, .check')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 44; }).map(e => e.id || e.className || e.tagName));
@@ -306,6 +318,7 @@ async function run({ scenario, lang }) {
   });
   await cust.screenshot({ path: path.join(OUT, `${lang}-pay-1-checkout.png`), fullPage: true });
   await cust.fill('#f-name', 'Samir Kaci');
+  await check('pay: holder follows name', async () => { await expectText('.test-card .holder', /Samir Kaci/, cust); });
   await cust.click('#b-pay');
   await cust.waitForSelector('.result h1', { timeout: 8000 });
   await check('pay.html: green "Paiement reçu"', async () => { await expectText('.result h1', FR ? /Paiement reçu/ : /Payment received/, cust); const c = await cust.locator('.result h1').getAttribute('class'); if (!/ok/.test(c)) throw new Error(c); });
