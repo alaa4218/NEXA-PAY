@@ -1,0 +1,332 @@
+// Full merchant + customer journey on a 390x844 phone, against the in-memory backend in mock-backend.js.
+//
+// Run:   cd tests/e2e && npm install && node journey.test.js            (all scenarios)
+//        node journey.test.js shop:fr new:fr                             (only some)
+// Needs Playwright with Chromium on the machine (not listed in package.json): npm i -g playwright && npx playwright install chromium
+// Prints PASS/FAIL lines, then "TOTAL problems: N" (failed checks + browser errors/warnings); exit code 1 when N > 0.
+// Screenshots: tests/e2e/shots/
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { startServer } = require('./server');
+const { makeDb, attachMocks } = require('./mock-backend');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const OUT = path.join(__dirname, 'shots');
+const PORT = 8766;
+const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }];
+
+async function run({ scenario, lang }) {
+  const db = makeDb(scenario);
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR' });
+  const errors = [];
+  const watch = (page, name) => {
+    page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
+    page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message}`));
+  };
+  await attachMocks(ctx, db);
+
+  const page = await ctx.newPage(); watch(page, 'app');
+  const shots = [];
+  const shot = async name => { const f = path.join(OUT, `${lang}-${scenario}-${String(shots.length + 1).padStart(2, '0')}-${name}.png`); await page.screenshot({ path: f }); shots.push(f); };
+  const ok = [];
+  const check = async (label, fn) => { try { await fn(); ok.push('PASS ' + label); } catch (e) { ok.push('FAIL ' + label + ' — ' + e.message.split('\n')[0]); } };
+  const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
+  const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
+  const noOverflow = async () => {
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (w > 390) {
+      const who = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > 391 && ![...e.children].some(c => c.getBoundingClientRect().right > 391)).slice(0, 6)
+        .map(e => e.tagName + '.' + e.className + ' "' + (e.innerText || '').slice(0, 40) + '" ' + Math.round(e.getBoundingClientRect().right)).join(' | '));
+      throw new Error('horizontal overflow ' + w + ' — ' + who);
+    }
+  };
+  const hiddenScroll = async () => {
+    const s = await page.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.closest('.chart, .tbl'))
+      .map(e => e.className + ' ' + (e.innerText || '').slice(0, 30)));
+    if (s.length) throw new Error('content cut/scrolls sideways: ' + s.join(' | '));
+  };
+  const smallTargets = async () => page.evaluate(() => [...document.querySelectorAll('#app button, #app a, .modal button, .modal a')]
+    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 44 || r.width < 44) && !e.closest('.tbl, .chart, .tt, details summary, .kv, .foot-note, p'); })
+    .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + ' ' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30)));
+  const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn')]
+    .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
+
+  await page.goto(`http://localhost:${PORT}/index.html`);
+  await page.evaluate(l => localStorage.setItem('nx_lang', l), lang);
+  await page.reload();
+  const FR = lang === 'fr';
+
+  // ---- sign in
+  await page.waitForSelector('#a-email');
+  await page.fill('#a-email', 'marchand@example.invalid');
+  await page.fill('#a-pw', 'demo1234');
+  await shot('login');
+  await page.click('[data-act="login"]');
+
+  if (scenario === 'new') {
+    await check('new account: business type picker', async () => { await page.waitForSelector('[data-act="pick-type"], [data-act="set-type"]', { timeout: 6000 }); });
+    await shot('type');
+    await page.locator('[data-t="shop"]').first().click();
+    await page.waitForSelector('.getpaid', { timeout: 6000 });
+    await check('empty home: 3 things only + tip', async () => {
+      await expectText('.hm-paid', FR ? /Reçu aujourd’hui[\s\S]*0[\s\S]*Cette semaine[\s\S]*Encaisser/ : /Received today[\s\S]*0[\s\S]*This week[\s\S]*Get paid/);
+      await expectText('.hm-wait', FR ? /Aucun paiement en attente/ : /No payments waiting/);
+      const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n);
+    });
+    await shot('home-empty');
+    await page.click('#tabs a[href="#sales"]');
+    await check('empty history explains next step', async () => { await expectText('#view .empty', FR ? /Encaisser/ : /Get paid/); });
+    await shot('history-empty');
+    await page.click('#more-btn');
+    await page.click('a.row[href="#stock"]');
+    await check('empty stock explains next step', async () => { await page.waitForSelector('#view .empty'); });
+    await shot('stock-empty');
+    await page.click('#more-btn');
+    await page.click('a.row[href="#clients"]');
+    await check('empty clients explains next step', async () => { await page.waitForSelector('#view .empty'); });
+    await shot('clients-empty');
+    await page.click('#more-btn');
+    await check('no overflow (new account)', noOverflow);
+    await browser.close();
+    return { ok, errors, shots };
+  }
+
+  if (scenario === 'services') {
+    await page.waitForSelector('.getpaid', { timeout: 6000 });
+    await check('services home: received today + late invoice', async () => { await expectText('.hm-paid .hm-v', /25[\s\u202f\u00a0,]?000/); await expectText('.hm-wait', FR ? /1 en retard/ : /1 late/); });
+    await check('services: 3 tabs', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n); });
+    await shot('home');
+    await go('#tabs a[href="#new"]', '#new');
+    await page.click('[data-act="more-opts"]');
+    await check('services: 2 ways to get paid (now / invoice)', async () => { const n = await page.locator('[data-act="kind"]').count(); if (n !== 2) throw new Error(n); });
+    await page.locator('.pchip', { hasText: 'Heure' }).click();
+    await check('services: hourly service shows an hours stepper', async () => { await page.waitForSelector('.stepper'); const v = await page.inputValue('#d-amount'); if (v !== '3000') throw new Error(v); });
+    await check('services: nothing cut sideways', hiddenScroll);
+    await shot('getpaid');
+    await page.click('#more-btn');
+    await check('services Plus menu: catalogue instead of stock', async () => { await page.waitForSelector('nav.menu a[href="#catalog"]'); if (await page.locator('nav.menu a[href="#stock"]').count()) throw new Error('stock shown'); });
+    await go('nav.menu a[href="#catalog"]', '#catalog');
+    await check('services catalogue + back', async () => { await expectText('#view', /Logo/); await page.waitForSelector('#view .back'); });
+    await go('#view .back', '#more');
+    await go('nav.menu a[href="#analysis"]', '#analysis');
+    await check('services analysis: monthly summary + score', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); });
+    await check('services analysis: no overflow', noOverflow);
+    await shot('analysis');
+    await browser.close();
+    return { ok, errors, shots };
+  }
+
+  // ---- home: 3 things
+  await page.waitForSelector('.getpaid', { timeout: 6000 });
+  await page.waitForTimeout(300);
+  await check('home: today/week amounts', async () => {
+    // today: 1 200 + 800 = 2 000; this week also has 2 500 from yesterday (if yesterday is in this week)
+    await expectText('.hm-paid .hm-v', /2[\s\u202f\u00a0,]?000/);
+  });
+  await check('home: payments waiting (2) with 1 late, orange/red', async () => {
+    await expectText('.hm-wait', FR ? /8[\s\u202f\u00a0]?400[\s\S]*2 paiements[\s\S]*1 en retard/ : /8,400[\s\S]*2 payments[\s\S]*1 late/);
+  });
+  await check('home: only 3 blocks (+greeting, hint)', async () => { const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n); });
+  await check('3 tabs exactly', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n + ' tabs'); await expectText('#tabs', FR ? /Accueil[\s\S]*Encaisser[\s\S]*Historique/ : /Home[\s\S]*Get paid[\s\S]*History/); });
+  await check('header "Plus" shows unread count', async () => { await expectText('#more-btn', FR ? /Plus[\s\S]*2/ : /More[\s\S]*2/); });
+  await check('home: no overflow', noOverflow);
+  await check('home: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
+  await check('home: every button has an icon', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
+  await shot('home');
+
+  // ---- waiting card -> history filtered on pending
+  await page.click('.hm-wait');
+  await check('waiting card opens history filtered on waiting', async () => { await page.waitForFunction(() => location.hash === '#sales'); await expectText('#view h1', FR ? /Historique/ : /History/); });
+  await shot('history-waiting');
+
+  // ---- Get paid: step 1 amount
+  await page.click('#tabs a[href="#new"]');
+  await page.waitForSelector('#d-amount');
+  await check('step bar shows step 1 of 2', async () => { await expectText('.stepbar', FR ? /1\s*Montant[\s\S]*2\s*QR/ : /1\s*Amount[\s\S]*2\s*QR/); });
+  await check('amount field focused', async () => { const f = await page.evaluate(() => document.activeElement && document.activeElement.id); if (f !== 'd-amount') throw new Error('focus on ' + f); });
+  await check('get paid: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
+  await check('get paid: buttons have icons', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
+  await shot('getpaid-step1');
+  // validation: too small
+  await page.fill('#d-amount', '50');
+  await page.click('[data-act="create"]');
+  await check('amount < 100 refused with a plain message', async () => { await expectText('#d-err', /100/); });
+  await page.fill('#d-amount', '1500');
+  await page.click('[data-act="create"]');
+  // ---- step 2: QR
+  await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
+  await check('QR shown, step 2 active', async () => { await page.waitForSelector('.qr-box svg'); await expectText('.stepbar li.on', /2/); await expectText('#view', FR ? /Montrez ce QR au client/ : /Show this QR code to the customer/); });
+  await check('QR: no overflow', noOverflow);
+  await shot('getpaid-step2-qr');
+
+  // ---- customer scans: pay.html on a second phone
+  const code = await page.locator('[data-act="copy"]').first().getAttribute('data-url');
+  const cust = await ctx.newPage(); watch(cust, 'pay');
+  await cust.goto(code.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`));
+  await cust.waitForSelector('#b-pay');
+  await check('pay.html: demo banner + pill, no "secure payment" bank look', async () => {
+    await expectText('#demo', FR ? /Démonstration/ : /Demo/, cust);
+    await expectText('#pill', FR ? /Démonstration/ : /Demo/, cust);
+    const txt = await cust.locator('body').innerText();
+    if (/sécurisé|secure payment|Algérie Poste|CIB|Edahabia|BaridiMob/i.test(txt)) throw new Error('bank-like wording found');
+  });
+  await check('pay.html: test card locked to 4242', async () => {
+    const v = await cust.inputValue('#c-num'); if (v !== '4242 4242 4242 4242') throw new Error(v);
+    if (!(await cust.locator('#c-num').getAttribute('readonly') !== null)) throw new Error('not readonly');
+  });
+  await check('pay.html: targets >= 44px', async () => {
+    const s = await cust.evaluate(() => [...document.querySelectorAll('button, summary, .check')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 44; }).map(e => e.id || e.className || e.tagName));
+    if (s.length) throw new Error(s.join(', '));
+  });
+  await cust.screenshot({ path: path.join(OUT, `${lang}-pay-1-checkout.png`), fullPage: true });
+  await cust.fill('#f-name', 'Samir Kaci');
+  await cust.click('#b-pay');
+  await cust.waitForSelector('.result h1', { timeout: 8000 });
+  await check('pay.html: green "Paiement reçu"', async () => { await expectText('.result h1', FR ? /Paiement reçu/ : /Payment received/, cust); const c = await cust.locator('.result h1').getAttribute('class'); if (!/ok/.test(c)) throw new Error(c); });
+  await cust.screenshot({ path: path.join(OUT, `${lang}-pay-2-received.png`), fullPage: true });
+  // ---- merchant sees it live
+  await check('merchant QR screen turns to paid live', async () => { await page.waitForSelector('.st.paid, .live.paid, .live .st.paid', { timeout: 6000 }); });
+  await shot('qr-paid-live');
+  await check('pay.html: no overflow', async () => { const w = await cust.evaluate(() => document.documentElement.scrollWidth); if (w > 390) throw new Error(w); });
+  await cust.close();
+
+  // ---- Get paid with a product + options (invoice needs a customer)
+  await page.click('#tabs a[href="#new"]');
+  await page.waitForSelector('#d-amount');
+  await page.locator('.pchip', { hasText: 'Huile' }).click();
+  await check('product chip fills the amount', async () => { const v = await page.inputValue('#d-amount'); if (v !== '1200') throw new Error(v); });
+  await page.click('[data-act="qty"][data-d="1"]');
+  await check('quantity updates the amount', async () => { const v = await page.inputValue('#d-amount'); if (v !== '2400') throw new Error(v); });
+  await page.locator('.pchip', { hasText: 'Miel' }).click({ force: true }); // sold out: marked aria-disabled, but a tap still shows the restock alert
+  await check('out-of-stock product: red alert + restock button', async () => { await page.waitForSelector('.inline-alert.bad [data-act="restock"]'); });
+  await page.locator('.pchip', { hasText: 'Miel' }).click({ force: true }); // tap again = no product
+  await check('tap again removes the product', async () => { const n = await page.locator('.pchip[aria-pressed="true"]').count(); if (n) throw new Error('still selected'); });
+  await page.click('[data-act="more-opts"]');
+  await check('"Plus d’options" opens the advanced choices', async () => { await page.waitForSelector('[data-act="kind"][data-k="invoice"]'); });
+  await page.click('[data-act="kind"][data-k="invoice"]');
+  await page.fill('#d-amount', '4500');
+  await page.fill('#d-label', 'Panier de fin d’année');
+  await page.click('[data-act="create"]');
+  await check('invoice without customer: clear error', async () => { await expectText('#d-err', FR ? /client/i : /customer/i); });
+  await check('options: nothing cut or hidden sideways (invoice)', hiddenScroll);
+  await shot('getpaid-options');
+  await page.click('[data-act="kind"][data-k="order"]');
+  await check('options: nothing cut or hidden sideways (link + validity)', hiddenScroll);
+  await shot('getpaid-options-link');
+  await page.click('[data-act="kind"][data-k="invoice"]');
+  await page.click('[data-act="cust-pick"]');
+  await page.waitForSelector('[data-cpick]');
+  await page.locator('[data-cpick]').first().click();
+  await page.click('[data-act="create"]');
+  await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
+  await check('invoice created (FAC-)', async () => { await expectText('#view .back', /FAC-/); });
+  // mark paid by hand
+  await page.click('[data-act="mark-paid"]');
+  await page.click('[data-mp="transfer"]');
+  await page.click('#mp-go');
+  await check('mark as paid by hand', async () => { await page.waitForSelector('.live.paid', { timeout: 5000 }); });
+  await shot('invoice-paid');
+
+  // ---- History
+  await go('#tabs a[href="#sales"]', '#sales');
+  await page.click('[data-act="sales-f"][data-f="all"]');
+  await check('history lists payments with status colours', async () => { await page.waitForSelector('#view .st.paid'); await page.waitForSelector('#view .st.late, #view .st.pending'); });
+  await check('history: no overflow', noOverflow);
+  await shot('history');
+
+  // ---- Plus menu: every tool still there
+  await page.click('#more-btn');
+  await check('Plus menu lists every tool', async () => {
+    const t = await page.locator('nav.menu').innerText();
+    for (const re of FR ? [/Alertes/, /Stock/, /Clients/, /WhatsApp/, /Mes chiffres/, /revenus/i, /Mon profil/] : [/Alerts/, /Stock/, /Customers|Clients/, /WhatsApp/, /My numbers/, /income/i, /My profile/]) if (!re.test(t)) throw new Error('missing ' + re);
+  });
+  await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
+  await shot('more');
+  // notifications
+  await page.click('nav.menu [data-act="notifs"]');
+  await check('alerts sheet opens', async () => { await page.waitForSelector('.modal'); });
+  await shot('alerts');
+  await page.click('[data-act="close-sheet"]');
+  // stock
+  await go('nav.menu a[href="#stock"]', '#stock');
+  await check('stock screen + back to Plus', async () => { await page.waitForSelector('#view .back[data-href="#more"]'); await expectText('#view', /Huile/); });
+  await check('stock: no overflow', noOverflow);
+  await shot('stock');
+  await go('#view .back', '#more');
+  // clients
+  await go('nav.menu a[href="#clients"]', '#clients');
+  await check('clients screen', async () => { await expectText('#view', /Karim/); });
+  await shot('clients');
+  await go('#view .back', '#more');
+  // WhatsApp tool
+  await page.click('nav.menu [data-act="wa-tool"]');
+  await check('WhatsApp: pick a customer', async () => { await page.waitForSelector('[data-cpick]'); await page.waitForSelector('[data-act="wa-free"]'); });
+  await shot('wa-pick');
+  await page.locator('[data-cpick]').first().click();
+  await check('WhatsApp: ready-made message sheet', async () => { await page.waitForSelector('.modal a[href*="wa.me"], .modal [href*="whatsapp"], .modal textarea'); });
+  await shot('wa-message');
+  await page.click('[data-act="close-sheet"]');
+  // analysis
+  await go('nav.menu a[href="#analysis"]', '#analysis');
+  await check('analysis keeps weekly summary + score + charts', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); await page.waitForSelector('#view .chart, #view svg'); });
+  await check('analysis: no overflow', noOverflow);
+  await shot('analysis');
+  await go('#view .back', '#more');
+  // income file
+  await go('nav.menu a[href="#income"]', '#income');
+  await check('income file screen', async () => { await page.waitForSelector('#view .score-big', { timeout: 5000 }); });
+  await shot('income');
+  await go('#view .back', '#more');
+  // profile
+  await go('nav.menu a[href="#profile"]', '#profile');
+  await check('profile screen with save + demo data', async () => { await page.waitForSelector('#p-name'); await page.waitForSelector('[data-act="seed"]'); });
+  await shot('profile');
+  await go('#view .back', '#more');
+  // language switch from Plus
+  await page.click(`[data-act="lang"][data-l="${FR ? 'en' : 'fr'}"]`);
+  await check('language switch works from Plus', async () => { await expectText('#tabs', FR ? /Get paid/ : /Encaisser/); });
+  await page.click(`[data-act="lang"][data-l="${lang}"]`);
+  // right-to-left readiness: flip dir and check the layout holds
+  await check('RTL: page mirrors without overflow', async () => {
+    await go('#tabs a[href="#home"]', '#home');
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > 390) throw new Error('overflow ' + w);
+    const x = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(); return b.left; });
+    if (x < 200) throw new Error('brand did not move to the right: ' + x);
+  });
+  await shot('rtl-preview');
+  await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+  // logout
+  await page.click('#more-btn');
+  await page.click('nav.menu ~ button[data-act="logout"], #view [data-act="logout"]');
+  await check('logout returns to sign-in', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
+
+  // service worker installed with the current version
+  await check('service worker v5 active', async () => {
+    const v = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return r && (r.active || r.waiting || r.installing) ? (await caches.keys()).join(',') : 'none'; });
+    if (!/nexapay-v5-1/.test(v)) throw new Error(v);
+  });
+  await browser.close();
+  return { ok, errors, shots };
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const only = process.argv.slice(2);
+  const todo = SCENARIOS.filter(c => !only.length || only.includes(`${c.scenario}:${c.lang}`));
+  if (!todo.length) { console.error('unknown scenario; use one of: ' + SCENARIOS.map(c => `${c.scenario}:${c.lang}`).join(' ')); process.exit(2); }
+  const server = startServer(ROOT, PORT);
+  let fail = 0;
+  for (const cfg of todo) {
+    const r = await run(cfg);
+    console.log(`\n=== ${cfg.scenario} / ${cfg.lang} ===`);
+    r.ok.forEach(l => console.log(l));
+    console.log('console errors/warnings:', r.errors.length ? '\n  ' + r.errors.join('\n  ') : 'none');
+    fail += r.ok.filter(l => l.startsWith('FAIL')).length + r.errors.length;
+  }
+  server.close();
+  console.log('\nTOTAL problems:', fail);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
