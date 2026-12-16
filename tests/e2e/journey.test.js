@@ -42,6 +42,15 @@ async function run({ scenario, lang }) {
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
   const keys = async ks => { for (const k of ks) await page.click(`.keypad [data-k="${k}"]`, { timeout: 4000 }); };
   const amountIs = async re => { const v = await page.inputValue('#d-amount'); if (!re.test(v)) throw new Error('amount ' + JSON.stringify(v)); };
+  // an empty screen: a drawing, a title, one sentence, and a button (with its icon) saying what to do
+  const drawnEmpty = async () => {
+    const r = await page.evaluate(() => {
+      const e = document.querySelector('#view .empty');
+      if (!e) return 'no .empty';
+      return { illu: !!e.querySelector('svg.illu'), h2: e.querySelectorAll('h2').length, p: e.querySelectorAll('p').length, btn: !!e.querySelector('.btn svg') };
+    });
+    if (typeof r === 'string' || !r.illu || r.h2 !== 1 || r.p !== 1 || !r.btn) throw new Error(JSON.stringify(r));
+  };
   const noOverflow = async () => {
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
     if (w > 390) {
@@ -99,14 +108,17 @@ async function run({ scenario, lang }) {
     await shot('home-empty');
     await page.click('#tabs a[href="#sales"]');
     await check('empty history explains next step', async () => { await expectText('#view .empty', FR ? /Encaisser/ : /Get paid/); });
+    await check('empty: drawings (history)', drawnEmpty);
     await shot('history-empty');
     await page.click('#more-btn');
     await page.click('nav.tiles a[href="#stock"]');
     await check('empty stock explains next step', async () => { await page.waitForSelector('#view .empty'); });
+    await check('empty: drawings (stock)', drawnEmpty);
     await shot('stock-empty');
     await page.click('#more-btn');
     await page.click('nav.tiles a[href="#clients"]');
     await check('empty clients explains next step', async () => { await page.waitForSelector('#view .empty'); });
+    await check('empty: drawings (clients)', drawnEmpty);
     await shot('clients-empty');
     await page.click('#more-btn');
     await check('no overflow (new account)', noOverflow);

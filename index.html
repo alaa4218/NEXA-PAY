@@ -343,6 +343,7 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 /* empty + auth */
 .empty{text-align:center;padding:32px 16px}
 .empty .ic{width:56px;height:56px;border-radius:18px;background:var(--brand-tint);color:var(--brand);display:grid;place-items:center;margin:0 auto 12px}
+.empty .illu{display:block;width:132px;height:auto;margin:0 auto 14px}
 .empty p{color:var(--ink-2);margin:6px auto 16px;max-width:32ch}
 .auth{padding:calc(32px + env(safe-area-inset-top,0px)) 20px 40px}
 .auth .hero-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
@@ -744,6 +745,7 @@ const DICT = {
   'sales.title': ['Ventes', 'Sales'], 'sales.search': ['Client, produit ou référence', 'Customer, product or reference'],
   'sales.export': ['Télécharger', 'Download'], 'sales.none': ['Aucune vente ne correspond.', 'No sales match.'],
   'sales.today': ['Aujourd’hui', 'Today'], 'sales.yesterday': ['Hier', 'Yesterday'], 'sales.unknown': ['Client pas encore connu', 'Customer not known yet'],
+  'sales.noneT': ['Rien à afficher', 'Nothing to show'], 'sales.showAll': ['Tout afficher', 'Show all'],
   'sales.dayTotal': ['{a} reçus', '{a} received'],
   'sales.exported': ['Liste téléchargée (s’ouvre avec Excel)', 'List downloaded (opens in Excel)'], 'sales.lines': [['{n} ligne', '{n} lignes'], ['{n} line', '{n} lines']],
   'sales.empty.t': ['Aucune vente pour l’instant', 'No sales yet'], 'sales.empty.p': ['Vos demandes de paiement apparaîtront ici, avec leur statut en direct.', 'Your payment requests will appear here, with their live status.'],
@@ -804,6 +806,7 @@ const DICT = {
   'cd.notFound': ['Client introuvable.', 'Customer not found.'],
 
   'nt.title': ['Notifications', 'Notifications'], 'nt.markAll': ['Tout marquer comme lu', 'Mark all as read'],
+  'nt.emptyT': ['Aucune alerte', 'No alerts yet'],
   'nt.empty': ['Aucune notification pour l’instant. Vous serez prévenu quand un client ouvre un lien, paie ou annule.', 'No notifications yet. You’ll be told when a customer opens a link, pays or cancels.'],
   'nt.opened.t': ['Lien ouvert', 'Link opened'], 'nt.opened.b': ['Le client consulte {ref} ({product}, {amount}).', 'The customer is viewing {ref} ({product}, {amount}).'],
   'nt.paid.t': ['Paiement reçu (simulation)', 'Payment received (simulation)'], 'nt.paid.b': ['{customer} a payé {amount} pour {ref}.', '{customer} paid {amount} for {ref}.'],
@@ -1676,8 +1679,18 @@ function fitFigure(el, min = 24) {
 const railFade = el => el.classList.toggle('more', Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 2);
 document.addEventListener('scroll', e => { const el = e.target; if (el.classList && (el.classList.contains('chips') || el.classList.contains('pchips'))) railFade(el); }, true);
 const fitAll = root => $$('.fit', root || document).forEach(el => fitFigure(el, Number(el.dataset.min) || 24));
-function emptyState(icon, title, text, actions) {
-  return `<div class="empty"><div class="ic">${ic(icon, 26)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${actions || ''}</div>`;
+/* small drawings for empty screens (0 0 120 96): brand-green line, mint and pale-green fills */
+const ILLU = {
+  sales: '<ellipse cx="60" cy="88" rx="38" ry="5" fill="#E3F1EA"/><path d="M38 10h44v70l-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4z" fill="#fff" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 26h26M47 36h26M47 46h16" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="58" r="13" fill="#7FE3B6" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m76 58 4 4 8-8" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  stock: '<ellipse cx="60" cy="88" rx="38" ry="5" fill="#E3F1EA"/><path d="M24 40l36-14 36 14v34L60 88 24 74z" fill="#fff" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40l36 14 36-14M60 54v34" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40 13 28l36-14 11 12zM96 40l11-12-36-14-11 12z" fill="#7FE3B6" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  clients: '<ellipse cx="60" cy="88" rx="38" ry="5" fill="#E3F1EA"/><circle cx="78" cy="36" r="10" fill="#E3F1EA" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 82v-4c0-12 6-20 14-20s16 8 16 20v4z" fill="#E3F1EA" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="32" r="12" fill="#7FE3B6" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 82c0-15 10-26 22-26s22 11 22 26z" fill="#fff" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  catalog: '<ellipse cx="60" cy="88" rx="38" ry="5" fill="#E3F1EA"/><path d="M30 20h32l32 32-30 30-34-34z" fill="#fff" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="34" r="5" fill="#7FE3B6" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 54l14 14M50 62l10 10" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  notifs: '<ellipse cx="60" cy="88" rx="38" ry="5" fill="#E3F1EA"/><path d="M60 14c-14 0-24 10-24 24v18l-8 12h64l-8-12V38c0-14-10-24-24-24z" fill="#fff" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 74a8 8 0 0 0 16 0" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="84" cy="22" r="11" fill="#7FE3B6" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m79 22 3.5 3.5L89 19" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  search: '<ellipse cx="60" cy="88" rx="38" ry="5" fill="#E3F1EA"/><rect x="28" y="14" width="44" height="58" rx="6" fill="#fff" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 28h26M37 38h18" fill="none" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="56" r="14" fill="#E3F1EA" stroke="#0B6B4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m82 66 12 12" fill="none" stroke="#0B6B4D" stroke-width="4" stroke-linecap="round"/>',
+};
+function emptyState(art, title, text, actions) {
+  const pic = ILLU[art] ? `<svg class="illu" viewBox="0 0 120 96" aria-hidden="true">${ILLU[art]}</svg>` : `<div class="ic">${ic(art, 26)}</div>`;
+  return `<div class="empty">${pic}<h2>${esc(title)}</h2><p>${esc(text)}</p>${actions || ''}</div>`;
 }
 
 /* ----- home: only three things: money received, payments waiting, one big "get paid" button ----- */
@@ -2002,7 +2015,7 @@ VIEWS.sales = () => {
     <button class="btn sec small" data-act="csv">${ic('download', 16, 2)}${T('sales.export')}</button></div>
     <div class="search mt8">${ic('search', 18)}<input class="input" id="sales-q" type="search" placeholder="${T('sales.search')}" value="${esc(S.salesQ)}" aria-label="${T('sales.search')}"></div>
     <div class="chips mt12" role="group">${filters.map(k => `<button class="chip" data-act="sales-f" data-f="${k}" aria-pressed="${S.salesFilter === k}">${T('filter.' + k)}<b>${k === 'all' ? S.orders.length : counts[k] || 0}</b></button>`).join('')}</div>
-    <div id="sales-list">${days || `<div class="list card"><p class="cap" style="padding:16px 0">${T('sales.none')}</p></div>`}</div>`;
+    <div id="sales-list">${days || `<div class="sheet">${emptyState('search', t('sales.noneT'), t('sales.none'), `<button class="btn sec" data-act="sales-f" data-f="all">${ic('sales', 18)}${T('sales.showAll')}</button>`)}</div>`}</div>`;
 };
 
 /* ----- order detail ----- */
@@ -2052,7 +2065,7 @@ VIEWS.stock = () => {
   const prods = all.filter(tracks).sort((a, b) => (a.stock <= a.alert_level ? 0 : 1) - (b.stock <= b.alert_level ? 0 : 1) || a.name.localeCompare(b.name));
   const alerts = prods.filter(p => p.active && p.stock <= p.alert_level).length;
   const head = backMore() + `<div class="flex-head"><h1>${T('st.title')}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('st.add')}</button></div><p class="lead">${T('st.sub')}</p>`;
-  if (!all.length) return head + `<div class="sheet">${emptyState('box', t('st.empty.t'), t('st.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('st.add')}</button>`)}</div>`;
+  if (!all.length) return head + `<div class="sheet">${emptyState('stock', t('st.empty.t'), t('st.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('st.add')}</button>`)}</div>`;
   const freeList = free.length ? `<section class="part"><h2>${T('st.free')}</h2><p class="cap">${T('st.freeSub')}</p><div class="list">${free.map(p => `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="main"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${esc(priceTxt(p))}</span></span><span class="end"><span class="cap">${T('st.soldN', { n: nf(p.sold) })}</span></span></button>`).join('')}</div></section>` : '';
   if (!prods.length) return head + freeList;
   const rows = prods.map(p => {
@@ -2077,7 +2090,7 @@ VIEWS.stock = () => {
 VIEWS.clients = () => {
   const P = customerProfiles(Date.now());
   const all = Array.from(P.values());
-  if (!all.length) return backMore() + `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p><div class="sheet">${emptyState('users', t('cl.empty.t'), t(isShop() ? 'cl.empty.p' : 'clS.empty.p'))}</div>`;
+  if (!all.length) return backMore() + `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p><div class="sheet">${emptyState('clients', t('cl.empty.t'), t(isShop() ? 'cl.empty.p' : 'clS.empty.p'), `<a class="btn" href="#new" data-act="new-charge">${ic('qr')}${T('nav.new')}</a>`)}</div>`;
   const cnt = k => all.filter(p => p.tags.includes(k)).length;
   const q = S.clientQ.trim().toLowerCase(), f = S.clientFilter;
   const L = all.filter(p => (f === 'all' || p.tags.includes(f)) && (!q || (p.c.name + ' ' + (p.c.phone || '') + ' ' + fmtPhone(p.c.phone)).toLowerCase().includes(q)))
@@ -2372,7 +2385,7 @@ VIEWS.catalog = () => {
   const digital = S.profile.type === 'digital';
   const items = S.products.slice().sort((a, b) => a.name.localeCompare(b.name));
   const head = backMore() + `<div class="flex-head"><h1>${T(catLabel())}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('cat.add')}</button></div><p class="lead">${T(digital ? 'cat.subD' : 'cat.sub')}</p>`;
-  if (!items.length) return head + `<div class="sheet">${emptyState(digital ? 'layers' : 'briefcase', t(digital ? 'cat.empty.tD' : 'cat.empty.t'), t('cat.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('cat.add')}</button>`)}</div>`;
+  if (!items.length) return head + `<div class="sheet">${emptyState('catalog', t(digital ? 'cat.empty.tD' : 'cat.empty.t'), t('cat.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('cat.add')}</button>`)}</div>`;
   const stats = {};
   S.orders.filter(o => o.status === 'paid' && o.product_id).forEach(o => { const s = stats[o.product_id] || (stats[o.product_id] = { n: 0, v: 0 }); s.n++; s.v += amt(o); });
   const rows = items.map(p => {
@@ -2632,7 +2645,7 @@ function openNotifs() {
     const x = notifText(n);
     return `<button class="notif${n.read_at ? '' : ' unread'}" data-act="notif-go" data-href="${esc(x.go || '')}"><span class="lvl ${n.type === 'paid' ? 'good' : n.type === 'failed' || n.type === 'out_of_stock' ? 'urgent' : n.type === 'canceled' || n.type === 'low_stock' || n.type === 'expired_visit' ? 'important' : 'idea'}">${ic(x.icon, 18, 2)}</span>
       <span style="min-width:0"><span class="t" style="display:block">${esc(x.title)}</span><span class="s" style="display:block">${nobr(esc(x.body))}</span></span><span class="when">${esc(ago(n.created_at))}</span></button>`;
-  }).join('') : `<p class="cap" style="padding:8px 0 16px">${T('nt.empty')}</p>`;
+  }).join('') : emptyState('notifs', t('nt.emptyT'), t('nt.empty'));
   openSheet(sheetHead(t('nt.title')) + (list.some(n => !n.read_at) ? `<button class="link" data-act="notif-read">${T('nt.markAll')}</button>` : '') + `<div>${body}</div>`, { label: t('nt.title') });
 }
 async function markAllRead() {
