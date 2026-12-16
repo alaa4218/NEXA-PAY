@@ -10,11 +10,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%230B6B4D%22/%3E%3Cpath%20d%3D%22M14.5%2034V15l18%2018.5V21.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2232.5%22%20cy%3D%2212.6%22%20r%3D%223.6%22%20fill%3D%22%237FE3B6%22/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
-  src:url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2-variations"),url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2");
+  src:url(fonts/readex-pro-latin-full.woff2) format("woff2-variations"),url(fonts/readex-pro-latin-full.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--paper:#F4F6F5;--surface:#FFFFFF;--ink:#14201B;--ink-2:#52605A;--ink-3:#7A8780;--line:#E1E7E4;--line-2:#ECF0EE;
-  --brand:#0B6B4D;--brand-press:#085239;--brand-ink:#063826;--brand-tint:#E5F2EC;--mint:#7FE3B6;
-  --ok:#0F7A4A;--ok-bg:#E3F3EA;--warn:#8A5A00;--warn-bg:#FFF1CF;--bad:#B42318;--bad-bg:#FDEBE9;--muted:#4F5965;--muted-bg:#ECEFF3;
+@font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
+  src:url(fonts/readex-pro-arabic-full.woff2) format("woff2-variations"),url(fonts/readex-pro-arabic-full.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
+:root{--paper:#F1F5F2;--surface:#FFFFFF;--ink:#0F2A20;--ink-2:#4A5C54;--ink-3:#72827B;--line:#DCE5E0;--line-2:#E9EFEB;
+  --brand:#0B6B4D;--brand-press:#08563D;--brand-ink:#063826;--brand-tint:#E3F1EA;--mint:#7FE3B6;
+  --ok:#0F7A4A;--ok-bg:#E2F3E9;--warn:#8A5300;--warn-bg:#FFF4E0;--bad:#B42318;--bad-bg:#FDEBE9;--muted:#4F5965;--muted-bg:#ECEFF3;
+  --sh-card:0 1px 2px rgba(15,42,32,.05),0 6px 20px rgba(15,42,32,.07);
   --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -33,31 +37,43 @@ button{cursor:pointer}
 .lang button{border:0;background:none;font-size:14px;font-weight:600;padding:5px 12px;color:var(--ink-2);min-height:48px;min-width:48px}
 .lang button[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-ink)}
 main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
-.card{background:var(--surface);border-radius:20px;padding:18px;margin-top:12px;border:1px solid var(--line-2)}
+.fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em}
+.fit{white-space:nowrap}
+.card{background:var(--surface);border-radius:20px;padding:18px;margin-top:12px;box-shadow:var(--sh-card)}
 .merchant{display:flex;align-items:center;gap:12px}
-.mav{width:44px;height:44px;border-radius:14px;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-weight:600;flex:none}
+.mav{width:48px;height:48px;border-radius:50%;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-weight:600;flex:none}
 .merchant b{display:block;font-size:16px}
 .merchant span{font-size:14px;color:var(--ink-2)}
 .lines{margin:16px 0 0;border-top:1px solid var(--line-2);padding-top:12px;display:grid;gap:8px;font-size:15px}
 .line{display:flex;justify-content:space-between;gap:12px}
 .line dt{color:var(--ink-2)}.line dd{margin:0;text-align:end;font-weight:500;overflow-wrap:anywhere}
 .line.item dt{color:var(--ink);font-weight:500}
-.total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line-2);margin-top:12px;padding-top:12px}
-.total span{color:var(--ink-2);font-size:15px}
-.total b{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.total{border-top:1px solid var(--line-2);margin-top:14px;padding-top:12px}
+.total span{display:block;color:var(--ink-2);font-size:15px}
+.total b{display:block;font-size:44px;line-height:1.1;margin-top:2px}
 .timer{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#5E3D00;background:var(--warn-bg);border-radius:12px;padding:8px 12px}
 .timer.calm{background:var(--line-2);color:var(--ink-2)}
 h2{font-size:17px;font-weight:600;margin:0 0 4px}
 .field{margin-top:14px}
 label,.lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
 .req{color:var(--bad)}
-.input{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:16px}
+.input{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:16px}
 .input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
 .input::placeholder{color:var(--ink-3)}
-.locked{position:relative}
-.locked .input{background:#F2F4F3;color:#45524C;padding-inline-end:40px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.locked svg{position:absolute;inset-inline-end:14px;bottom:18px;color:var(--ink-3)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* the test card is a drawing, not a form: there is nothing to type into */
+.test-card{position:relative;overflow:hidden;aspect-ratio:1.586;max-width:360px;border-radius:18px;padding:16px 18px;margin-top:12px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(135deg,#E3F1EA 0%,#FFFFFF 72%);border:1.5px solid #B9DCCB;color:var(--brand-ink)}
+.test-card .wm{position:absolute;inset:-45% -25%;transform:rotate(-24deg);font:700 30px/1.6 var(--font);letter-spacing:.14em;word-spacing:20px;color:rgba(11,107,77,.08);text-align:center;pointer-events:none}
+.tc-top,.tc-num,.tc-bottom{position:relative}
+.tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tc-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.tc-kind{font-size:13px;font-weight:600;background:var(--warn-bg);color:#5E3D00;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tc-num{font-size:21px;font-weight:600;font-variation-settings:"HEXP" 40;letter-spacing:.04em;white-space:nowrap}
+.tc-bottom{display:flex;gap:16px}
+.tc-bottom div{display:flex;flex-direction:column;min-width:0}
+.tc-bottom div:first-child{flex:1}
+.tc-bottom small{font-size:13px;color:var(--ink-2)}
+.tc-bottom span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hint{font-size:14px;color:var(--ink-2);margin-top:6px}
 .err{font-size:14px;color:var(--bad);margin-top:6px}
 .err:empty{display:none}
@@ -81,13 +97,14 @@ details.demo-opts summary::-webkit-details-marker{display:none}
 details.demo-opts .btn{margin-top:6px;min-height:48px;font-size:15px}
 .result{text-align:center;padding:26px 18px}
 .badge{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;margin:0 auto 14px}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.muted{background:var(--muted-bg);color:var(--muted)}
-.result h1{font-size:24px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.badge.ok{width:96px;height:96px;border-radius:50%;background:var(--ok);color:#fff;box-shadow:0 10px 24px rgba(15,122,74,.3)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.muted{background:var(--muted-bg);color:var(--muted)}
+.result h1{font-size:26px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.r-amount{font-size:40px;line-height:1.1;margin:0 0 10px}
 .result p{color:var(--ink-2);margin:0 auto;max-width:34ch}
 .result .lines{text-align:start;margin-top:20px}
 .draw path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.overlay{position:fixed;inset:0;background:rgba(20,32,27,.42);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.overlay{position:fixed;inset:0;background:rgba(8,59,44,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet{background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;animation:up .22s cubic-bezier(.2,.7,.2,1) both}
 @keyframes up{from{transform:translateY(24px);opacity:.4}}
 .reasons{display:grid;gap:8px;margin-top:12px}
@@ -119,7 +136,7 @@ details.demo-opts .btn{margin-top:6px;min-height:48px;font-size:15px}
 <script>
 (() => {
 'use strict';
-/* ---------- NexaPay v5 · public payment page (simulation) ---------- */
+/* ---------- NexaPay v6 · public payment page (simulation) ---------- */
 const SUPABASE_URL = 'https://dolcwgdhmbnnulxfvxkd.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbGN3Z2RobWJubnVseGZ2eGtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzg1NDgsImV4cCI6MjExMDk1NDU0OH0.qIvDMDd5E0PWH6PMx6nXOJp6hzbx-4T_fnmrMrT917M';
 const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
@@ -239,9 +256,26 @@ function summary(r) {
       ${r.description ? `<div class="line"><dt>${esc(r.description)}</dt><dd></dd></div>` : ''}
       ${inv && r.billed_to ? `<div class="line"><dt>${T('billed')}</dt><dd>${esc(r.billed_to)}</dd></div>` : ''}
       <div class="line"><dt>${T('ref')}</dt><dd>${esc(r.ref_no)}</dd></div></dl>
-    <div class="total"><span>${T('total')}</span><b>${money(r.amount)}</b></div>
+    <div class="total"><span>${T('total')}</span><b class="fig fit">${money(r.amount)}</b></div>
     ${when}</section>`;
 }
+/* a drawn NexaPay test card (no chip, no card network): shows the locked test numbers and the payer's name */
+function testCard(holder) {
+  return `<div class="test-card" dir="ltr" role="img" aria-label="${T('card')} 4242 4242 4242 4242, 12/30, 123">
+    <span class="wm" aria-hidden="true">${'TEST '.repeat(30)}</span>
+    <div class="tc-top"><span class="tc-brand">${LOGO(24)}NexaPay</span><span class="tc-kind">${T('card')}</span></div>
+    <div class="tc-num">4242 4242 4242 4242</div>
+    <div class="tc-bottom"><div><small>${T('holder')}</small><span class="holder">${esc(holder || '—')}</span></div><div><small>${T('exp')}</small><span>12/30</span></div><div><small>${T('cvv')}</small><span>123</span></div></div>
+  </div>`;
+}
+function fitFigure(el, min = 24) {
+  el.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth && size > min) { size -= 2; el.style.fontSize = size + 'px'; }
+}
+const fitAll = () => document.querySelectorAll('.fit').forEach(el => fitFigure(el));
+if (document.fonts) document.fonts.ready.then(fitAll);
+addEventListener('resize', fitAll);
 function checkout(r) {
   const shop = r.merchant_name;
   if (!form.name && r.billed_to) form.name = r.billed_to;
@@ -254,10 +288,7 @@ function checkout(r) {
     <label class="check"><input type="checkbox" id="f-consent" ${form.consent ? 'checked' : ''}><span>${T('consent', { shop })}</span></label><div class="err" id="e-consent" role="alert"></div>
   </section>
   <section class="card"><h2>${ic(I.card, 18, 2)} ${T('card')}</h2>
-    <div class="field locked"><label for="c-num">${T('cardNum')}</label><input class="input" id="c-num" dir="ltr" value="4242 4242 4242 4242" readonly aria-readonly="true" tabindex="-1">${ic(I.lock, 16, 2)}</div>
-    <div class="grid2"><div class="field locked"><label for="c-exp">${T('exp')}</label><input class="input" id="c-exp" dir="ltr" value="12/30" readonly aria-readonly="true" tabindex="-1">${ic(I.lock, 16, 2)}</div>
-      <div class="field locked"><label for="c-cvv">${T('cvv')}</label><input class="input" id="c-cvv" dir="ltr" value="123" readonly aria-readonly="true" tabindex="-1">${ic(I.lock, 16, 2)}</div></div>
-    <div class="field locked"><label for="c-holder">${T('holder')}</label><input class="input" id="c-holder" value="${esc((form.name || '').toUpperCase())}" readonly aria-readonly="true" tabindex="-1">${ic(I.lock, 16, 2)}</div>
+    ${testCard(form.name)}
     <p class="note">${ic(I.info, 16, 2)}<span>${T('cardNote')}</span></p>
   </section>
   <div class="err" id="e-global" role="alert" style="text-align:center;margin-top:12px"></div>
@@ -265,12 +296,13 @@ function checkout(r) {
     ${r.kind === 'order' || !r.kind ? `<button class="btn ghost" id="b-cancel" type="button">${ic(I.x, 18, 2)}${T('cancel')}</button>` : ''}</div>
   <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div>
     <details class="demo-opts"><summary>${ic(I.chev, 14, 2)}${T('demoOpts')}</summary><button class="btn sec" id="b-decline" type="button">${ic(I.x, 18, 2)}${T('decline')}</button></details></div>`;
-  $('#f-name').addEventListener('input', e => { form.name = e.target.value; $('#c-holder').value = form.name.toUpperCase(); $('#e-name').textContent = ''; });
+  $('#f-name').addEventListener('input', e => { form.name = e.target.value; $('.test-card .holder').textContent = form.name.trim() || '—'; $('#e-name').textContent = ''; });
   $('#f-phone').addEventListener('input', e => { form.phone = e.target.value; $('#e-phone').textContent = ''; });
   $('#f-consent').addEventListener('change', e => { form.consent = e.target.checked; $('#e-consent').textContent = ''; });
   $('#b-pay').addEventListener('click', () => submit('pay'));
   $('#b-decline').addEventListener('click', () => submit('decline'));
   if ($('#b-cancel')) $('#b-cancel').addEventListener('click', openCancel);
+  fitAll();
   tick();
 }
 function validate() {
@@ -333,10 +365,11 @@ function result(r) {
   const look = { paid: ['ok', I.check], settled: ['ok', I.check], canceledM: ['muted', I.ban], failed: ['bad', I.x], canceled: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search] }[key];
   const rows = r ? [[t('merchant'), shop], [t(r.kind === 'invoice' ? 'service' : 'item'), r.product_name + (r.quantity > 1 ? ' ' + qtyTxt(r) : '')], [t('ref'), r.ref_no], [t('amount'), money(r.amount)],
     r.resolved_at ? [t('date'), when(r.resolved_at)] : null, r.status === 'paid' && r.customer_name ? [t('paidBy'), r.customer_name] : null].filter(Boolean) : [];
-  $('#main').innerHTML = `<section class="card result"><div class="badge ${look[0]}${key === 'paid' ? ' draw' : ''}">${ic(look[1], 32, 2.2)}</div>
-    <h1 class="${look[0] === 'ok' ? 'ok' : look[0] === 'bad' ? 'bad' : ''}">${T('r.' + key + '.t')}</h1><p>${T('r.' + key + '.p', { shop })}</p>
+  $('#main').innerHTML = `<section class="card result"><div class="badge ${look[0]}${key === 'paid' ? ' draw' : ''}">${ic(look[1], look[0] === 'ok' ? 44 : 32, look[0] === 'ok' ? 3 : 2.2)}</div>
+    <h1 class="${look[0] === 'ok' ? 'ok' : look[0] === 'bad' ? 'bad' : ''}">${T('r.' + key + '.t')}</h1>${r ? `<div class="r-amount fig fit">${money(r.amount)}</div>` : ''}<p>${T('r.' + key + '.p', { shop })}</p>
     ${rows.length ? `<dl class="lines">${rows.map(([k, v]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</section>
     <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div></div>`;
+  fitAll();
 }
 function tick() {
   clearInterval(timer);

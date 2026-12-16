@@ -1,0 +1,13 @@
+{
+  "name": "nexapay-e2e",
+  "private": true,
+  "description": "Browser journey test of the NexaPay pages against an in-memory backend. Needs Playwright + Chromium on the machine.",
+  "scripts": {
+    "test": "node journey.test.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/readex-pro": "5.3.1",
+    "@supabase/supabase-js": "2.45.4",
+    "qrcode-generator": "1.4.4"
+  }
+}

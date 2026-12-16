@@ -1,3 +1,46 @@
+# NexaPay v6: new look
+
+v5 (below) simplified the screens, but it kept the old look. v6 redesigns the look itself, so NexaPay looks like a polished, modern payment app.
+
+- The database did not change. Features did not change.
+- The v5 rules still hold:
+  - 3 tabs, and only 3 things on the home screen;
+  - buttons of 48 px or more, each with an icon and a label;
+  - French + English, ready for Arabic;
+  - the Démonstration marks.
+- Design and plan: `docs/superpowers/specs/2026-12-16-visual-redesign-design.md` and `docs/superpowers/plans/2026-12-16-visual-redesign.md`.
+
+## What changed on each screen
+
+| Screen | v6 |
+|---|---|
+| Everywhere | - The **Readex Pro** font is now served from `fonts/`, which also works offline. Its wide setting is used for every amount.<br>- Deep green and mint come from the logo.<br>- White cards with one soft shadow.<br>- The middle tab, **Encaisser**, is always a solid green button. |
+| Accueil | - A **deep-green money card** shows today's total in big wide figures, this week as **7 bars** (today in mint), and the week's total.<br>- A white **En attente** card with an orange edge and a red **en retard** tag.<br>- The big **Encaisser** button sits low, near the thumb. |
+| Encaisser | - A **calculator keypad** (1–9, 00, 0, Effacer) instead of the phone keyboard.<br>- The amount shows like a calculator display, and long amounts shrink to fit (9 digits at most).<br>- Products are one-tap shortcuts in a row that scrolls sideways. **Tous (n)** opens every product, with a search.<br>- **Plus d'options** is unchanged. |
+| QR | - **Full screen**, with no header or tabs: shop name, amount, and a big QR on a white card, ready to turn towards the customer.<br>- When the customer pays, or you mark it paid, **the whole screen turns green**: a check mark draws itself, the amount shows, and the phone vibrates.<br>- A payment for another order only shows a small message at the bottom of the screen. |
+| Historique | - Grouped by **day**, each day with what was received in green.<br>- Empty filters are hidden. |
+| Plus | - Your **profile card** on top, then the other tools as **big tiles**, two per row.<br>- The alerts tile shows the unread count. |
+| Empty screens | - A **small drawing**, one sentence, and the button to press next. |
+| Customer page (`pay.html`) | - The same font and colours, and the amount in big figures.<br>- The test card is now a **drawing** (NexaPay, TEST watermark, 4242 4242 4242 4242), with no fields to type into.<br>- **Paiement reçu** shows a big green check.<br>- The Démonstration banner and badge stay. |
+| Offline app | - Cache version `nexapay-v6-1`, and the font is stored for offline use.<br>- Splash colour `#F1F5F2`. |
+
+## Tests
+
+The browser test now lives in the repository: `cd tests/e2e && npm install && node journey.test.js`. It needs Playwright with Chromium on the machine.
+
+It runs four scenarios on a 390×844 phone:
+
+- a shop in French;
+- a shop in English (no vibration and reduced motion, like an iPhone with that setting);
+- a brand-new account;
+- a services business.
+
+The backend is an in-memory copy of the real data shapes.
+
+**Result: 177 / 177 checks passed, with 0 browser errors or warnings.**
+
+---
+
 # NexaPay v5: simpler merchant app
 
 Goal: a shop owner with little tech experience understands the app in 30 seconds.
