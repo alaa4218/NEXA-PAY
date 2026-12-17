@@ -6,26 +6,33 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wp8cj1VrYbj6p7QrsAvnIwC5QyFeQFlpDchprhKSXM8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-BZpP5x7p37+bgIRutHaY6uhV3zlfg29GZKsKIdWrsms='; font-src https://cdn.jsdelivr.net; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-onXJqtJ9riy19Ffgd5q/3BPXpBPh756fJRI1wjp9kn4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-nzw/3lZLvGzhrMp+Kc7asAb8TMR79EFRfYFF5SaItlk='; font-src https://cdn.jsdelivr.net; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#F5F5FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0E20" media="(prefers-color-scheme: dark)">
 <title>NexaPay · Admin (démonstration)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22%230B6B4D%22/%3E%3Cpath%20d%3D%22M14.5%2034V15l18%2018.5V21.5%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2232.5%22%20cy%3D%2212.6%22%20r%3D%223.6%22%20fill%3D%22%237FE3B6%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232E2780%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231A1645%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M15%2034V15.4c0-1%201.2-1.5%201.9-.8L31%2029%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2034V14M27.6%2019.4%2033%2014l5.4%205.4%22%20fill%3D%22none%22%20stroke%3D%22%238BEFC4%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* ---------- NexaPay · admin console (team only) ---------- */
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
   src:url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2-variations"),url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
-  --paper:#F4F6F5;--surface:#FFFFFF;--ink:#14201B;--ink-2:#52605A;--ink-3:#6B7872;--line:#E1E7E4;--line-2:#ECF0EE;
-  --brand:#0B6B4D;--brand-press:#085239;--brand-ink:#063826;--brand-tint:#E5F2EC;--mint:#7FE3B6;
-  --ok:#0F7A4A;--ok-bg:#E3F3EA;--warn:#8A5A00;--warn-bg:#FFF1CF;--bad:#B42318;--bad-bg:#FDEBE9;--muted:#4F5965;--muted-bg:#ECEFF3;
+  --paper:#F5F5FA;--surface:#FFFFFF;--surface-2:#F7F7FB;--ink:#0E1020;--ink-2:#575C76;--ink-3:#8C91AB;--line:#E2E3EE;--line-2:#ECEDF4;--field:#C9CBDA;
+  --brand:#5143E0;--brand-press:#4336C9;--link:#5143E0;--brand-ink:#2A1F8F;--brand-tint:#EFEBFF;--mint:#8BEFC4;
+  --ok:#06734F;--ok-bg:#E3F7EE;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--bad:#B42318;--bad-bg:#FDECEA;--bad-line:#F2C6C0;--muted:#4F5568;--muted-bg:#EDEFF4;
+  --tag-bg:#0E1020;--tag-ink:#FFFFFF;--overlay:rgba(14,12,40,.5);
   --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0F0E20;--surface:#17162B;--surface-2:#1C1B33;--ink:#F2F3F9;--ink-2:#A9AEC6;--ink-3:#737994;--line:#2A2945;--line-2:#22213A;--field:#3A3958;
+  --brand:#6455EE;--brand-press:#5446E0;--link:#8E80FF;--brand-ink:#DCD5FF;--brand-tint:#262158;
+  --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-line:rgba(255,122,110,.4);
+  --muted:#A9AEC6;--muted-bg:rgba(169,174,198,.12);--tag-bg:#F2F3F9;--tag-ink:#0E1020;--overlay:rgba(4,3,14,.62);color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-a{color:var(--brand)}
+a{color:var(--link)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 [hidden]{display:none!important}
 .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -37,14 +44,14 @@ a{color:var(--brand)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
 
 /* demo band: always visible */
-.demo{background:var(--warn-bg);color:#5E3D00;font-size:13px;line-height:1.4;text-align:center;padding:7px 14px;font-weight:500}
+.demo{background:var(--warn-bg);color:var(--warn-ink);font-size:13px;line-height:1.4;text-align:center;padding:7px 14px;font-weight:500}
 
 /* top bar */
 .top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-.tag{background:var(--ink);color:#fff;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;letter-spacing:.02em}
-.pill-demo{background:var(--warn-bg);color:#5E3D00;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
+.tag{background:var(--tag-bg);color:var(--tag-ink);font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;letter-spacing:.02em}
+.pill-demo{background:var(--warn-bg);color:var(--warn-ink);font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
 .top-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .who{font-size:13px;color:var(--ink-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -91,17 +98,17 @@ h2{font-size:17px;margin:0 0 12px;font-weight:600}
 .chart text{font-family:var(--font);fill:var(--ink-2);font-size:10px}
 .chart text.v{fill:var(--ink);font-weight:600}
 details.tv{margin-top:8px;font-size:13px}
-details.tv summary{cursor:pointer;color:var(--brand);min-height:32px;display:flex;align-items:center}
+details.tv summary{cursor:pointer;color:var(--link);min-height:32px;display:flex;align-items:center}
 
 /* tables */
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
-th{font-size:12.5px;font-weight:600;color:var(--ink-2);background:#FAFBFA;white-space:nowrap;position:sticky;top:0}
+th{font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--surface-2);white-space:nowrap;position:sticky;top:0}
 tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:end}
 tr.click{cursor:pointer}
-tr.click:hover td{background:#F7FAF8}
+tr.click:hover td{background:var(--brand-tint)}
 .empty{padding:28px;text-align:center;color:var(--ink-2)}
 
 /* badges */
@@ -111,21 +118,21 @@ tr.click:hover td{background:#F7FAF8}
 .b-warn{background:var(--warn-bg);color:var(--warn)}
 .b-bad{background:var(--bad-bg);color:var(--bad)}
 .b-mut{background:var(--muted-bg);color:var(--muted)}
-.b-ink{background:var(--ink);color:#fff}
-.b-demo{background:var(--warn-bg);color:#5E3D00}
+.b-ink{background:var(--tag-bg);color:var(--tag-ink)}
+.b-demo{background:var(--warn-bg);color:var(--warn-ink)}
 
 /* forms & buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
-.btn:hover{border-color:#C9D3CE}
+.btn:hover{border-color:var(--field)}
 .btn-pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn-pri:hover{background:var(--brand-press)}
 .btn-bad{background:var(--bad);border-color:var(--bad);color:#fff}
-.btn-bad-o{color:var(--bad);border-color:#F2C6C0}
+.btn-bad-o{color:var(--bad);border-color:var(--bad-line)}
 .btn-sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-.link{background:none;border:0;color:var(--brand);font-weight:600;padding:4px 2px;font-size:13px;display:inline-flex;align-items:center;gap:4px;min-height:32px}
+.link{background:none;border:0;color:var(--link);font-weight:600;padding:4px 2px;font-size:13px;display:inline-flex;align-items:center;gap:4px;min-height:32px}
 label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
-.in{width:100%;min-height:44px;border:1px solid #C9D3CE;border-radius:12px;padding:9px 12px;background:#fff}
+.in{width:100%;min-height:44px;border:1px solid var(--field);border-radius:12px;padding:9px 12px;background:var(--surface);color:var(--ink)}
 .in:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-tint)}
 select.in{padding-right:30px}
 textarea.in{min-height:84px;resize:vertical}
@@ -150,12 +157,6 @@ textarea.in{min-height:84px;resize:vertical}
 .stack>*+*{margin-top:14px}
 .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px}
 .info{background:var(--brand-tint);color:var(--brand-ink);border-radius:12px;padding:10px 12px;font-size:14px}
-.qr{display:flex;justify-content:center;padding:10px;background:#fff;border:1px solid var(--line);border-radius:14px}
-.qr img{width:200px;height:200px}
-.secret{word-break:break-all;background:var(--paper);border-radius:10px;padding:8px 10px}
-.code{letter-spacing:.4em;font-size:22px;text-align:center;font-variant-numeric:tabular-nums}
-ol.steps{padding-left:20px;margin:0;color:var(--ink-2);font-size:14px}
-ol.steps li+li{margin-top:4px}
 
 /* profile header */
 .ph-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
@@ -163,21 +164,19 @@ ol.steps li+li{margin-top:4px}
 dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0 0;font-size:14px}
 dl.kv dt{color:var(--ink-2)}
 dl.kv dd{margin:0}
-.danger{border-color:#F2C6C0}
+.danger{border-color:var(--bad-line)}
 .danger h2{color:var(--bad)}
 
-/* idle warning, toast, modal */
-.idle{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
-.idle .btn{min-height:38px}
-.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:calc(100% - 24px)}
+/* toast, modal */
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:var(--tag-bg);color:var(--tag-ink);border-radius:12px;padding:10px 14px;font-size:14px;max-width:calc(100% - 24px)}
 .toast.bad{background:var(--bad)}
-.ov{position:fixed;inset:0;background:rgba(20,32,27,.45);z-index:80;display:grid;place-items:center;padding:16px}
+.ov{position:fixed;inset:0;background:var(--overlay);z-index:80;display:grid;place-items:center;padding:16px}
 .modal{background:var(--surface);border-radius:18px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .modal h2{font-size:19px}
 .modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 .word{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bad-bg);color:var(--bad);padding:1px 6px;border-radius:6px;font-weight:700}
 
-.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,#EDF1EF,#F6F8F7,#EDF1EF);background-size:200% 100%;animation:sk 1.2s infinite linear}
+.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,var(--line-2),var(--surface),var(--line-2));background-size:200% 100%;animation:sk 1.2s infinite linear}
 @keyframes sk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel{animation:none}}
 @media (max-width:640px){
@@ -201,7 +200,6 @@ if (window.top !== window.self) { document.getElementById('app').textContent = '
 /* ---------- config: public key only, every check is in the database ---------- */
 const SUPABASE_URL = 'https://dolcwgdhmbnnulxfvxkd.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbGN3Z2RobWJubnVseGZ2eGtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzg1NDgsImV4cCI6MjExMDk1NDU0OH0.qIvDMDd5E0PWH6PMx6nXOJp6hzbx-4T_fnmrMrT917M';
-const IDLE_MS = 15 * 60e3, WARN_MS = 14 * 60e3, PING_MS = 60e3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAGE_M = 50, PAGE_O = 100, PAGE_A = 100;
 
@@ -212,31 +210,18 @@ const DICT = {
   admin: ['Admin', 'Admin'],
   team_only: ['Réservé à l\u2019équipe NexaPay. Chaque consultation est enregistrée.', 'NexaPay team only. Every view is logged.'],
   email: ['E-mail', 'Email'],
-  password: ['Mot de passe', 'Password'],
+  password: ['Code d\u2019accès', 'Access code'],
   sign_in: ['Se connecter', 'Sign in'],
   sign_out: ['Se déconnecter', 'Sign out'],
   login_title: ['Console d\u2019administration', 'Admin console'],
-  login_err: ['E-mail ou mot de passe incorrect.', 'Wrong email or password.'],
+  login_err: ['E-mail ou code d\u2019accès incorrect.', 'Wrong email or access code.'],
   net_err: ['Connexion impossible. Vérifiez votre réseau.', 'Cannot connect. Check your network.'],
   lib_err: ['Le module de connexion n\u2019a pas pu être chargé. Rechargez la page.', 'The sign-in module could not load. Reload the page.'],
-  mfa_title: ['Code de vérification', 'Verification code'],
-  mfa_text: ['Ouvrez votre application d\u2019authentification et tapez le code à 6 chiffres.', 'Open your authenticator app and type the 6-digit code.'],
-  mfa_enroll_title: ['Activer la double vérification', 'Turn on two-step verification'],
-  mfa_enroll_1: ['Installez une application d\u2019authentification (Google Authenticator, Microsoft Authenticator, 1Password, Aegis…).', 'Install an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Aegis…).'],
-  mfa_enroll_2: ['Scannez ce QR code avec l\u2019application.', 'Scan this QR code with the app.'],
-  mfa_enroll_3: ['Tapez le code à 6 chiffres affiché.', 'Type the 6-digit code it shows.'],
-  mfa_secret: ['Pas de caméra ? Saisissez cette clé :', 'No camera? Type this key:'],
-  mfa_required: ['La double vérification est obligatoire pour la console.', 'Two-step verification is required for the console.'],
-  verify: ['Vérifier', 'Verify'],
-  code_err: ['Code incorrect ou expiré. Réessayez.', 'Wrong or expired code. Try again.'],
   denied_title: ['Accès refusé', 'Access denied'],
   denied_text: ['Ce compte n\u2019est pas administrateur. La base de données a refusé l\u2019accès et la session est fermée.', 'This account is not an admin. The database refused access and the session is closed.'],
   back_login: ['Retour à la connexion', 'Back to sign in'],
-  bye_idle: ['Déconnecté après 15 minutes sans activité.', 'Signed out after 15 minutes without activity.'],
   bye_expired: ['Votre session admin a expiré. Reconnectez-vous.', 'Your admin session expired. Sign in again.'],
   bye_manual: ['Vous êtes déconnecté.', 'You are signed out.'],
-  idle_warn: ['Aucune activité : déconnexion dans {s} s.', 'No activity: signing out in {s} s.'],
-  stay: ['Rester connecté', 'Stay signed in'],
   loading: ['Chargement…', 'Loading…'],
   load_err: ['Impossible de charger ces données.', 'Could not load this data.'],
   retry: ['Réessayer', 'Retry'],
@@ -360,8 +345,6 @@ const DICT = {
   c_revoked: ['Révoqué', 'Revoked'],
   c_opens: ['Ouvertures', 'Opens'],
   no_rows: ['Rien pour le moment.', 'Nothing yet.'],
-  show: ['Afficher', 'Show'],
-  shown_logged: ['consultation enregistrée', 'view logged'],
   demo_row: ['démo', 'demo'],
   not_tracked: ['non suivi', 'not tracked'],
 
@@ -443,11 +426,12 @@ const IC = {
   refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'
 };
 const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n] || ''}</svg>`;
-const LOGO = s => `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0B6B4D"/><path d="M14.5 34V15l18 18.5V21.5" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32.5" cy="12.6" r="3.6" fill="#7FE3B6"/></svg>`;
+let logoN = 0; // each drawing of the logo gets its own gradient id
+const LOGO = s => { const id = 'nxa' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2780"/><stop offset="1" stop-color="#1A1645"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#${id})"/><path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#8BEFC4" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 
 /* ---------- state ---------- */
 const A = {
-  me: null, seq: 0, lastAct: Date.now(), lastPing: 0, actSincePing: false, timer: null, bye: '',
+  me: null, seq: 0, bye: '',
   mq: '', mOff: 0, merchList: null,
   of: { status: '', from: '', to: '', merchant: '', q: '', off: 0 },
   af: { action: '', merchant: '', off: 0 },
@@ -456,7 +440,7 @@ const A = {
 const app = document.getElementById('app');
 const sb = window.supabase && window.supabase.createClient
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
-      auth: { storage: window.sessionStorage, storageKey: 'nx-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      auth: { storageKey: 'nx-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } // kept on this device until « Se déconnecter »
     })
   : null;
 
@@ -486,10 +470,8 @@ const kindTxt = k => (DICT['kind_' + k] ? t('kind_' + k) : esc(k || '—'));
 const methodTxt = m => (m ? (DICT['m_' + m] ? T('m_' + m) : esc(m)) : '—');
 const btTxt = b => (b && DICT['bt_' + b] ? T('bt_' + b) : '—');
 const phoneFmt = p => (/^\d+$/.test(p || '') ? '+' + p : p || '');
-function phoneCell(src, id, masked, has) {
-  if (!has) return '<span class="muted">—</span>';
-  return `<span class="nowrap"><span class="num">${esc(masked)}</span> <button type="button" class="link" data-act="reveal" data-src="${src}" data-id="${esc(id)}" aria-label="${T('show')} ${T('c_phone')}">${ic('eye', 'i-sm')}${T('show')}</button></span>`;
-}
+// phone numbers are shown in full (the team asked for direct access to its data)
+const phoneCell = p => (p ? `<span class="num nowrap">${esc(phoneFmt(p))}</span>` : '<span class="muted">—</span>');
 function table(cols, rows, empty) {
   if (!rows.length) return `<div class="tw"><div class="empty">${esc(empty || t('no_rows'))}</div></div>`;
   return `<div class="tw"><table><thead><tr>${cols.map(c => `<th${c.r ? ' class="r"' : ''} scope="col">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -513,7 +495,6 @@ const ERR_CODE = e => {
 };
 async function rpc(name, args) {
   const { data, error } = await sb.rpc(name, args || {});
-  A.lastPing = Date.now(); A.actSincePing = false;
   if (error) {
     const code = ERR_CODE(error);
     if (code === 'ACCES_REFUSE') { await denied(); throw new GateError(code); }
@@ -524,9 +505,8 @@ async function rpc(name, args) {
 }
 const errText = e => t(e && e.code && DICT['e_' + e.code] ? 'e_' + e.code : 'e_generic');
 
-/* ---------- sign-in, two-step verification, sign-out ---------- */
+/* ---------- sign-in (email + access code) and sign-out ---------- */
 function authShell(inner) {
-  stopIdle();
   app.innerHTML = `${demoBand()}<div class="auth"><div class="row"><div class="logo-big">${LOGO(36)}<span>NexaPay</span> <span class="tag">${T('admin')}</span></div><span class="sp"></span>${langBtns()}</div><div class="card stack">${inner}</div><p class="muted small">${T('team_only')}</p></div>`;
 }
 function showLogin(msg, isErr) {
@@ -542,89 +522,25 @@ function showLogin(msg, isErr) {
     </form>`);
   const em = $('#em'); if (em) em.focus();
 }
-function codeForm(id, extra) {
-  return `<form id="${id}" class="stack" novalidate>
-    ${extra || ''}
-    <div><label class="f" for="code">${T('mfa_title')}</label><input class="in code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
-    <p class="err" id="code-err" role="alert" hidden></p>
-    <button class="btn btn-pri" type="submit">${ic('shield')}${T('verify')}</button>
-    <button class="btn" type="button" data-act="logout">${ic('out')}${T('sign_out')}</button>
-  </form>`;
-}
-function showMfaVerify(factor) {
-  A.factorId = factor.id;
-  authShell(`<h1>${T('mfa_title')}</h1><p class="muted">${T('mfa_text')}</p>${codeForm('f-mfa')}`);
-  $('#code').focus();
-}
-async function showMfaEnroll(all) {
-  // remove half-finished set-ups, then start a fresh one
-  for (const f of all || []) if (f.factor_type === 'totp' && f.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: f.id });
-  const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'NexaPay Admin' });
-  if (error || !data) return showLogin(t('e_generic'), true);
-  A.factorId = data.id;
-  authShell(`<h1>${T('mfa_enroll_title')}</h1><p class="info">${T('mfa_required')}</p>
-    <ol class="steps"><li>${T('mfa_enroll_1')}</li><li>${T('mfa_enroll_2')}</li><li>${T('mfa_enroll_3')}</li></ol>
-    <div class="qr"><img id="qr" alt="QR code"></div>
-    <div class="small muted">${T('mfa_secret')}</div><div class="secret mono" id="secret"></div>
-    ${codeForm('f-mfa')}`);
-  // set as properties, never through HTML
-  let raw = String(data.totp.qr_code || '');
-  raw = raw.slice(raw.indexOf(',') + 1);
-  if (!raw.includes('<')) { try { raw = decodeURIComponent(raw); } catch (_) { /* keep */ } }
-  $('#qr').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
-  $('#secret').textContent = data.totp.secret || '';
-  $('#code').focus();
-}
 async function denied() {
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* ignore */ }
   authShell(`<h1>${T('denied_title')}</h1><p class="err">${T('denied_text')}</p><button class="btn" type="button" data-act="to-login">${T('back_login')}</button>`);
 }
 async function logout(why, skipEnd) {
-  stopIdle();
-  if (!skipEnd && A.me) { try { await sb.rpc('admin_end_session', { p_reason: why === 'idle' ? 'idle' : 'manual' }); } catch (_) { /* ignore */ } }
+  if (!skipEnd && A.me) { try { await sb.rpc('admin_end_session', { p_reason: 'manual' }); } catch (_) { /* ignore */ } }
   A.me = null; A.merchList = null; A.detail = null;
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* ignore */ }
   history.replaceState(null, '', location.pathname);
-  showLogin(t(why === 'idle' ? 'bye_idle' : why === 'expired' ? 'bye_expired' : 'bye_manual'), why === 'expired');
+  showLogin(t(why === 'expired' ? 'bye_expired' : 'bye_manual'), why === 'expired');
 }
-/* Decide what to show: sign-in, code, set-up, refusal, or the console. */
+/* Decide what to show: the sign-in, a refusal, or the console. Every check happens in the database. */
 async function gate() {
   if (!sb) return showLogin();
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return showLogin(A.bye);
-  const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (!lvl || lvl.currentLevel !== 'aal2') {
-    const { data: f, error } = await sb.auth.mfa.listFactors();
-    if (error) return showLogin(t('net_err'), true);
-    const ok = (f.totp || []).filter(x => x.status === 'verified');
-    return ok.length ? showMfaVerify(ok[0]) : showMfaEnroll(f.all);
-  }
   try { A.me = await rpc('admin_whoami'); } catch (e) { if (!(e instanceof GateError)) showLogin(t('net_err'), true); return; }
-  shell(); startIdle(); route();
+  shell(); route();
 }
-
-/* ---------- inactivity: sign out after 15 minutes ---------- */
-function onActivity() { A.lastAct = Date.now(); A.actSincePing = true; const w = $('#idle'); if (w && !w.hidden) w.hidden = true; }
-['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, onActivity, { passive: true, capture: true }));
-let moveT = 0;
-window.addEventListener('pointermove', () => { const n = Date.now(); if (n - moveT > 5000) { moveT = n; onActivity(); } }, { passive: true });
-function startIdle() {
-  stopIdle();
-  A.lastAct = Date.now(); A.lastPing = Date.now();
-  A.timer = setInterval(async () => {
-    if (!A.me) return;
-    const idle = Date.now() - A.lastAct;
-    if (idle >= IDLE_MS) return logout('idle');
-    const w = $('#idle');
-    if (idle >= WARN_MS && w) {
-      w.hidden = false;
-      $('#idle-txt').textContent = t('idle_warn', { s: Math.max(0, Math.ceil((IDLE_MS - idle) / 1000)) });
-    }
-    // keep the server-side session alive only while someone is really using the page
-    if (A.actSincePing && Date.now() - A.lastPing >= PING_MS) { try { await rpc('admin_ping'); } catch (_) { /* handled in rpc */ } }
-  }, 1000);
-}
-function stopIdle() { if (A.timer) clearInterval(A.timer); A.timer = null; }
 
 /* ---------- console shell ---------- */
 const NAV = [['overview', 'grid', 'nav_overview'], ['merchants', 'store', 'nav_merchants'], ['orders', 'receipt', 'nav_orders'], ['audit', 'shield', 'nav_audit']];
@@ -638,8 +554,7 @@ function shell() {
     </div>
     <nav class="nav" aria-label="Admin">${NAV.map(([k, i, l]) => `<a href="#/${k}" data-nav="${k}">${ic(i)}${T(l)}</a>`).join('')}</nav>
   </header>
-  <main id="main" class="wrap" tabindex="-1"></main>
-  <div class="idle" id="idle" role="alertdialog" aria-live="assertive" hidden><span id="idle-txt"></span><button type="button" class="btn btn-sm btn-pri" data-act="stay">${T('stay')}</button></div>`;
+  <main id="main" class="wrap" tabindex="-1"></main>`;
 }
 function setNav(name) {
   const cur = name === 'merchant' ? 'merchants' : name;
@@ -752,7 +667,7 @@ function orderRows(rows, withMerchant) {
     <td>${kindTxt(o.kind)}</td>
     <td>${esc(o.product_name || o.description || '—')}${o.quantity > 1 ? ` <span class="muted">× ${int(o.quantity)}</span>` : ''}</td>
     <td>${esc(o.customer_name || '—')}</td>
-    <td>${phoneCell('order', o.id, o.phone_masked, o.has_phone)}</td>
+    <td>${phoneCell(o.phone)}</td>
     <td class="r num nowrap">${esc(money(o.amount))}</td>
     <td>${orderBadge(o)}</td>
     <td class="nowrap">${methodTxt(o.method)}</td></tr>`);
@@ -777,7 +692,7 @@ function merchantHtml(d) {
       + `<p class="small muted">${d.orders_total > 300 ? T('shown_last', { n: int(d.orders_total) }) + ' ' : ''}<a href="#/orders" data-act="m-orders" data-id="${esc(p.id)}">${T('see_all_orders')}</a></p>`;
   } else if (A.mTab === 'customers') {
     body = table([{ h: t('c_name') }, { h: t('c_phone') }, { h: t('c_consent') }, { h: t('c_notes') }, { h: t('c_joined') }, { h: t('c_seen') }],
-      (d.customers || []).map(c => `<tr><td>${esc(c.name || '—')}</td><td>${phoneCell('customer', c.id, c.phone_masked, c.has_phone)}</td>
+      (d.customers || []).map(c => `<tr><td>${esc(c.name || '—')}</td><td>${phoneCell(c.phone)}</td>
         <td>${c.consent_at ? `<span class="b b-ok">${ic('check')}${T('yes')}</span>` : `<span class="b b-mut">${T('no')}</span>`}</td>
         <td>${esc(c.notes || '—')}</td><td class="nowrap">${fmtD(c.created_at, false)}</td><td class="nowrap">${fmtD(c.last_seen_at, false)}</td></tr>`));
   } else if (A.mTab === 'products') {
@@ -924,7 +839,6 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'mq') { clearTimeout(mqT); mqT = setTimeout(() => { A.mq = el.value.trim(); A.mOff = 0; refreshMerchants(); }, 400); }
   if (el.id === 'ac-r' || el.id === 'ac-w') checkAction();
-  if (el.id === 'code') el.value = el.value.replace(/\D/g, '').slice(0, 6);
 });
 document.addEventListener('change', e => {
   const el = e.target;
@@ -944,14 +858,6 @@ document.addEventListener('submit', async e => {
       A.bye = '';
       await gate();
     } catch (_) { box.textContent = t('net_err'); box.hidden = false; btn.disabled = false; }
-  } else if (f.id === 'f-mfa') {
-    const code = $('#code').value.trim(), box = $('#code-err'), btn = f.querySelector('button[type=submit]');
-    box.hidden = true;
-    if (!/^\d{6}$/.test(code)) { box.textContent = t('code_err'); box.hidden = false; return; }
-    btn.disabled = true;
-    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: A.factorId, code });
-    if (error) { box.textContent = t('code_err'); box.hidden = false; btn.disabled = false; $('#code').select(); return; }
-    await gate();
   } else if (f.id === 'f-orders') {
     A.of = { status: $('#o-st').value, from: $('#o-from').value, to: $('#o-to').value, merchant: $('#o-m').value, q: $('#o-q').value.trim(), off: 0 };
     route();
@@ -973,7 +879,6 @@ document.addEventListener('click', async e => {
       break;
     case 'logout': logout('manual'); break;
     case 'to-login': A.bye = ''; showLogin(); break;
-    case 'stay': onActivity(); try { await rpc('admin_ping'); } catch (_) { /* handled */ } break;
     case 'retry': route(); break;
     case 'open-m': location.hash = '#/merchant/' + el.dataset.id; break;
     case 'm-page': A.mOff = Math.max(0, +el.dataset.off || 0); refreshMerchants(); break;
@@ -986,15 +891,6 @@ document.addEventListener('click', async e => {
     case 'a-clear-m': A.af.merchant = ''; A.af.off = 0; route(); break;
     case 'action': openAction(el.dataset.kind); break;
     case 'close-ov': closeOv(); break;
-    case 'reveal': {
-      el.disabled = true;
-      try {
-        const r = await rpc('admin_reveal_phone', { p_source: el.dataset.src, p_id: el.dataset.id });
-        const cell = el.closest('span.nowrap');
-        if (cell) cell.innerHTML = `<span class="num">${esc(phoneFmt(r && r.phone) || '—')}</span> <span class="small muted">${T('shown_logged')}</span>`;
-      } catch (err) { if (!(err instanceof GateError)) { toast(errText(err), true); el.disabled = false; } }
-      break;
-    }
   }
 });
 document.addEventListener('keydown', e => {
@@ -1002,7 +898,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.click')) location.hash = '#/merchant/' + e.target.dataset.id;
 });
 window.addEventListener('hashchange', () => { if (A.me) { if (!location.hash.startsWith('#/merchant/')) A.mTab = 'orders'; route(); } });
-if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && A.me) { A.me = null; stopIdle(); showLogin(t('bye_expired'), true); } });
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && A.me) { A.me = null; showLogin(t('bye_expired'), true); } });
 
 document.documentElement.lang = LANG;
 gate().catch(() => showLogin(t('net_err'), true));

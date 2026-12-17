@@ -15,10 +15,10 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = 8766;
-const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }];
+const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }, { scenario: 'admin', lang: 'fr' }];
 
 async function run({ scenario, lang }) {
-  const db = makeDb(scenario);
+  const db = makeDb(scenario === 'admin' ? 'shop' : scenario);
   const browser = await chromium.launch();
   const noVibrate = scenario === 'shop' && lang === 'en';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -105,7 +105,63 @@ async function run({ scenario, lang }) {
   const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn, #notif-btn')]
     .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
 
+  // the team console: email + access code, no authenticator app, phones in full, stays signed in
+  const adminBody = async () => {
+    await page.goto(`http://localhost:${PORT}/admin.html`);
+    await page.waitForSelector('#em', { timeout: 6000 });
+    await check('admin: e-mail + access code form', async () => {
+      const labels = await page.$$eval('label', ls => ls.map(l => l.textContent.trim()));
+      if (!labels.some(l => /^E-mail$/.test(l)) || !labels.some(l => /Code d’accès/.test(l))) throw new Error(JSON.stringify(labels));
+    });
+    await shot('admin-login');
+    const before = errors.length;
+    await page.fill('#em', 'equipe@nexapay.test'); await page.fill('#pw', 'mauvais-code'); await page.click('#f-login button[type=submit]');
+    await check('admin: wrong code refused', async () => { await page.waitForSelector('#login-err:not([hidden])', { timeout: 4000 }); });
+    // the refusal itself is a 400 answer, which the browser logs: expected here, and only here
+    errors.splice(before).filter(e => !/status of 400/.test(e)).forEach(e => errors.push(e));
+    await page.fill('#pw', 'demo1234'); await page.click('#f-login button[type=submit]');
+    await check('admin: straight to the overview, no authenticator step', async () => {
+      await page.waitForSelector('.kpi', { timeout: 6000 });
+      if (await page.locator('#code').count() || /Authenticator|authentification/i.test(await page.locator('body').innerText())) throw new Error('authenticator step shown');
+    });
+    await shot('admin-overview');
+    await check('admin: phones shown in full, no "show" button', async () => {
+      await page.click('[data-nav="merchants"]'); await page.waitForSelector('tr.click a', { timeout: 6000 });
+      await page.click('tr.click a'); await page.waitForSelector('.ph-head', { timeout: 6000 });
+      await page.click('[data-act="m-tab"][data-v="customers"]');
+      await expectText('main', /\+213550123456/);
+      if (await page.locator('[data-act="reveal"]').count()) throw new Error('reveal button still there');
+    });
+    await shot('admin-merchant');
+    await check('admin: still signed in in a new tab', async () => {
+      const p2 = await ctx.newPage(); watch(p2, 'admin2');
+      await p2.goto(`http://localhost:${PORT}/admin.html`);
+      await p2.waitForSelector('.kpi, #em', { timeout: 6000 });
+      const login = await p2.locator('#em').count(); await p2.close();
+      if (login) throw new Error('asked to sign in again');
+    });
+    await check('admin: dark follows the computer', async () => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 })
+        .catch(async () => { throw new Error(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
+      const bad = await lowContrast(page, '#app *'); await shot('admin-dark'); await page.emulateMedia({ colorScheme: 'light' });
+      if (bad.length) throw new Error(bad.join(' | '));
+    });
+    await check('admin: readable (light)', async () => { const bad = await lowContrast(page, '#app *'); if (bad.length) throw new Error(bad.join(' | ')); });
+    await check('admin: a merchant account is refused and signed out', async () => {
+      await page.click('[data-act="logout"]'); await page.waitForSelector('#em', { timeout: 6000 });
+      db.adminDenied = true;
+      const before2 = errors.length;
+      await page.fill('#em', 'marchand@example.invalid'); await page.fill('#pw', 'demo1234'); await page.click('#f-login button[type=submit]');
+      await page.waitForFunction(() => /n’est pas administrateur/.test(document.querySelector('#app').innerText), null, { timeout: 6000 })
+        .catch(async () => { throw new Error(await page.evaluate(() => document.querySelector('#app').innerText.slice(0, 200))); });
+      // the database's refusal is a 403 answer, which the browser logs: expected here, and only here
+      errors.splice(before2).filter(e => !/status of 403/.test(e)).forEach(e => errors.push(e));
+    });
+  };
+
   const body = async () => {
+  if (scenario === 'admin') return adminBody();
   await page.goto(`http://localhost:${PORT}/index.html`);
   await page.evaluate(l => localStorage.setItem('nx_lang', l), lang);
   await page.reload();
