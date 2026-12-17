@@ -68,7 +68,7 @@ async function run({ scenario, lang }) {
   const smallTargets = async () => page.evaluate(() => [...document.querySelectorAll('#app button, #app a, .modal button, .modal a')]
     .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 44 || r.width < 44) && !e.closest('.tbl, .chart, .tt, details summary, .kv, .foot-note, p'); })
     .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + ' ' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30)));
-  const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn')]
+  const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn, #notif-btn')]
     .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
 
   const body = async () => {
@@ -106,17 +106,15 @@ async function run({ scenario, lang }) {
       if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
     });
     await shot('home-empty');
-    await page.click('#tabs a[href="#sales"]');
+    await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
     await check('empty history explains next step', async () => { await expectText('#view .empty', FR ? /Encaisser/ : /Get paid/); });
     await check('empty: drawings (history)', drawnEmpty);
     await shot('history-empty');
-    await page.click('#more-btn');
-    await page.click('nav.tiles a[href="#stock"]');
+    await go('#tabs a[href="#stock"]', '#stock');
     await check('empty stock explains next step', async () => { await page.waitForSelector('#view .empty'); });
     await check('empty: drawings (stock)', drawnEmpty);
     await shot('stock-empty');
-    await page.click('#more-btn');
-    await page.click('nav.tiles a[href="#clients"]');
+    await go('#tabs a[href="#clients"]', '#clients');
     await check('empty clients explains next step', async () => { await page.waitForSelector('#view .empty'); });
     await check('empty: drawings (clients)', drawnEmpty);
     await shot('clients-empty');
@@ -141,7 +139,10 @@ async function run({ scenario, lang }) {
   if (scenario === 'services') {
     await page.waitForSelector('.getpaid', { timeout: 6000 });
     await check('services home: received today + late invoice', async () => { await expectText('.money .money-v', /25[\s\u202f\u00a0,]?000/); await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/); });
-    await check('services: 3 tabs', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n); });
+    await check('services: 5 tabs, Services in 4th place', async () => {
+      const r = await page.$$eval('#tabs a', as => as.map(a => [a.getAttribute('href'), a.innerText.trim()]));
+      if (r.length !== 5 || r[3][0] !== '#catalog' || !/Services/.test(r[3][1]) || r.some(x => x[0] === '#stock')) throw new Error(JSON.stringify(r));
+    });
     await check('home: money figure stays on one line', async () => {
       const r = await page.evaluate(() => { const e = document.querySelector('.money .money-v'); const fs = parseFloat(getComputedStyle(e).fontSize); return { sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height, fs }; });
       if (r.sw > r.cw || r.h > r.fs * 1.4) throw new Error(JSON.stringify(r));
@@ -154,12 +155,9 @@ async function run({ scenario, lang }) {
     await check('services: hourly service shows an hours stepper', async () => { await page.waitForSelector('.stepper'); const v = await page.inputValue('#d-amount'); if (v.replace(/\D/g, '') !== '3000') throw new Error(v); });
     await check('services: nothing cut sideways', hiddenScroll);
     await shot('getpaid');
-    await page.click('#more-btn');
-    await check('services Plus menu: catalogue instead of stock', async () => { await page.waitForSelector('nav.tiles a[href="#catalog"]'); if (await page.locator('nav.tiles a[href="#stock"]').count()) throw new Error('stock shown'); });
-    await go('nav.tiles a[href="#catalog"]', '#catalog');
-    await check('services catalogue + back', async () => { await expectText('#view', /Logo/); await page.waitForSelector('#view .back'); });
-    await go('#view .back', '#more');
-    await go('nav.tiles a[href="#analysis"]', '#analysis');
+    await go('#tabs a[href="#catalog"]', '#catalog');
+    await check('services catalogue is a tab (no back button)', async () => { await expectText('#view', /Logo/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
+    await go('#tabs a[href="#analysis"]', '#analysis');
     await check('services analysis: monthly summary + score', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); });
     await check('services analysis: no overflow', noOverflow);
     await shot('analysis');
@@ -194,8 +192,24 @@ async function run({ scenario, lang }) {
     if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
   });
   await check('home: only 3 blocks (+greeting, hint)', async () => { const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n); });
-  await check('3 tabs exactly', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n + ' tabs'); await expectText('#tabs', FR ? /Accueil[\s\S]*Encaisser[\s\S]*Historique/ : /Home[\s\S]*Get paid[\s\S]*History/); });
-  await check('header "Plus" shows unread count', async () => { await expectText('#more-btn', FR ? /Plus[\s\S]*2/ : /More[\s\S]*2/); });
+  await check('5 tabs in order', async () => {
+    const hrefs = await page.$$eval('#tabs a', as => as.map(a => a.getAttribute('href')));
+    if (hrefs.join() !== '#home,#clients,#new,#stock,#analysis') throw new Error(hrefs.join());
+    await expectText('#tabs', FR ? /Accueil[\s\S]*Clients[\s\S]*Encaisser[\s\S]*Produits[\s\S]*Chiffres/ : /Home[\s\S]*Customers[\s\S]*Get paid[\s\S]*Products[\s\S]*Numbers/);
+  });
+  await check('middle tab is raised', async () => {
+    const r = await page.evaluate(() => ({ pill: document.querySelector('#tabs a[href="#new"] .pill').getBoundingClientRect().top, bar: document.querySelector('#tabs').getBoundingClientRect().top }));
+    if (!(r.pill < r.bar)) throw new Error(JSON.stringify(r));
+  });
+  await check('bell shows unread count', async () => {
+    await expectText('#notif-btn .count', /^2$/);
+    if (await page.locator('#more-btn .count').count()) throw new Error('count still on Plus');
+  });
+  await check('bell opens notifications', async () => {
+    await page.click('#notif-btn'); await page.waitForSelector('.modal');
+    await expectText('.modal h2', /Notifications/);
+    await page.click('[data-act="close-sheet"]'); await page.waitForSelector('#overlay', { state: 'detached' });
+  });
   await check('home: no overflow', noOverflow);
   await check('home: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('home: every button has an icon', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
@@ -438,7 +452,7 @@ async function run({ scenario, lang }) {
 
   // ---- History
   await go('.paid-screen .close', '#home');
-  await go('#tabs a[href="#sales"]', '#sales');
+  await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
   await page.click('[data-act="sales-f"][data-f="all"]');
   await check('history lists payments with status colours', async () => { await page.waitForSelector('#view .st.paid'); await page.waitForSelector('#view .st.late, #view .st.pending'); });
   await check('history: no overflow', noOverflow);
@@ -542,14 +556,28 @@ async function run({ scenario, lang }) {
 
   // ---- Plus menu: every tool still there
   await go('#more-btn', '#more');
-  await check('Plus menu lists every tool', async () => {
-    const t = await page.locator('#view').innerText();
-    for (const re of FR ? [/Alertes/, /Stock/, /Clients/, /WhatsApp/, /Mes chiffres/, /revenus/i, /Mon profil/] : [/Alerts/, /Stock/, /Customers|Clients/, /WhatsApp/, /My numbers/, /income/i, /My profile/]) if (!re.test(t)) throw new Error('missing ' + re);
+  await check('Plus has history + settings', async () => {
+    const r = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('nav.tiles .tile')].map(t => t.getAttribute('href') || t.dataset.act),
+      theme: document.querySelectorAll('#view [data-act="theme"]').length, sound: document.querySelectorAll('#view [data-act="sound"]').length,
+      lang: document.querySelectorAll('#view [data-act="lang"]').length, text: document.querySelector('#view').innerText }));
+    if (r.tiles.join() !== '#sales,notifs,wa-tool,#income' || r.theme !== 3 || r.sound !== 1 || r.lang !== 2) throw new Error(JSON.stringify(Object.assign(r, { text: undefined })));
+    for (const re of FR ? [/Historique/, /Notifications/, /WhatsApp/, /revenus/i, /Mon profil/, /Apparence/, /Sons/] : [/History/, /Notifications/, /WhatsApp/, /income/i, /My profile/, /Appearance/, /Sounds/]) if (!re.test(r.text)) throw new Error('missing ' + re);
   });
+  await check('theme switch from Plus', async () => {
+    await page.click('[data-act="theme"][data-v="dark"]');
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 });
+    await page.reload(); await page.waitForSelector('[data-act="theme"][data-v="dark"]', { timeout: 6000 });
+    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, on: document.querySelector('[data-act="theme"][data-v="dark"]').getAttribute('aria-pressed') }));
+    if (r.bg !== 'rgb(15, 14, 32)' || r.on !== 'true') throw new Error(JSON.stringify(r));
+  });
+  await page.waitForTimeout(400);
+  await shot('more-dark');
+  await page.click('[data-act="theme"][data-v="light"]');
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
   await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('plus: tiles 2 per row', async () => {
     const r = await page.$$eval('nav.tiles .tile', ts => ts.map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
-    if (r.length !== 6 || r[0].top !== r[1].top || r.some(x => x.h < 96)) throw new Error(JSON.stringify(r));
+    if (r.length !== 4 || r[0].top !== r[1].top || r.some(x => x.h < 96)) throw new Error(JSON.stringify(r));
   });
   await check('plus: profile card', async () => {
     await expectText('.profile-card', /Épicerie Amel/);
@@ -561,16 +589,18 @@ async function run({ scenario, lang }) {
   await check('alerts sheet opens', async () => { await page.waitForSelector('.modal'); });
   await shot('alerts');
   await page.click('[data-act="close-sheet"]');
-  // stock
-  await go('nav.tiles a[href="#stock"]', '#stock');
-  await check('stock screen + back to Plus', async () => { await page.waitForSelector('#view .back[data-href="#more"]'); await expectText('#view', /Huile/); });
+  // stock and clients are tabs now: no back button on them
+  await go('#tabs a[href="#stock"]', '#stock');
+  await check('stock tab', async () => { await expectText('#view', /Huile/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
   await check('stock: no overflow', noOverflow);
   await shot('stock');
-  await go('#view .back', '#more');
-  // clients
-  await go('nav.tiles a[href="#clients"]', '#clients');
-  await check('clients screen', async () => { await expectText('#view', /Karim/); });
+  await go('#tabs a[href="#clients"]', '#clients');
+  await check('clients tab', async () => { await expectText('#view', /Karim/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
   await shot('clients');
+  await check('history under Plus has a way back', async () => {
+    await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
+    await page.waitForSelector('#view .back[data-href="#more"]', { timeout: 2000 });
+  });
   await go('#view .back', '#more');
   // WhatsApp tool
   await page.click('nav.tiles [data-act="wa-tool"]');
@@ -581,11 +611,12 @@ async function run({ scenario, lang }) {
   await shot('wa-message');
   await page.click('[data-act="close-sheet"]');
   // analysis
-  await go('nav.tiles a[href="#analysis"]', '#analysis');
+  await go('#tabs a[href="#analysis"]', '#analysis');
   await check('analysis keeps weekly summary + score + charts', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); await page.waitForSelector('#view .chart, #view svg'); });
   await check('analysis: no overflow', noOverflow);
   await shot('analysis');
-  await go('#view .back', '#more');
+  await check('analysis tab has no back button', async () => { if (await page.locator('#view .back').count()) throw new Error('back shown'); });
+  await go('#more-btn', '#more');
   // income file
   await go('nav.tiles a[href="#income"]', '#income');
   await check('income file screen', async () => { await page.waitForSelector('#view .score-big', { timeout: 5000 }); });

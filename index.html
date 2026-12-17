@@ -548,6 +548,38 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .tile-t{font-size:16px;font-weight:600;line-height:1.25}
 .tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
 .tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+
+/* ---------- v7: bell + Plus on top, five tabs with a raised middle button, settings ---------- */
+.top{gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 16px}
+.icon-btn.bell{background:var(--surface);box-shadow:var(--sh-card);color:var(--ink)}
+.icon-btn.bell .count{top:-3px;inset-inline-end:-3px;min-width:22px;height:22px;line-height:18px;font-size:12px;font-weight:700;padding:0 6px}
+.more-btn{padding:0 16px 0 13px}
+.tabs{grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line-2);box-shadow:0 -8px 28px rgba(14,12,40,.07)}
+.tab{gap:3px;font-size:12.5px;line-height:1.2;min-height:60px;padding:0 2px;color:var(--ink-2);transition:color .2s ease;text-align:center}
+.tab .lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab .ico{width:52px;height:32px;border-radius:var(--r-full);transition:background-color .2s ease}
+.tab[aria-current="page"]{color:var(--link)}
+.tab[aria-current="page"] .ico{background:var(--brand-tint);animation:tab-in .32s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes tab-in{from{transform:scale(.6);opacity:.3}}
+.tab.main{color:var(--ink)}
+.tab .pill{width:60px;height:60px;border-radius:50%;margin-top:-30px;background-color:var(--brand);background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));
+  color:#fff;box-shadow:var(--sh-cta),0 0 0 6px var(--surface);transition:transform .15s ease,background-color .2s ease}
+.tab.main:active .pill{transform:scale(.94)}
+.tab.main[aria-current="page"] .pill{background-color:var(--brand-press)}
+.settings h2{margin-bottom:4px}
+.set-row{padding:14px 0 0}
+.set-row+.set-row{border-top:1px solid var(--line-2);margin-top:14px}
+.set-row .seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.switch-row{display:flex;align-items:center;gap:12px}
+.set-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand-tint);color:var(--link);flex:none}
+.set-t{font-weight:600}
+.switch{flex:none;width:60px;height:48px;border:0;background:none;padding:0;display:grid;place-items:center}
+.switch span{position:relative;width:52px;height:32px;border-radius:var(--r-full);background:var(--line);transition:background-color .2s ease}
+.switch span::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(14,12,40,.25);transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}
+.switch[aria-checked="true"] span{background:var(--brand)}
+.switch[aria-checked="true"] span::after{transform:translateX(20px)}
+[dir="rtl"] .switch[aria-checked="true"] span::after{transform:translateX(-20px)}
+.theme-anim,.theme-anim *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,box-shadow .35s ease!important}
 </style>
 </head>
 <body>
@@ -563,7 +595,11 @@ const DICT = {
   'app.demo': ['Démo', 'Demo'],
   'nav.home': ['Accueil', 'Home'], 'nav.sales': ['Ventes', 'Sales'], 'nav.new': ['Encaisser', 'Get paid'],
   'nav.history': ['Historique', 'History'], 'nav.more': ['Plus', 'More'],
-  'nav.stock': ['Stock', 'Stock'], 'nav.clients': ['Clients', 'Customers'],
+  'nav.stock': ['Stock', 'Stock'], 'nav.clients': ['Clients', 'Customers'], 'nav.numbers': ['Chiffres', 'Numbers'],
+  'more.history': ['Historique', 'History'], 'more.historyS': ['Tous vos paiements, jour par jour', 'All your payments, day by day'],
+  'set.title': ['Réglages', 'Settings'], 'set.theme': ['Apparence', 'Appearance'], 'set.light': ['Clair', 'Light'], 'set.dark': ['Sombre', 'Dark'], 'set.auto': ['Auto', 'Auto'],
+  'set.sound': ['Sons', 'Sounds'], 'set.soundS': ['Un son quand un paiement arrive', 'A sound when a payment arrives'],
+  'a11y.unread': [['{n} non lue', '{n} non lues'], ['{n} unread', '{n} unread']],
   'a11y.notifs': ['Notifications', 'Notifications'], 'a11y.profile': ['Profil', 'Profile'],
   'close': ['Fermer', 'Close'], 'back': ['Retour', 'Back'], 'loading': ['Chargement…', 'Loading…'],
   'common.cancel': ['Annuler', 'Cancel'], 'common.error': ['Une erreur est survenue : {m}', 'Something went wrong: {m}'],
@@ -607,7 +643,7 @@ const DICT = {
   'home.late': [['{n} en retard', '{n} en retard'], ['{n} late', '{n} late']],
   'home.btnHint': ['Tapez le montant, puis montrez le QR au client.', 'Type the amount, then show the QR code to the customer.'],
   'more.lead': ['Tous les autres outils de votre activité.', 'All the other tools for your business.'],
-  'more.notifs': ['Alertes', 'Alerts'], 'more.notifsS': ['Paiements reçus, stock bas, liens ouverts', 'Payments received, low stock, links opened'],
+  'more.notifs': ['Notifications', 'Notifications'], 'more.notifsS': ['Paiements reçus, stock bas, liens ouverts', 'Payments received, low stock, links opened'],
   'more.stockS': ['Vos articles et les quantités', 'Your items and how many are left'], 'more.catalogS': ['Vos services et leurs prix', 'Your services and their prices'],
   'more.productsS': ['Vos produits et leurs prix', 'Your products and their prices'],
   'more.clientsS': ['Qui achète, qui doit encore payer', 'Who buys, who still has to pay'],
@@ -1177,6 +1213,10 @@ function fmtPhone(p) {
 
 /* icons (24px grid, stroke) */
 const ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+  volume: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   sales: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
@@ -1245,7 +1285,7 @@ const S = {
   user: null, profile: { name: '', city: '', activity: '', type: null }, products: [], customers: [], orders: [], notifs: [], reports: [],
   loaded: false, booting: true, ver: 0,
   draft: null, salesFilter: 'all', salesQ: '', clientFilter: 'all', clientQ: '', anPeriod: 30, tables: {},
-  stale: false, authMode: 'login', theme: 'auto',
+  stale: false, authMode: 'login', theme: 'auto', sound: true,
 };
 /* ---------- theme: light, dark, or auto (follows the phone); the <head> script already applied it before the first paint ---------- */
 const THEMES = ['light', 'dark', 'auto'];
@@ -1261,6 +1301,7 @@ function applyTheme(pref) {
 }
 if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener('change', () => { if (S.theme === 'auto') applyTheme('auto'); });
 applyTheme(store.get('nx_theme'));
+S.sound = store.get('nx_sound') !== 'off';
 const byId = (arr, id) => arr.find(x => x.id === id);
 const VIEWS = {};
 const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
@@ -1808,8 +1849,7 @@ VIEWS.analysis = () => {
   const revChart = D.paidN ? colChart(D.rev, { fmt: money, axis: axisMoney, hi: (d, i) => i === D.rev.length - 1, every: P <= 7 ? 1 : P <= 30 ? 5 : 2, label: t('an.revenue') }) : `<p class="cap">${T('an.noData')}</p>`;
   const peakSet = (() => { let b = 0, bi = 0; for (let h = 0; h <= 21; h++) { const n = D.hours[h].v + D.hours[h + 1].v + D.hours[h + 2].v; if (n > b) { b = n; bi = h; } } return [bi, bi + 1, bi + 2]; })();
   const hourChart = D.paidN ? colChart(D.hours, { fmt: v => t('an.sales', { n: v }), axis: v => nf(Math.round(v)), hi: (d, i) => peakSet.includes(i), every: 3, label: t('an.hours') }) : `<p class="cap">${T('an.noData')}</p>`;
-  return `${backMore()}
-    <h1>${T('an.title')}</h1><p class="lead">${T('an.sub')}</p>
+  return `<h1>${T('an.title')}</h1><p class="lead">${T('an.sub')}</p>
     ${summaryShop(A)}
     <div class="sheet">${adviceList(A.advice)}<p class="note-auto">${ic('info', 14, 2)}<span>${T('advice.auto')}</span></p></div>
     <div class="part"><div class="label" id="per-l">${T('an.period')}</div>
@@ -2045,7 +2085,7 @@ function dayLabel(v) {
 }
 VIEWS.sales = () => {
   const title = T('nav.history');
-  if (!S.orders.length) return `<h1>${title}</h1><div class="sheet">${emptyState('sales', t('sales.empty.t'), t('sales.empty.p'), `<a class="btn" href="#new" data-act="new-charge">${ic('qr')}${T('nav.new')}</a>`)}</div>`;
+  if (!S.orders.length) return `${backMore()}<h1>${title}</h1><div class="sheet">${emptyState('sales', t('sales.empty.t'), t('sales.empty.p'), `<a class="btn" href="#new" data-act="new-charge">${ic('qr')}${T('nav.new')}</a>`)}</div>`;
   const counts = {}, now = Date.now();
   S.orders.forEach(o => { counts[o.status] = (counts[o.status] || 0) + 1; if (isLate(o, now)) counts.late = (counts.late || 0) + 1; });
   const every = isShop() ? ['all', 'pending', 'paid', 'failed', 'canceled', 'expired'] : ['all', 'pending', 'late', 'paid', 'canceled', 'expired'];
@@ -2053,7 +2093,7 @@ VIEWS.sales = () => {
   const filters = every.filter(k => k === 'all' || k === S.salesFilter || counts[k]); // no empty filters
   const days = groupByDay(filteredOrders().sort((a, b) => eventTime(b) - eventTime(a)).slice(0, 150)).map(g => `<section class="day"><div class="day-head"><h2>${esc(g.label)}</h2>${g.paid ? `<span class="fig">${T('sales.dayTotal', { a: money(g.paid) })}</span>` : ''}</div>
     <div class="list card">${g.rows.map(orderRow).join('')}</div></section>`).join('');
-  return `<div class="flex-head"><h1>${title}</h1>
+  return `${backMore()}<div class="flex-head"><h1>${title}</h1>
     <button class="btn sec small" data-act="csv">${ic('download', 16, 2)}${T('sales.export')}</button></div>
     <div class="search mt8">${ic('search', 18)}<input class="input" id="sales-q" type="search" placeholder="${T('sales.search')}" value="${esc(S.salesQ)}" aria-label="${T('sales.search')}"></div>
     <div class="chips mt12" role="group">${filters.map(k => `<button class="chip" data-act="sales-f" data-f="${k}" aria-pressed="${S.salesFilter === k}">${T('filter.' + k)}<b>${k === 'all' ? S.orders.length : counts[k] || 0}</b></button>`).join('')}</div>
@@ -2106,7 +2146,7 @@ VIEWS.stock = () => {
   const all = S.products.slice(), free = all.filter(p => !tracks(p)).sort((a, b) => a.name.localeCompare(b.name));
   const prods = all.filter(tracks).sort((a, b) => (a.stock <= a.alert_level ? 0 : 1) - (b.stock <= b.alert_level ? 0 : 1) || a.name.localeCompare(b.name));
   const alerts = prods.filter(p => p.active && p.stock <= p.alert_level).length;
-  const head = backMore() + `<div class="flex-head"><h1>${T('st.title')}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('st.add')}</button></div><p class="lead">${T('st.sub')}</p>`;
+  const head = `<div class="flex-head"><h1>${T('st.title')}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('st.add')}</button></div><p class="lead">${T('st.sub')}</p>`;
   if (!all.length) return head + `<div class="sheet">${emptyState('stock', t('st.empty.t'), t('st.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('st.add')}</button>`)}</div>`;
   const freeList = free.length ? `<section class="part"><h2>${T('st.free')}</h2><p class="cap">${T('st.freeSub')}</p><div class="list">${free.map(p => `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="main"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${esc(priceTxt(p))}</span></span><span class="end"><span class="cap">${T('st.soldN', { n: nf(p.sold) })}</span></span></button>`).join('')}</div></section>` : '';
   if (!prods.length) return head + freeList;
@@ -2132,7 +2172,7 @@ VIEWS.stock = () => {
 VIEWS.clients = () => {
   const P = customerProfiles(Date.now());
   const all = Array.from(P.values());
-  if (!all.length) return backMore() + `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p><div class="sheet">${emptyState('clients', t('cl.empty.t'), t(isShop() ? 'cl.empty.p' : 'clS.empty.p'), `<a class="btn" href="#new" data-act="new-charge">${ic('qr')}${T('nav.new')}</a>`)}</div>`;
+  if (!all.length) return `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p><div class="sheet">${emptyState('clients', t('cl.empty.t'), t(isShop() ? 'cl.empty.p' : 'clS.empty.p'), `<a class="btn" href="#new" data-act="new-charge">${ic('qr')}${T('nav.new')}</a>`)}</div>`;
   const cnt = k => all.filter(p => p.tags.includes(k)).length;
   const q = S.clientQ.trim().toLowerCase(), f = S.clientFilter;
   const L = all.filter(p => (f === 'all' || p.tags.includes(f)) && (!q || (p.c.name + ' ' + (p.c.phone || '') + ' ' + fmtPhone(p.c.phone)).toLowerCase().includes(q)))
@@ -2141,7 +2181,7 @@ VIEWS.clients = () => {
     <span class="main"><span class="t" style="display:block">${esc(p.c.name)}</span><span class="s" style="display:block">${p.c.phone ? esc(fmtPhone(p.c.phone)) : T('cl.noPhone')}</span>
       ${p.tags.length ? `<span class="tags" style="margin-top:4px">${p.tags.map(tg => `<span class="tag ${tg}">${T('tag.' + tg)}</span>`).join('')}</span>` : ''}</span>
     <span class="end"><span class="amt">${money(p.spent)}</span><span class="cap">${p.owed ? T('cl.owes', { a: money(p.owed) }) : T(isShop() ? 'cl.orders' : 'cl.paidN', { n: isShop() ? p.orders.length : p.paid })}</span></span></a>`).join('');
-  return backMore() + `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p>
+  return `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p>
     <div class="search">${ic('search', 18)}<input class="input" id="clients-q" type="search" placeholder="${T('cl.search')}" value="${esc(S.clientQ)}" aria-label="${T('cl.search')}"></div>
     <div class="chips mt12" role="group">${[['all', all.length], ['loyal', cnt('loyal')], ['new', cnt('new')], isShop() ? ['risk', cnt('risk')] : ['late', cnt('late')], ['inactive', cnt('inactive')]]
       .map(([k, n]) => `<button class="chip" data-act="clients-f" data-f="${k}" aria-pressed="${f === k}">${T('cl.' + k)}<b>${n}</b></button>`).join('')}</div>
@@ -2408,8 +2448,7 @@ function analysisServices() {
   const A = analyzeServices(), P = [30, 90, 365].includes(S.anPeriodS) ? S.anPeriodS : 90, D = seriesServices(P);
   const none = `<p class="cap">${T('an.noData')}</p>`;
   const revChart = D.paidN ? stackChart(D.rev, { fmt: money, axis: v => moneyK(v), every: P === 365 ? 2 : P === 90 ? 2 : 1, label: t('an.revenue'), la: t('proof.verifiedL'), lb: t('proof.declaredL') }) : none;
-  return `${backMore()}
-    <h1>${T('an.title')}</h1><p class="lead">${T('anS.sub')}</p>
+  return `<h1>${T('an.title')}</h1><p class="lead">${T('anS.sub')}</p>
     ${summaryServices(A)}
     <div class="sheet">${adviceList(A.advice)}<p class="note-auto">${ic('info', 14, 2)}<span>${T('advice.auto')}</span></p></div>
     <div class="part"><div class="label" id="per-l">${T('an.period')}</div>
@@ -2426,7 +2465,7 @@ function analysisServices() {
 VIEWS.catalog = () => {
   const digital = S.profile.type === 'digital';
   const items = S.products.slice().sort((a, b) => a.name.localeCompare(b.name));
-  const head = backMore() + `<div class="flex-head"><h1>${T(catLabel())}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('cat.add')}</button></div><p class="lead">${T(digital ? 'cat.subD' : 'cat.sub')}</p>`;
+  const head = `<div class="flex-head"><h1>${T(catLabel())}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('cat.add')}</button></div><p class="lead">${T(digital ? 'cat.subD' : 'cat.sub')}</p>`;
   if (!items.length) return head + `<div class="sheet">${emptyState('catalog', t(digital ? 'cat.empty.tD' : 'cat.empty.t'), t('cat.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('cat.add')}</button>`)}</div>`;
   const stats = {};
   S.orders.filter(o => o.status === 'paid' && o.product_id).forEach(o => { const s = stats[o.product_id] || (stats[o.product_id] = { n: 0, v: 0 }); s.n++; s.v += amt(o); });
@@ -2829,8 +2868,6 @@ function openWhatsApp({ tpl, order, customer }) {
 /* ----- "Plus": every other tool, one tap away ----- */
 VIEWS.more = () => {
   const unread = S.notifs.filter(n => !n.read_at).length;
-  const digital = S.profile.type === 'digital';
-  const cat = isShop() ? ['#stock', 'box', 'nav.stock', 'more.stockS'] : ['#catalog', digital ? 'layers' : 'briefcase', catLabel(), digital ? 'more.productsS' : 'more.catalogS'];
   const tile = (to, icon, tone, title, sub, badge) => {
     const tag = to[0] === '#' ? 'a' : 'button';
     const open = tag === 'a' ? `a class="tile" href="${to}"` : `button type="button" class="tile" data-act="${to}"`;
@@ -2842,15 +2879,19 @@ VIEWS.more = () => {
     <span class="main"><span class="cap">${T('more.profile')}</span><b>${esc(name)}</b>${S.profile.city ? `<span class="cap">${esc(S.profile.city)}</span>` : ''}</span>
     <span class="edit">${ic('edit', 18, 2)}${T('more.edit')}</span></a>
   <nav class="tiles" aria-label="${T('nav.more')}">
+    ${tile('#sales', 'sales', 'idea', T('more.history'), T('more.historyS'))}
     ${tile('notifs', 'bell', unread ? 'urgent' : 'idea', T('more.notifs'), T('more.notifsS'), unread ? (unread > 99 ? '99+' : String(unread)) : '')}
-    ${tile(cat[0], cat[1], 'idea', T(cat[2]), T(cat[3]))}
-    ${tile('#clients', 'users', 'idea', T('nav.clients'), T('more.clientsS'))}
     ${tile('wa-tool', 'msg', 'good', T('more.wa'), T('more.waS'))}
-    ${tile('#analysis', 'chart', 'idea', T('more.an'), T('more.anS'))}
     ${tile('#income', 'bank', 'idea', T('inc.title'), T('more.incS'))}
   </nav>
-  <div class="sheet"><div class="label" id="ml-l">${T('pr.lang')}</div>
-    <div class="seg" role="group" aria-labelledby="ml-l"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">${ic('globe', 16, 2)} Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">${ic('globe', 16, 2)} English</button></div></div>
+  <section class="sheet settings" aria-labelledby="set-t"><h2 id="set-t">${T('set.title')}</h2>
+    <div class="set-row"><div class="label" id="th-l">${T('set.theme')}</div>
+      <div class="seg" role="group" aria-labelledby="th-l">${[['light', 'sun'], ['dark', 'moon'], ['auto', 'contrast']].map(([v, i]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${S.theme === v}">${ic(i, 18, 2)}${T('set.' + v)}</button>`).join('')}</div></div>
+    <div class="set-row switch-row"><span class="set-ic">${ic('volume', 20, 2)}</span><div class="grow"><div class="set-t" id="snd-l">${T('set.sound')}</div><div class="cap">${T('set.soundS')}</div></div>
+      <button type="button" class="switch" role="switch" data-act="sound" aria-checked="${S.sound !== false}" aria-labelledby="snd-l"><span></span></button></div>
+    <div class="set-row"><div class="label" id="ml-l">${T('pr.lang')}</div>
+      <div class="seg" role="group" aria-labelledby="ml-l"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">${ic('globe', 16, 2)} Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">${ic('globe', 16, 2)} English</button></div></div>
+  </section>
   <button class="btn sec block mt16" data-act="logout">${ic('logout', 18)}${T('pr.logout')}</button>
   <p class="foot-note">${T('pr.about')}</p>`;
 };
@@ -3413,15 +3454,21 @@ function downloadReportPdf(id) {
 
 /* ---------- shell, routing, events, boot ---------- */
 function route() { const h = (location.hash || '#home').slice(1); const [name, arg] = h.split('/'); return { name: VIEWS[name] ? name : 'home', arg }; }
-/* three tabs only; every other screen lives under "Plus" (top right) */
-const TABS = () => [['home', 'home', 'nav.home'], ['new', 'qr', 'nav.new'], ['sales', 'sales', 'nav.history']];
-const TAB_OF = { home: 'home', new: 'new', qr: 'new', sales: 'sales', order: 'sales' };
+/* five tabs: Accueil, Clients, Encaisser (the raised middle button), Produits or Services, Chiffres; everything else lives under "Plus" (top right) */
+const TABS = () => [['home', 'home', 'nav.home'], ['clients', 'users', 'nav.clients'], ['new', 'qr', 'nav.new'],
+  isShop() ? ['stock', 'box', 'nav.products'] : ['catalog', S.profile.type === 'digital' ? 'layers' : 'briefcase', catLabel()],
+  ['analysis', 'chart', 'nav.numbers']];
+const TAB_OF = { home: 'home', clients: 'clients', client: 'clients', new: 'new', qr: 'new', stock: 'stock', catalog: 'catalog', analysis: 'analysis' };
 
 function paintHeader() {
   const unread = S.notifs.filter(n => !n.read_at).length;
+  const nb = $('#notif-btn');
+  if (nb) {
+    nb.setAttribute('aria-label', t('nt.title') + (unread ? ', ' + t('a11y.unread', { n: unread }) : ''));
+    nb.innerHTML = ic('bell', 22, 2) + (unread ? `<span class="count" aria-hidden="true">${unread > 9 ? '9+' : unread}</span>` : '');
+  }
   const mb = $('#more-btn');
-  if (mb) mb.innerHTML = ic('menu', 20, 2.2) + T('nav.more')
-    + (unread ? `<span class="count" aria-hidden="true">${unread > 9 ? '9+' : unread}</span><span class="sr">, ${T('more.notifs')} : ${unread}</span>` : '');
+  if (mb) mb.innerHTML = ic('menu', 20, 2.2) + `<span>${T('nav.more')}</span>`;
 }
 function render() {
   S.stale = false;
@@ -3433,7 +3480,7 @@ function render() {
   if (!S.user) { app.innerHTML = authView(); return; }
   if (!$('#view')) {
     app.innerHTML = `<header class="top"><a class="brand" href="#home" aria-label="NexaPay">${LOGO(28)}<span>NexaPay</span></a><span class="demo-pill">${T('app.demo')}</span><span class="grow"></span>
-      <a class="more-btn" id="more-btn" href="#more"></a></header>
+      <button class="icon-btn bell" id="notif-btn" type="button" data-act="notifs"></button><a class="more-btn" id="more-btn" href="#more"></a></header>
       <main class="view" id="view"></main><nav class="tabs" id="tabs" aria-label="Navigation"></nav>`;
   }
   $('.demo-pill', app).textContent = t('app.demo');
@@ -3441,7 +3488,7 @@ function render() {
   // the catalogue tab follows the business type (stock for shops, services or products otherwise)
   if (S.loaded && S.profile.type && ((r.name === 'stock' && !isShop()) || (r.name === 'catalog' && isShop()))) { history.replaceState(null, '', isShop() ? '#stock' : '#catalog'); r = route(); }
   if (!S.loaded) { $('#view').innerHTML = `<p class="lead mt24">${T('loading')}</p>`; $('#view')._html = null; }
-  else if (!S.profile.type) { $('#view').className = 'view'; $('#view').innerHTML = typeView(); $('#view')._html = null; $('#tabs').innerHTML = ''; paintHeader(); return; }
+  else if (!S.profile.type) { $('#view').className = 'view'; $('#view').innerHTML = typeView(); $('#view')._html = null; $('#tabs').innerHTML = ''; $('#tabs')._key = ''; paintHeader(); return; }
   else {
     const y = S.lastRoute === location.hash ? window.scrollY : 0;
     $('#view').className = 'view ' + r.name;
@@ -3454,11 +3501,16 @@ function render() {
   const cur = TAB_OF[r.name];
   const mb = $('#more-btn');
   if (mb) { if (cur) mb.removeAttribute('aria-current'); else mb.setAttribute('aria-current', 'page'); }
-  $('#tabs').innerHTML = TABS().map(([k, icon, label]) => {
-    const main = k === 'new';
-    return `<a class="tab${main ? ' main' : ''}" href="#${k}"${main ? ' data-act="new-charge"' : ''}${cur === k ? ' aria-current="page"' : ''}>`
-      + `<span class="${main ? 'pill' : 'ico'}">${ic(icon, 22, main ? 2.2 : 1.9)}</span><span class="lbl">${T(label)}</span></a>`;
-  }).join('');
+  // rebuilt only when the tabs or the current one change, so a live refresh never replays the tab animation
+  const tabs = TABS(), nav = $('#tabs'), key = LANG + '|' + tabs.map(x => x[0] + x[2]).join() + '|' + cur;
+  if (nav._key !== key) {
+    nav._key = key;
+    nav.innerHTML = tabs.map(([k, icon, label]) => {
+      const main = k === 'new';
+      return `<a class="tab${main ? ' main' : ''}" href="#${k}"${main ? ' data-act="new-charge"' : ''}${cur === k ? ' aria-current="page"' : ''}>`
+        + `<span class="${main ? 'pill' : 'ico'}">${ic(icon, main ? 26 : 22, main ? 2.2 : 1.9)}</span><span class="lbl">${T(label)}</span></a>`;
+    }).join('');
+  }
   paintHeader();
 }
 
@@ -3552,6 +3604,14 @@ document.addEventListener('click', async e => {
       paintHeader(); toast(t('pr.saved'), name, { icon: 'check' });
       break;
     }
+    case 'theme': {
+      document.documentElement.classList.add('theme-anim');
+      applyTheme(el.getAttribute('data-v'));
+      $$('[data-act="theme"]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === S.theme)));
+      setTimeout(() => document.documentElement.classList.remove('theme-anim'), 450);
+      break;
+    }
+    case 'sound': S.sound = !S.sound; store.set('nx_sound', S.sound ? 'on' : 'off'); el.setAttribute('aria-checked', String(S.sound)); break;
     case 'lang': LANG = LANGS[el.getAttribute('data-l')] ? el.getAttribute('data-l') : 'fr'; store.set('nx_lang', LANG); $('#view') && ($('#view').innerHTML = '', $('#view')._html = null); render(); break;
     case 'seed':
       if (S.orders.length || S.products.length) confirmSheet(t('pr.seedReplace'), t('pr.seedYes'), seedDemo);
