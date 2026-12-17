@@ -1,0 +1,38 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>NexaPay · logo options</title>
+<style>
+@font-face{font-family:"Readex Pro";src:url(../../fonts/readex-pro-latin-full.woff2) format("woff2");font-weight:160 700}
+body{margin:0;padding:28px;background:#F5F5FA;font-family:"Readex Pro",system-ui,sans-serif;color:#0E1020}
+h1{margin:0 0 4px;font-size:26px}p.l{margin:0 0 22px;color:#575C76}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.opt{background:#fff;border-radius:22px;padding:20px;box-shadow:0 8px 24px rgba(28,24,71,.07)}
+.opt h2{margin:0;font-size:17px}.opt .d{color:#575C76;font-size:13.5px;margin:2px 0 14px;min-height:38px}
+.row{display:flex;align-items:center;gap:16px}
+.wm{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;letter-spacing:-.02em}
+.dark{background:#0F0E20;color:#F2F3F9;border-radius:16px;padding:14px;margin-top:14px;display:flex;align-items:center;justify-content:space-between}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#5143E0;color:#fff;font-weight:700;font-size:15px;margin-right:8px}
+</style></head><body>
+<h1>NexaPay: logo options</h1><p class="l">Six directions in the app's colours (indigo #2E2780→#1A1645, iris #5143E0, mint #8BEFC4). Pick a number; I then apply it everywhere.</p>
+<div class="grid" id="g"></div>
+<script>
+const BG = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2780"/><stop offset="1" stop-color="#1A1645"/></linearGradient></defs>`;
+const L = [
+ ['Monogramme net', 'A bold geometric N; its diagonal is mint, like money moving through.',
+  id => `${BG(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M15 34V14l18 20V14" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M15 14l18 20" stroke="#8BEFC4" stroke-width="5" stroke-linecap="round"/>`],
+ ['Ondes sans contact', 'An N drawn as two payment waves: pay by scanning or tapping, nothing to hand over.',
+  id => `${BG(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M14 34V18a6 6 0 0 1 10.2-4.3L33 24" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><path d="M34 14v16a6 6 0 0 1-10.2 4.3" fill="none" stroke="#8BEFC4" stroke-width="4.6" stroke-linecap="round"/>`],
+ ['Étoile du Maghreb', 'An eight-point star from zellige tile work, with the N inside: an Algerian identity.',
+  id => `${BG(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/><g fill="none" stroke="#8BEFC4" stroke-width="2.2" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24"/><rect x="12" y="12" width="24" height="24" transform="rotate(45 24 24)"/></g><path d="M19.5 29V19l9 10V19" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`],
+ ['Pièce', 'A round coin with an N cut through it, plus a mint dot: simple, and readable even at tiny sizes.',
+  id => `<circle cx="24" cy="24" r="23" fill="#2E2780"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#8BEFC4" stroke-width="2"/><path d="M17.5 31V17l13 14V17" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35.5" cy="12.5" r="3.6" fill="#8BEFC4"/>`],
+ ['Ruban plié', 'An N folded from two bands, one iris and one mint, like a ribbon: modern fintech.',
+  id => `<rect width="48" height="48" rx="13" fill="#16133A"/><path d="M12 36V12h7l10 16V12h7" fill="none"/><path d="M12 12h7v24h-7z" fill="#fff"/><path d="M12 12h7l17 24h-7z" fill="#8BEFC4"/><path d="M29 12h7v24h-7z" fill="#8E80FF"/>`],
+ ['Coin de QR', 'The corner of a QR code turned into an N: scan it and get paid.',
+  id => `${BG(id)}<rect width="48" height="48" rx="13" fill="url(#${id})"/><rect x="10" y="10" width="12" height="12" rx="3.5" fill="none" stroke="#fff" stroke-width="3"/><rect x="14.5" y="14.5" width="3" height="3" rx="1" fill="#fff"/><path d="M27 38V27l11 11V27" fill="none" stroke="#8BEFC4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="11" width="4" height="4" rx="1.2" fill="#fff"/><rect x="34" y="11" width="4" height="4" rx="1.2" fill="#fff" opacity=".5"/><rect x="11" y="27" width="4" height="4" rx="1.2" fill="#fff" opacity=".5"/><rect x="11" y="34" width="4" height="4" rx="1.2" fill="#fff"/>`],
+];
+let k = 0;
+const svg = (f, s) => { const id = 'g' + (k++); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48">${f(id)}</svg>`; };
+document.getElementById('g').innerHTML = L.map(([t, d, f], i) => `<div class="opt"><h2><span class="n">${i + 1}</span>${t}</h2><div class="d">${d}</div>
+  <div class="row">${svg(f, 96)}${svg(f, 48)}${svg(f, 28)}${svg(f, 18)}</div>
+  <div class="row" style="margin-top:14px"><span class="wm">${svg(f, 34)}NexaPay</span></div>
+  <div class="dark"><span class="wm">${svg(f, 30)}NexaPay</span>${svg(f, 44)}</div></div>`).join('');
+</script></body></html>
