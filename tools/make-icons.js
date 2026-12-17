@@ -1,12 +1,12 @@
-// Redraw the PWA icons from the NexaPay mark (white N, mint arrow on indigo).  Usage:  node tools/make-icons.js
+// Redraw the PWA icons from the NexaPay mark (white N, sky-blue arrow on navy).  Usage:  node tools/make-icons.js
 // Needs Playwright with Chromium on the machine (the same one the browser tests use).
 const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const MARK = '<path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>'
-  + '<path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#8BEFC4" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
-const GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2780"/><stop offset="1" stop-color="#1A1645"/></linearGradient></defs>';
+  + '<path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#6FD3FF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+const GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13305F"/><stop offset="1" stop-color="#081430"/></linearGradient></defs>';
 // "any": the rounded square on a transparent ground; "full": edge to edge (the system crops it), the mark smaller.
 const svg = (size, kind) => {
   if (kind === 'any') return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 48 48">${GRAD}<rect width="48" height="48" rx="14" fill="url(#g)"/>${MARK}</svg>`;

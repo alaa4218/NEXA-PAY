@@ -1,3 +1,19 @@
+# NexaPay v7.1: colours "Bleu nuit & Ciel"
+
+Chosen on 17 December 2026 from six options (`docs/color-options/`). Deep navy replaces indigo, royal blue replaces violet for what you can tap, and sky blue replaces mint for today's money. Green, orange and red still mean paid, waiting and failed. Every text colour reaches at least 4.5:1, in light and in dark. The logo is the same mark recoloured, until a new one is chosen (`docs/logo-options/`).
+
+| Token | Light | Dark |
+|---|---|---|
+| background | `#F3F6FB` | `#07101E` |
+| cards | `#FFFFFF` | `#101B2E` |
+| text / secondary text | `#0B1B33` / `#5B6880` | `#EEF3FB` / `#9AA8BE` |
+| buttons (white text) | `#1546C8` | `#2B5FE8` |
+| links and active tab | `#1546C8` | `#7DB4FF` |
+| money card (top → bottom) | `#13305F` → `#081430` | `#163463` → `#0C1A36` |
+| today, accent | `#6FD3FF` | `#6FD3FF` |
+
+---
+
 # NexaPay v7: premium look, dark mode, 5 tabs, sounds, simple admin login
 
 Asked on 17 December 2026. The database for the merchant app did not change; the admin console's database checks did (see the last row).

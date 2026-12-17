@@ -1,6 +1,6 @@
 /* NexaPay service worker: makes the app installable and opens it quickly.
    Never touches Supabase traffic (data always comes live from the server). */
-const VERSION = 'nexapay-v7-1';
+const VERSION = 'nexapay-v7-2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './fonts/readex-pro-latin-full.woff2'];
 
 self.addEventListener('install', e => {

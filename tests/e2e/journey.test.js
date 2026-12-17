@@ -142,10 +142,15 @@ async function run({ scenario, lang }) {
     });
     await check('admin: dark follows the computer', async () => {
       await page.emulateMedia({ colorScheme: 'dark' });
-      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 })
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(7, 16, 30)', null, { timeout: 3000 })
         .catch(async () => { throw new Error(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
       const bad = await lowContrast(page, '#app *'); await shot('admin-dark'); await page.emulateMedia({ colorScheme: 'light' });
       if (bad.length) throw new Error(bad.join(' | '));
+    });
+    await check('admin: navy colours, no purple or mint left', async () => {
+      const r = await page.evaluate(() => ({ old: /8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML),
+        sky: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#6FD3FF') }));
+      if (r.old || !r.sky) throw new Error(JSON.stringify(r));
     });
     await check('admin: readable (light)', async () => { const bad = await lowContrast(page, '#app *'); if (bad.length) throw new Error(bad.join(' | ')); });
     await check('admin: a merchant account is refused and signed out', async () => {
@@ -256,7 +261,7 @@ async function run({ scenario, lang }) {
     const r = await page.evaluate(() => { const t = document.querySelector('.money svg.week rect.bar.today'), v = document.querySelector('.money svg.week text.today-v');
       return { n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length, fill: t && getComputedStyle(t).fill,
         v: v && v.textContent.replace(/\D/g, ''), title: (document.querySelector('.money svg.week title') || {}).textContent }; });
-    if (r.n !== 7 || r.today !== 1 || r.fill !== 'rgb(139, 239, 196)' || r.v !== '2000' || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
+    if (r.n !== 7 || r.today !== 1 || r.fill !== 'rgb(111, 211, 255)' || r.v !== '2000' || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
   });
   await check('home: week total', async () => {
     // this week = every payment received since Monday
@@ -328,14 +333,14 @@ async function run({ scenario, lang }) {
   });
   await check('tokens: light background', async () => {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    if (bg !== 'rgb(245, 245, 250)') throw new Error(bg);
+    if (bg !== 'rgb(243, 246, 251)') throw new Error(bg);
   });
   await check('theme: dark from settings', async () => {
     await page.evaluate(() => localStorage.setItem('nx_theme', 'dark'));
     await page.reload(); await page.waitForSelector('#tabs a', { timeout: 6000 });
     const r = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, th: document.documentElement.dataset.theme,
       meta: (document.querySelector('meta[name="theme-color"]') || {}).content }));
-    if (r.bg !== 'rgb(15, 14, 32)' || r.th !== 'dark' || String(r.meta).toUpperCase() !== '#0F0E20') throw new Error(JSON.stringify(r));
+    if (r.bg !== 'rgb(7, 16, 30)' || r.th !== 'dark' || String(r.meta).toUpperCase() !== '#07101E') throw new Error(JSON.stringify(r));
   });
   await page.waitForTimeout(900);
   await shot('home-dark');
@@ -343,24 +348,24 @@ async function run({ scenario, lang }) {
     await page.evaluate(() => localStorage.setItem('nx_theme', 'auto'));
     await page.reload(); await page.waitForSelector('#tabs a', { timeout: 6000 });
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(7, 16, 30)', null, { timeout: 3000 });
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(243, 246, 251)', null, { timeout: 3000 });
   });
   await check('logo: new mark', async () => {
-    const r = await page.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#8BEFC4'),
-      old: /0B6B4D/i.test(document.documentElement.outerHTML) }));
+    const r = await page.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#6FD3FF'),
+      old: /0B6B4D|8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML) }));
     if (!r.mint || r.old) throw new Error(JSON.stringify(r));
   });
   await check('icons: 512 png redrawn', async () => {
     const buf = fs.readFileSync(path.join(ROOT, 'icon-512.png'));
     const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-    const old = require('child_process').execSync('git show 64ce627:icon-512.png', { cwd: ROOT });
+    const old = require('child_process').execSync('git show 4a6bc84:icon-512.png', { cwd: ROOT });
     if (buf.readUInt32BE(16) !== 512 || sha(buf) === sha(old)) throw new Error(JSON.stringify({ w: buf.readUInt32BE(16), same: sha(buf) === sha(old) }));
   });
   await check('tabs: Encaisser pill', async () => {
     // colours ease between themes: wait for the light value to settle
-    await page.waitForFunction(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p && getComputedStyle(p).backgroundColor === 'rgb(81, 67, 224)'; }, null, { timeout: 2000 })
+    await page.waitForFunction(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p && getComputedStyle(p).backgroundColor === 'rgb(21, 70, 200)'; }, null, { timeout: 2000 })
       .catch(async () => { throw new Error(await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; })); });
   });
   await shot('home');
@@ -508,14 +513,14 @@ async function run({ scenario, lang }) {
     if (s.length) throw new Error(s.join(', '));
   });
   await check('pay: new logo', async () => {
-    const r = await cust.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#8BEFC4'),
-      old: /0B6B4D/i.test(document.documentElement.outerHTML) }));
+    const r = await cust.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#6FD3FF'),
+      old: /0B6B4D|8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML) }));
     if (!r.mint || r.old) throw new Error(JSON.stringify(r));
   });
   await check('pay: readable (light)', async () => { const bad = await lowContrast(cust, 'body *'); if (bad.length) throw new Error(bad.join(' | ')); });
   await check('pay: dark follows the phone', async () => {
     await cust.emulateMedia({ colorScheme: 'dark' });
-    await cust.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 })
+    await cust.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(7, 16, 30)', null, { timeout: 3000 })
       .catch(async () => { throw new Error('background ' + await cust.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
     const bad = await lowContrast(cust, 'body *');
     await cust.screenshot({ path: path.join(OUT, `${lang}-pay-0-dark.png`), fullPage: true });
@@ -745,15 +750,15 @@ async function run({ scenario, lang }) {
   });
   await check('theme switch from Plus', async () => {
     await page.click('[data-act="theme"][data-v="dark"]');
-    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(7, 16, 30)', null, { timeout: 3000 });
     await page.reload(); await page.waitForSelector('[data-act="theme"][data-v="dark"]', { timeout: 6000 });
     const r = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, on: document.querySelector('[data-act="theme"][data-v="dark"]').getAttribute('aria-pressed') }));
-    if (r.bg !== 'rgb(15, 14, 32)' || r.on !== 'true') throw new Error(JSON.stringify(r));
+    if (r.bg !== 'rgb(7, 16, 30)' || r.on !== 'true') throw new Error(JSON.stringify(r));
   });
   await page.waitForTimeout(400);
   await shot('more-dark');
   await page.click('[data-act="theme"][data-v="light"]');
-  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(243, 246, 251)', null, { timeout: 3000 });
   await check('sound off is silent', async () => {
     await page.click('[data-act="sound"]');
     if (await page.getAttribute('[data-act="sound"]', 'aria-checked') !== 'false') throw new Error('switch did not turn off');
@@ -888,10 +893,10 @@ async function run({ scenario, lang }) {
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
       const keys = await caches.keys();
-      const c = keys.includes('nexapay-v7-1') ? await caches.open('nexapay-v7-1') : null;
+      const c = keys.includes('nexapay-v7-2') ? await caches.open('nexapay-v7-2') : null;
       return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
     });
-    if (!/nexapay-v7-1/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
+    if (!/nexapay-v7-2/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
   });
   };
   try { await body(); } catch (e) { ok.push('FAIL flow stopped — ' + e.message.split('\n')[0]); }

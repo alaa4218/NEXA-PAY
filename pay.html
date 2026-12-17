@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F5FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F0E20" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07101E" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>NexaPay · Paiement (démonstration)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232E2780%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231A1645%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M15%2034V15.4c0-1%201.2-1.5%201.9-.8L31%2029%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2034V14M27.6%2019.4%2033%2014l5.4%205.4%22%20fill%3D%22none%22%20stroke%3D%22%238BEFC4%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2313305F%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23081430%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M15%2034V15.4c0-1%201.2-1.5%201.9-.8L31%2029%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2034V14M27.6%2019.4%2033%2014l5.4%205.4%22%20fill%3D%22none%22%20stroke%3D%22%236FD3FF%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <style>
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
   src:url(fonts/readex-pro-latin-full.woff2) format("woff2-variations"),url(fonts/readex-pro-latin-full.woff2) format("woff2");
@@ -16,17 +16,17 @@
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
   src:url(fonts/readex-pro-arabic-full.woff2) format("woff2-variations"),url(fonts/readex-pro-arabic-full.woff2) format("woff2");
   unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
-:root{--paper:#F5F5FA;--surface:#FFFFFF;--surface-2:#EFEFF6;--ink:#0E1020;--ink-2:#575C76;--ink-3:#8C91AB;--line:#E2E3EE;--line-2:#ECEDF4;
-  --brand:#5143E0;--brand-press:#4336C9;--link:#5143E0;--brand-ink:#2A1F8F;--brand-tint:#EFEBFF;--mint:#8BEFC4;
+:root{--paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#EBF0F7;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;
+  --brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--accent:#6FD3FF;
   --ok:#06734F;--ok-bg:#E3F7EE;--ok-strong:#087F5B;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--warn-line:#F0D894;--bad:#B42318;--bad-bg:#FDECEA;
-  --muted:#4F5568;--muted-bg:#EDEFF4;--overlay:rgba(14,12,40,.5);
-  --sh-card:0 1px 2px rgba(14,16,32,.04),0 8px 24px rgba(28,24,71,.07);
+  --muted:#4F5568;--muted-bg:#EDEFF4;--overlay:rgba(8,20,48,.5);
+  --sh-card:0 1px 2px rgba(11,27,51,.04),0 8px 24px rgba(13,40,90,.07);
   --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 /* the customer's phone decides: dark when it is set to dark */
-@media (prefers-color-scheme:dark){:root{--paper:#0F0E20;--surface:#17162B;--surface-2:#1F1E36;--ink:#F2F3F9;--ink-2:#A9AEC6;--ink-3:#737994;--line:#2A2945;--line-2:#22213A;
-  --brand:#6455EE;--brand-press:#5446E0;--link:#8E80FF;--brand-ink:#DCD5FF;--brand-tint:#262158;
+@media (prefers-color-scheme:dark){:root{--paper:#07101E;--surface:#101B2E;--surface-2:#16243A;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;
+  --brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;--warn-line:rgba(247,185,85,.3);--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);
-  --muted:#A9AEC6;--muted-bg:rgba(169,174,198,.12);--overlay:rgba(4,3,14,.62);
+  --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--overlay:rgba(2,6,14,.62);
   --sh-card:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.3);color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -70,7 +70,7 @@ label,.lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margi
 .input::placeholder{color:var(--ink-3)}
 /* the test card is a drawing, not a form: there is nothing to type into */
 .test-card{position:relative;overflow:hidden;aspect-ratio:1.586;max-width:360px;border-radius:18px;padding:16px 18px;margin-top:12px;display:flex;flex-direction:column;justify-content:space-between;
-  background:linear-gradient(135deg,#2E2780 0%,#1A1645 100%);border:0;color:#fff;box-shadow:0 14px 30px rgba(28,24,71,.28)}
+  background:linear-gradient(135deg,#13305F 0%,#081430 100%);border:0;color:#fff;box-shadow:0 14px 30px rgba(13,40,90,.28)}
 .test-card .wm{position:absolute;inset:-45% -25%;transform:rotate(-24deg);font:700 30px/1.6 var(--font);letter-spacing:.14em;word-spacing:20px;color:rgba(255,255,255,.08);text-align:center;pointer-events:none}
 .tc-top,.tc-num,.tc-bottom{position:relative}
 .tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -80,7 +80,7 @@ label,.lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margi
 .tc-bottom{display:flex;gap:16px}
 .tc-bottom div{display:flex;flex-direction:column;min-width:0}
 .tc-bottom div:first-child{flex:1}
-.tc-bottom small{font-size:13px;color:#C9C3F2}
+.tc-bottom small{font-size:13px;color:#C9D8F2}
 .tc-bottom span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hint{font-size:14px;color:var(--ink-2);margin-top:6px}
 .err{font-size:14px;color:var(--bad);margin-top:6px}
@@ -137,7 +137,7 @@ details.demo-opts .btn{margin-top:6px;min-height:48px;font-size:15px}
 </head>
 <body>
 <div class="demo" id="demo" role="note"></div>
-<header class="bar"><div class="bar-in"><span class="brand"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2780"/><stop offset="1" stop-color="#1A1645"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#nxh)"/><path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#8BEFC4" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>NexaPay</span><span class="pill" id="pill"></span>
+<header class="bar"><div class="bar-in"><span class="brand"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13305F"/><stop offset="1" stop-color="#081430"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#nxh)"/><path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#6FD3FF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>NexaPay</span><span class="pill" id="pill"></span>
   <span class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></span></div></header>
 <main id="main"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true" style="height:300px"></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -230,7 +230,7 @@ const I = {
   card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', back: '<path d="m15 18-6-6 6-6"/>',
 };
 let logoN = 0; // each drawing of the logo gets its own gradient id
-const LOGO = s => { const id = 'nxl' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2780"/><stop offset="1" stop-color="#1A1645"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#${id})"/><path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#8BEFC4" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+const LOGO = s => { const id = 'nxl' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#13305F"/><stop offset="1" stop-color="#081430"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#${id})"/><path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#6FD3FF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
 function normPhone(p) {
   let d = String(p || '').replace(/[^0-9+]/g, '');
   if (!d) return null;
