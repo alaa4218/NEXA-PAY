@@ -177,8 +177,8 @@ details.how li{margin:4px 0}
 [dir="rtl"] .chips.more,[dir="rtl"] .pchips.more{-webkit-mask-image:linear-gradient(270deg,#000 84%,transparent);mask-image:linear-gradient(270deg,#000 84%,transparent)}
 .day{margin-top:18px}
 .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px}
-.day-head h2{font-size:16px;color:var(--ink-2)}
-.day-head .fig{font-size:16px;color:var(--ok);white-space:nowrap}
+.day-head h2{font-size:16px;color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.day-head .fig{font-size:16px;color:var(--ok);white-space:nowrap;flex:none}
 .day .list{margin-top:8px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-full);padding:0 16px;font-size:15px;font-weight:500;color:var(--ink-2);min-height:48px;display:inline-flex;align-items:center}
@@ -1287,6 +1287,8 @@ function pickW(r, items, w) { let s = r() * w.reduce((a, b) => a + b, 0); for (l
 /* ---------- analysis engine (rules, computed in the browser) ---------- */
 const FINAL = ['paid', 'failed', 'canceled', 'expired'];
 const whenPaid = o => ts(o.resolved_at) || ts(o.created_at);
+/* when something last happened to an order: its payment, failure, cancel or expiry; its creation while it waits */
+const eventTime = o => (o.status === 'pending' ? ts(o.created_at) : ts(o.resolved_at) || ts(o.created_at));
 const sum = (a, f) => a.reduce((s, x) => s + (f ? f(x) : x), 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -1628,7 +1630,7 @@ const methodTxt = o => t('method.' + (o.method || 'other'));
 function rowSub(o) {
   const bits = [itemTxt(o)];
   if (o.kind === 'invoice' && o.status === 'pending') bits.push(T(isLate(o) ? 'row.lateSince' : 'row.due', { d: fDate(o.due_at, { day: 'numeric', month: 'short' }) }));
-  else bits.push(fTime(o.created_at));
+  else bits.push(fTime(eventTime(o)));
   if (o.status === 'paid' && !isVerified(o)) bits.push(methodTxt(o).toLowerCase());
   return bits.map((b, i) => (i ? b : esc(b))).join(', ');
 }
@@ -1816,6 +1818,7 @@ function pressKey(k) {
   Object.assign(d, { amount: v, touched: true, err: '' });
   const inp = $('#d-amount');
   if (inp) { inp.value = fmtDigits(v); fitFigure(inp, 28); }
+  const live = $('#amount-live'); if (live) live.textContent = (fmtDigits(v) || '0') + ' DZD';
   const e = $('#d-err'); if (e) e.textContent = '';
 }
 function pickProduct(id) {
@@ -1884,6 +1887,7 @@ VIEWS.new = arg => {
   return `<div class="new-head"><h1>${T('nav.new')}</h1>${stepBar(1)}</div>
   <div class="amount-card card">
     <label class="label" for="d-amount">${T('get.amount')}</label>
+    <span class="sr" id="amount-live" aria-live="polite"></span>
     <div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="d-amount" data-draft="amount" type="text" inputmode="none" autocomplete="off" dir="ltr" placeholder="0" value="${esc(fmtDigits(d.amount))}"><span class="cur">DZD</span></div>
     ${rail}${outErr}${qty}
   </div>
@@ -1980,11 +1984,11 @@ function filteredOrders() {
   const q = S.salesQ.trim().toLowerCase(), f = S.salesFilter, now = Date.now();
   return S.orders.filter(o => (f === 'all' || (f === 'late' ? isLate(o, now) : o.status === f)) && (!q || [o.ref_no, o.product_name, custName(o), o.customer_phone || '', o.description || ''].join(' ').toLowerCase().includes(q)));
 }
-/* consecutive rows of the same day form one group; "paid" = what was received that day */
+/* consecutive rows of the same day form one group; "paid" = what was received that day (rows sit on the day they were paid) */
 function groupByDay(list) {
   const out = [];
   list.forEach(o => {
-    const label = dayLabel(o.created_at);
+    const label = dayLabel(eventTime(o));
     let g = out[out.length - 1];
     if (!g || g.label !== label) { g = { label, rows: [], paid: 0 }; out.push(g); }
     g.rows.push(o);
@@ -2009,7 +2013,7 @@ VIEWS.sales = () => {
   const every = isShop() ? ['all', 'pending', 'paid', 'failed', 'canceled', 'expired'] : ['all', 'pending', 'late', 'paid', 'canceled', 'expired'];
   if (isShop() && counts.late) every.splice(2, 0, 'late');
   const filters = every.filter(k => k === 'all' || k === S.salesFilter || counts[k]); // no empty filters
-  const days = groupByDay(filteredOrders().slice(0, 150)).map(g => `<section class="day"><div class="day-head"><h2>${esc(g.label)}</h2>${g.paid ? `<span class="fig">${T('sales.dayTotal', { a: money(g.paid) })}</span>` : ''}</div>
+  const days = groupByDay(filteredOrders().sort((a, b) => eventTime(b) - eventTime(a)).slice(0, 150)).map(g => `<section class="day"><div class="day-head"><h2>${esc(g.label)}</h2>${g.paid ? `<span class="fig">${T('sales.dayTotal', { a: money(g.paid) })}</span>` : ''}</div>
     <div class="list card">${g.rows.map(orderRow).join('')}</div></section>`).join('');
   return `<div class="flex-head"><h1>${title}</h1>
     <button class="btn sec small" data-act="csv">${ic('download', 16, 2)}${T('sales.export')}</button></div>
@@ -3568,7 +3572,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('focusout', () => { setTimeout(() => { if (S.stale && !$('#overlay')) { const a = document.activeElement; if (!a || !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) render(); } }, 0); });
 addEventListener('hashchange', () => {
   closeSheet(true);
-  S.celebrating = null;
+  S.celebrate = S.celebrating = null;
   const r = route();
   if (r.name === 'new' && S.profile.type) {
     const k = KINDS().includes(r.arg) ? r.arg : null;
@@ -3578,8 +3582,9 @@ addEventListener('hashchange', () => {
   if (r.name === 'new' && S.draft) { const a = $('#d-amount'); if (a && !a.value) a.focus(); }
 });
 
-if (document.fonts) document.fonts.ready.then(() => fitAll());
-addEventListener('resize', () => fitAll());
+const refit = () => { fitAll(); $$('.chips, .pchips').forEach(railFade); };
+if (document.fonts) document.fonts.ready.then(refit);
+addEventListener('resize', refit);
 
 /* ----- timers: countdowns every second, expiry sweep every 20 s ----- */
 setInterval(() => {

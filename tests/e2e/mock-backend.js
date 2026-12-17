@@ -74,6 +74,8 @@ function makeDb(kind) {
   }
   // yesterday and today
   O({ kind: 'quick', product_name: 'Paiement rapide', amount: 2500, status: 'paid', method: 'cash', created_at: iso(now - 26 * H), resolved_at: iso(now - 26 * H + 60000) });
+  O({ kind: 'invoice', product_name: 'Commande traiteur', amount: 3000, status: 'paid', method: 'transfer', created_at: iso(now - 5 * D), resolved_at: iso(now - 26 * H + 120000),
+    due_at: iso(now + 2 * D), customer_id: c2.id, customer_name: c2.name, customer_phone: c2.phone });
   O({ kind: 'order', product_id: oil.id, product_name: oil.name, unit: 'item', amount: 1200, status: 'paid', method: 'card_simulation', created_at: iso(now - 40 * 60000), resolved_at: iso(now - 35 * 60000), customer_name: 'Sofiane' });
   O({ kind: 'quick', product_name: 'Paiement rapide', amount: 800, status: 'paid', method: 'card_simulation', created_at: iso(now - 20 * 60000), resolved_at: iso(now - 19 * 60000) });
   // waiting, failed, expired

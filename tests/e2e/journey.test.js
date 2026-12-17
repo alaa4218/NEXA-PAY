@@ -179,8 +179,9 @@ async function run({ scenario, lang }) {
     if (r.n !== 7 || r.today !== 1 || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
   });
   await check('home: week total', async () => {
-    // this week = today's 2 000 + yesterday's 2 500 when yesterday falls on or after this Monday
-    const exp = await page.evaluate(() => { const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7)); return 2000 + (Date.now() - 26 * 36e5 >= +mon ? 2500 : 0); });
+    // this week = every payment received since Monday
+    const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    const exp = db.orders.filter(o => o.status === 'paid' && (Date.parse(o.resolved_at) || Date.parse(o.created_at)) >= +mon).reduce((a, o) => a + Number(o.amount), 0);
     const txt = await page.locator('.money .week-total').innerText();
     if (txt.replace(/\D/g, '') !== String(exp)) throw new Error(txt + ' vs ' + exp);
   });
@@ -234,6 +235,10 @@ async function run({ scenario, lang }) {
   await shot('getpaid-step1');
   await check('no phone keyboard', async () => { const m = await page.getAttribute('#d-amount', 'inputmode'); if (m !== 'none') throw new Error(m); });
   await check('keypad: 1,5,0,0 → 1 500', async () => { await keys(['1', '5', '0', '0']); await amountIs(/^1[\s\u202f\u00a0,]?500$/); });
+  await check('keypad: amount announced', async () => {
+    const r = await page.evaluate(() => { const e = document.querySelector('#amount-live'); return e ? { live: e.getAttribute('aria-live'), txt: e.textContent } : 'no live region'; });
+    if (typeof r === 'string' || r.live !== 'polite' || !/1[\s\u202f\u00a0,]?500/.test(r.txt)) throw new Error(JSON.stringify(r));
+  });
   await check('keypad: 00 and erase', async () => {
     await keys(['00']); await amountIs(/^150[\s\u202f\u00a0,]?000$/);
     await keys(['del']); await amountIs(/^15[\s\u202f\u00a0,]?000$/);
@@ -410,7 +415,7 @@ async function run({ scenario, lang }) {
   await check('history: no overflow', noOverflow);
   await check('history: day totals', async () => {
     const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-    const exp = db.orders.filter(o => o.status === 'paid' && Date.parse(o.created_at) >= +d0).reduce((a, o) => a + Number(o.amount), 0);
+    const exp = db.orders.filter(o => o.status === 'paid' && (Date.parse(o.resolved_at) || Date.parse(o.created_at)) >= +d0).reduce((a, o) => a + Number(o.amount), 0);
     await expectText('.day-head', FR ? /Aujourd’hui/ : /Today/);
     const txt = await page.locator('.day-head .fig').first().innerText({ timeout: 4000 });
     if (txt.replace(/\D/g, '') !== String(exp)) throw new Error(txt + ' vs ' + exp);
@@ -420,12 +425,44 @@ async function run({ scenario, lang }) {
     const empty = chips.filter(c => c.n === 0 && !c.on);
     if (!chips.length || empty.length) throw new Error(JSON.stringify(empty.length ? empty : chips));
   });
+  await check('history: payment listed on the day it was received', async () => {
+    const r = await page.evaluate(() => {
+      const row = [...document.querySelectorAll('#sales-list .row')].find(a => a.textContent.includes('Commande traiteur'));
+      if (!row) return 'row not found';
+      const day = row.closest('.day');
+      return { label: day.querySelector('.day-head h2').textContent, total: (day.querySelector('.day-head .fig') || {}).textContent || '' };
+    });
+    // paid two minutes after the 2 500 quick payment: both count in that day's total
+    if (typeof r === 'string' || r.total.replace(/\D/g, '') !== '5500') throw new Error(JSON.stringify(r));
+  });
   await check('history: status tags colours', async () => {
     const r = await page.evaluate(() => ({ paid: getComputedStyle(document.querySelector('.st.paid')).color, wait: getComputedStyle(document.querySelector('.st.pending, .st.late')).color,
       waitCls: document.querySelector('.st.pending') ? 'pending' : 'late' }));
     if (r.paid !== 'rgb(15, 122, 74)' || (r.waitCls === 'pending' ? r.wait !== 'rgb(138, 83, 0)' : r.wait !== 'rgb(180, 35, 24)')) throw new Error(JSON.stringify(r));
   });
   await shot('history');
+  await check('chip fade follows a resize', async () => {
+    const r = await page.evaluate(() => {
+      const el = document.querySelector('#view .chips');
+      const overflows = el.scrollWidth > el.clientWidth + 2;
+      el.classList.toggle('more', !overflows); // wrong on purpose, as after the font changes the widths
+      window.dispatchEvent(new Event('resize'));
+      return { overflows, more: el.classList.contains('more') };
+    });
+    if (r.more !== r.overflows) throw new Error(JSON.stringify(r));
+  });
+  await check('long day header stays on screen', async () => {
+    await page.evaluate(() => {
+      const head = document.querySelector('#view .day-head');
+      head.querySelector('h2').textContent = 'Mercredi 30 décembre 2026, une journée particulièrement chargée';
+      let f = head.querySelector('.fig');
+      if (!f) { f = document.createElement('span'); f.className = 'fig'; head.appendChild(f); }
+      f.textContent = '999 999 999 DZD reçus';
+    });
+    await noOverflow();
+    const r = await page.evaluate(() => { const h = document.querySelector('#view .day-head'); return { sw: h.scrollWidth, cw: h.clientWidth }; });
+    if (r.sw > r.cw + 1) throw new Error(JSON.stringify(r));
+  });
   await check('no takeover for another order', async () => {
     const o = db.orders.find(x => x.status === 'pending' && x.kind === 'order');
     Object.assign(o, { status: 'paid', method: 'card_simulation', resolved_at: new Date().toISOString() });
@@ -456,6 +493,21 @@ async function run({ scenario, lang }) {
     const r = await c2.evaluate(() => { const e = document.querySelector('.total b'); const fs = parseFloat(getComputedStyle(e).fontSize); return { sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height, fs }; });
     await c2.close();
     if (r.sw > r.cw || r.h > r.fs * 1.4) throw new Error(JSON.stringify(r));
+  });
+  await check('no late celebration after leaving', async () => {
+    const id = await page.evaluate(() => location.hash.split('/')[1]);
+    const o = db.orders.find(x => x.id === id);
+    await page.click('[data-act="mark-paid"]', { timeout: 4000 }); // a sheet is open on the QR screen
+    await page.waitForSelector('#overlay');
+    Object.assign(o, { status: 'paid', method: 'card_simulation', resolved_at: new Date().toISOString() });
+    pushRealtime('orders', 'UPDATE', o);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#home'; });
+    await page.waitForFunction(() => location.hash === '#home');
+    await page.evaluate(h => { location.hash = h; }, '#qr/' + id);
+    await page.waitForSelector('.paid-screen', { timeout: 4000 });
+    const cls = await page.getAttribute('.paid-screen', 'class');
+    if (/celebrate/.test(cls)) throw new Error(cls);
   });
   await go('.qr-top .close', '#home');
 
