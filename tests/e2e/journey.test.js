@@ -149,7 +149,7 @@ async function run({ scenario, lang }) {
     });
     await check('admin: navy colours, no purple or mint left', async () => {
       const r = await page.evaluate(() => ({ old: /8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML),
-        sky: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#6FD3FF') }));
+        sky: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)) }));
       if (r.old || !r.sky) throw new Error(JSON.stringify(r));
     });
     await check('admin: readable (light)', async () => { const bad = await lowContrast(page, '#app *'); if (bad.length) throw new Error(bad.join(' | ')); });
@@ -353,14 +353,14 @@ async function run({ scenario, lang }) {
     await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(243, 246, 251)', null, { timeout: 3000 });
   });
   await check('logo: new mark', async () => {
-    const r = await page.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#6FD3FF'),
+    const r = await page.evaluate(() => ({ mint: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)),
       old: /0B6B4D|8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML) }));
     if (!r.mint || r.old) throw new Error(JSON.stringify(r));
   });
   await check('icons: 512 png redrawn', async () => {
     const buf = fs.readFileSync(path.join(ROOT, 'icon-512.png'));
     const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-    const old = require('child_process').execSync('git show 4a6bc84:icon-512.png', { cwd: ROOT });
+    const old = require('child_process').execSync('git show c9b7239:icon-512.png', { cwd: ROOT });
     if (buf.readUInt32BE(16) !== 512 || sha(buf) === sha(old)) throw new Error(JSON.stringify({ w: buf.readUInt32BE(16), same: sha(buf) === sha(old) }));
   });
   await check('tabs: Encaisser pill', async () => {
@@ -513,7 +513,7 @@ async function run({ scenario, lang }) {
     if (s.length) throw new Error(s.join(', '));
   });
   await check('pay: new logo', async () => {
-    const r = await cust.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#6FD3FF'),
+    const r = await cust.evaluate(() => ({ mint: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)),
       old: /0B6B4D|8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML) }));
     if (!r.mint || r.old) throw new Error(JSON.stringify(r));
   });
