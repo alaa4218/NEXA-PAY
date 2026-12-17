@@ -13,6 +13,7 @@ const CDN = [
 ];
 
 const UID = '7d7c3b1e-1111-4a2b-9c3d-000000000001';
+const PRODUCT_DEFAULTS = { stock: 0, reserved: 0, sold: 0, alert_level: 3, active: true, unit: 'item', track_stock: true };
 const uuid = () => crypto.randomUUID();
 const iso = ms => new Date(ms).toISOString();
 const H = 36e5, D = 864e5;
@@ -118,6 +119,7 @@ function jwt() {
 /* Routes the CDN, Supabase REST/RPC/Auth and the Realtime websocket of one browser context to the in-memory db. */
 async function attachMocks(ctx, db) {
   const sockets = [];
+  let joins = 0; // how many times the app joined its own live channel (realtime:nx-…)
   const user = () => ({ id: UID, aud: 'authenticated', role: 'authenticated', email: 'marchand@example.invalid', app_metadata: { provider: 'email' }, user_metadata: { shop_name: 'Épicerie Amel' }, created_at: '2026-01-01T00:00:00Z' });
   const session = () => ({ access_token: jwt(), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r' + Math.random(), user: user() });
   const pushRealtime = (table, type, record) => {
@@ -144,6 +146,7 @@ async function attachMocks(ctx, db) {
       const m = JSON.parse(String(raw));
       const reply = (payload = { status: 'ok', response: {} }) => ws.send(JSON.stringify({ topic: m.topic, event: 'phx_reply', payload, ref: m.ref, join_ref: m.join_ref }));
       if (m.event === 'phx_join') {
+        if (String(m.topic).startsWith('realtime:nx-')) joins++;
         const bindings = (m.payload.config && m.payload.config.postgres_changes) || [];
         s.channels = s.channels.filter(c => c.topic !== m.topic).concat([{ topic: m.topic, bindings }]);
         reply({ status: 'ok', response: { postgres_changes: bindings.map((b, i) => Object.assign({}, b, { id: i + 1 })) } });
@@ -168,6 +171,33 @@ async function attachMocks(ctx, db) {
       const fn = p.split('/').pop(), a = JSON.parse(req.postData() || '{}');
       const byCode = c => db.orders.find(o => o.code === c);
       if (fn === 'expire_due_orders') return json(0);
+      // ---- admin console (admin.html): the same JSON shapes as the private.admin_* functions
+      if (fn.startsWith('admin_')) {
+        if (db.adminDenied) return json({ code: '42501', message: 'ACCES_REFUSE', details: null, hint: null }, 403);
+        const pr = db.profiles[0] || { id: UID, name: 'NexaPay' }, paid = db.orders.filter(o => o.status === 'paid');
+        const S = (arr, f) => arr.reduce((t, x) => t + Number(f(x)), 0);
+        const oj = o => Object.assign({}, o, { merchant_name: pr.name, late: o.kind === 'invoice' && o.status === 'pending' && Date.parse(o.due_at) < Date.now(),
+          phone: o.customer_phone, phone_masked: o.customer_phone ? '+213 ••• ••• ' + o.customer_phone.slice(-2) : null, has_phone: !!o.customer_phone });
+        const by = st => db.orders.filter(o => o.status === st).length;
+        const merchant = { id: pr.id, name: pr.name, city: pr.city, activity: pr.activity, business_type: pr.business_type, email: 'marchand@example.invalid',
+          created_at: iso(Date.now() - 40 * D), last_sign_in_at: iso(Date.now() - H), suspended: false, is_admin: false };
+        if (fn === 'admin_whoami') return json({ user_id: UID, email: 'equipe@nexapay.test', idle_minutes: null, server_now: iso(Date.now()) });
+        if (fn === 'admin_end_session' || fn === 'admin_ping') return json({ ok: true });
+        if (fn === 'admin_overview') return json({ generated_at: iso(Date.now()), merchants: db.profiles.length, merchants_with_orders: 1, merchants_active_30d: 1, merchants_suspended: 0,
+          products: db.products.length, customers: db.customers.length, income_reports: 0,
+          orders: { total: db.orders.length, pending: by('pending'), paid: by('paid'), failed: by('failed'), expired: by('expired'), canceled: by('canceled'), late: 1, demo_seed: 0 },
+          amounts: { paid: S(paid, o => o.amount), paid_link: S(paid.filter(o => o.method === 'card_simulation'), o => o.amount), paid_declared: S(paid.filter(o => o.method !== 'card_simulation'), o => o.amount),
+            pending: S(db.orders.filter(o => o.status === 'pending'), o => o.amount), failed: 0, expired: 0, paid_demo_seed: 0 },
+          by_kind: {}, weeks: Array.from({ length: 12 }, (_, i) => ({ week: iso(Date.now() - (11 - i) * 7 * D).slice(0, 10), signups: i % 3, orders: 2 + i, paid_amount: 1000 * (i + 1) })) });
+        if (fn === 'admin_merchants') return json({ total: 1, rows: [Object.assign({}, merchant, { n_products: db.products.length, n_customers: db.customers.length, n_orders: db.orders.length,
+          n_paid: paid.length, paid_amount: S(paid, o => o.amount), last_order_at: db.orders[0] && db.orders[0].created_at })] });
+        if (fn === 'admin_merchant') return json(a.p_merchant !== pr.id ? null : { profile: Object.assign({}, merchant, { order_seq: pr.order_seq, email_confirmed_at: iso(Date.now() - 40 * D), banned_until: null }),
+          products: db.products, customers: db.customers.map(c => Object.assign({}, c, { phone_masked: c.phone ? '+213 ••• ••• ' + c.phone.slice(-2) : null, has_phone: !!c.phone })),
+          orders: db.orders.map(oj), orders_total: db.orders.length, orders_by_status: { paid: by('paid'), pending: by('pending'), failed: by('failed'), expired: by('expired') },
+          paid_amount: S(paid, o => o.amount), income_reports: [] });
+        if (fn === 'admin_orders') return json({ total: db.orders.length, amount: S(db.orders, o => o.amount), paid_amount: S(paid, o => o.amount), rows: db.orders.map(oj) });
+        if (fn === 'admin_audit_log') return json({ total: 1, rows: [{ id: 1, at: iso(Date.now() - 60000), admin_email: 'equipe@nexapay.test', action: 'session.start', merchant_id: null, merchant_name: null, detail: {} }] });
+      }
       if (fn === 'mark_order_paid') {
         const o = db.orders.find(x => x.id === a.p_order_id);
         Object.assign(o, { status: 'paid', method: a.p_method, resolved_at: iso(Date.now()) });
@@ -227,6 +257,8 @@ async function attachMocks(ctx, db) {
             if (pd && pd.track_stock) pd.reserved += b.quantity || 1;
           }
           if (table === 'customers') Object.assign(row, { consent_at: null, notes: null, last_seen_at: null });
+          // the column defaults of public.products in the real project
+          if (table === 'products') Object.keys(PRODUCT_DEFAULTS).forEach(k => { if (row[k] === undefined) row[k] = PRODUCT_DEFAULTS[k]; });
           rows.unshift(row); return row;
         });
         return out(made);
@@ -237,7 +269,7 @@ async function attachMocks(ctx, db) {
     return json({ message: 'mock: unhandled ' + m + ' ' + p }, 404);
   });
 
-  return { pushRealtime };
+  return { pushRealtime, realtimeJoins: () => joins, resetJoins: () => { joins = 0; } };
 }
 
 module.exports = { UID, makeDb, attachMocks };

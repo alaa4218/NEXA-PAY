@@ -15,10 +15,10 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = 8766;
-const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }];
+const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }, { scenario: 'admin', lang: 'fr' }];
 
 async function run({ scenario, lang }) {
-  const db = makeDb(scenario);
+  const db = makeDb(scenario === 'admin' ? 'shop' : scenario);
   const browser = await chromium.launch();
   const noVibrate = scenario === 'shop' && lang === 'en';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -26,12 +26,16 @@ async function run({ scenario, lang }) {
   await ctx.addInitScript(noVibrate
     ? () => { delete Navigator.prototype.vibrate; }
     : () => { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: () => { window.__vibrated = true; return true; } }); });
+  await ctx.addInitScript(() => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { const make = AC.prototype.createOscillator; AC.prototype.createOscillator = function () { window.__osc = (window.__osc || 0) + 1; return make.call(this); }; }
+  });
   const errors = [];
   const watch = (page, name) => {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
     page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message}`));
   };
-  const { pushRealtime } = await attachMocks(ctx, db);
+  const { pushRealtime, realtimeJoins, resetJoins } = await attachMocks(ctx, db);
 
   const page = await ctx.newPage(); watch(page, 'app');
   const shots = [];
@@ -40,7 +44,37 @@ async function run({ scenario, lang }) {
   const check = async (label, fn) => { try { await fn(); ok.push('PASS ' + label); } catch (e) { ok.push('FAIL ' + label + ' — ' + e.message.split('\n')[0]); } };
   const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
-  const keys = async ks => { for (const k of ks) await page.click(`.keypad [data-k="${k}"]`, { timeout: 4000 }); };
+  const lowContrast = async (p = page, sel = '#app *, .modal *') => p.evaluate(sel => {
+    const rgba = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+    const lum = c => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const bgOf = el => {
+      const layers = [];
+      for (let e = el; e; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.backgroundImage !== 'none') return null; // a gradient or a picture: not measured here
+        const c = rgba(cs.backgroundColor);
+        if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; }
+      }
+      let bg = { r: 255, g: 255, b: 255, a: 1 };
+      for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+      return bg;
+    };
+    const out = [];
+    for (const el of document.querySelectorAll(sel)) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      const fg = rgba(cs.color), bg = bgOf(el); if (!fg || !bg) continue;
+      const k = ratio(over(fg, bg), bg);
+      if (k < 3) out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 24)} "${el.textContent.trim().slice(0, 24)}" ${k.toFixed(2)}`);
+    }
+    return out.slice(0, 8);
+  }, sel);
+  const osc = async (p = page) => p.evaluate(() => window.__osc || 0);
+  const digitsAre = async (sel, d, timeout = 3000) => page.waitForFunction(([s, x]) => { const e = document.querySelector(s); return !!e && e.textContent.replace(/\D/g, '') === x; }, [sel, d], { timeout })
+    .catch(async () => { throw new Error(sel + ' = ' + JSON.stringify(await page.evaluate(s => (document.querySelector(s) || {}).textContent, sel))); });
   const amountIs = async re => { const v = await page.inputValue('#d-amount'); if (!re.test(v)) throw new Error('amount ' + JSON.stringify(v)); };
   // an empty screen: a drawing, a title, one sentence, and a button (with its icon) saying what to do
   const drawnEmpty = async () => {
@@ -68,10 +102,66 @@ async function run({ scenario, lang }) {
   const smallTargets = async () => page.evaluate(() => [...document.querySelectorAll('#app button, #app a, .modal button, .modal a')]
     .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 44 || r.width < 44) && !e.closest('.tbl, .chart, .tt, details summary, .kv, .foot-note, p'); })
     .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + ' ' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30)));
-  const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn')]
+  const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn, #notif-btn')]
     .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
 
+  // the team console: email + access code, no authenticator app, phones in full, stays signed in
+  const adminBody = async () => {
+    await page.goto(`http://localhost:${PORT}/admin.html`);
+    await page.waitForSelector('#em', { timeout: 6000 });
+    await check('admin: e-mail + access code form', async () => {
+      const labels = await page.$$eval('label', ls => ls.map(l => l.textContent.trim()));
+      if (!labels.some(l => /^E-mail$/.test(l)) || !labels.some(l => /Code d’accès/.test(l))) throw new Error(JSON.stringify(labels));
+    });
+    await shot('admin-login');
+    const before = errors.length;
+    await page.fill('#em', 'equipe@nexapay.test'); await page.fill('#pw', 'mauvais-code'); await page.click('#f-login button[type=submit]');
+    await check('admin: wrong code refused', async () => { await page.waitForSelector('#login-err:not([hidden])', { timeout: 4000 }); });
+    // the refusal itself is a 400 answer, which the browser logs: expected here, and only here
+    errors.splice(before).filter(e => !/status of 400/.test(e)).forEach(e => errors.push(e));
+    await page.fill('#pw', 'demo1234'); await page.click('#f-login button[type=submit]');
+    await check('admin: straight to the overview, no authenticator step', async () => {
+      await page.waitForSelector('.kpi', { timeout: 6000 });
+      if (await page.locator('#code').count() || /Authenticator|authentification/i.test(await page.locator('body').innerText())) throw new Error('authenticator step shown');
+    });
+    await shot('admin-overview');
+    await check('admin: phones shown in full, no "show" button', async () => {
+      await page.click('[data-nav="merchants"]'); await page.waitForSelector('tr.click a', { timeout: 6000 });
+      await page.click('tr.click a'); await page.waitForSelector('.ph-head', { timeout: 6000 });
+      await page.click('[data-act="m-tab"][data-v="customers"]');
+      await expectText('main', /\+213550123456/);
+      if (await page.locator('[data-act="reveal"]').count()) throw new Error('reveal button still there');
+    });
+    await shot('admin-merchant');
+    await check('admin: still signed in in a new tab', async () => {
+      const p2 = await ctx.newPage(); watch(p2, 'admin2');
+      await p2.goto(`http://localhost:${PORT}/admin.html`);
+      await p2.waitForSelector('.kpi, #em', { timeout: 6000 });
+      const login = await p2.locator('#em').count(); await p2.close();
+      if (login) throw new Error('asked to sign in again');
+    });
+    await check('admin: dark follows the computer', async () => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 })
+        .catch(async () => { throw new Error(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
+      const bad = await lowContrast(page, '#app *'); await shot('admin-dark'); await page.emulateMedia({ colorScheme: 'light' });
+      if (bad.length) throw new Error(bad.join(' | '));
+    });
+    await check('admin: readable (light)', async () => { const bad = await lowContrast(page, '#app *'); if (bad.length) throw new Error(bad.join(' | ')); });
+    await check('admin: a merchant account is refused and signed out', async () => {
+      await page.click('[data-act="logout"]'); await page.waitForSelector('#em', { timeout: 6000 });
+      db.adminDenied = true;
+      const before2 = errors.length;
+      await page.fill('#em', 'marchand@example.invalid'); await page.fill('#pw', 'demo1234'); await page.click('#f-login button[type=submit]');
+      await page.waitForFunction(() => /n’est pas administrateur/.test(document.querySelector('#app').innerText), null, { timeout: 6000 })
+        .catch(async () => { throw new Error(await page.evaluate(() => document.querySelector('#app').innerText.slice(0, 200))); });
+      // the database's refusal is a 403 answer, which the browser logs: expected here, and only here
+      errors.splice(before2).filter(e => !/status of 403/.test(e)).forEach(e => errors.push(e));
+    });
+  };
+
   const body = async () => {
+  if (scenario === 'admin') return adminBody();
   await page.goto(`http://localhost:${PORT}/index.html`);
   await page.evaluate(l => localStorage.setItem('nx_lang', l), lang);
   await page.reload();
@@ -88,35 +178,28 @@ async function run({ scenario, lang }) {
     await check('new account: business type picker', async () => { await page.waitForSelector('[data-act="pick-type"], [data-act="set-type"]', { timeout: 6000 }); });
     await shot('type');
     await page.locator('[data-t="shop"]').first().click();
-    await page.waitForSelector('.getpaid', { timeout: 6000 });
-    await check('empty home: 3 things only + tip', async () => {
-      await expectText('.money', FR ? /Reçu aujourd’hui[\s\S]*0[\s\S]*Cette semaine/ : /Received today[\s\S]*0[\s\S]*This week/);
+    await page.waitForSelector('.money', { timeout: 6000 });
+    await check('empty home: slab, waiting card, latest payments with a tip', async () => {
+      await digitsAre('.money .money-v', '0');
+      await expectText('.money', FR ? /Reçu aujourd’hui[\s\S]*Cette semaine/ : /Received today[\s\S]*This week/);
       await expectText('.wait-card', FR ? /Aucun paiement en attente/ : /No payments waiting/);
-      await expectText('.getpaid', FR ? /Encaisser/ : /Get paid/);
-      const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n);
+      await expectText('.recent', FR ? /Pas encore de paiement/ : /No payments yet/);
+      if (await page.locator('.getpaid').count()) throw new Error('big button still on Home');
     });
-    await check('home: empty money card', async () => {
-      await expectText('.money .money-v', /^0/);
-      await expectText('.money', FR ? /Pas encore de paiement/ : /No payments yet/);
+    await check('home: empty week bars', async () => {
       const hs = await page.$$eval('.money svg.week rect.bar', rs => rs.map(r => Number(r.getAttribute('height'))));
       if (hs.length !== 7 || hs.some(h => !(h <= 4))) throw new Error(JSON.stringify(hs));
     });
-    await check('home: button in thumb zone (empty account)', async () => {
-      const r = await page.evaluate(() => { const b = document.querySelector('.getpaid').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, tabs: t.height }; });
-      if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
-    });
     await shot('home-empty');
-    await page.click('#tabs a[href="#sales"]');
+    await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
     await check('empty history explains next step', async () => { await expectText('#view .empty', FR ? /Encaisser/ : /Get paid/); });
     await check('empty: drawings (history)', drawnEmpty);
     await shot('history-empty');
-    await page.click('#more-btn');
-    await page.click('nav.tiles a[href="#stock"]');
+    await go('#tabs a[href="#stock"]', '#stock');
     await check('empty stock explains next step', async () => { await page.waitForSelector('#view .empty'); });
     await check('empty: drawings (stock)', drawnEmpty);
     await shot('stock-empty');
-    await page.click('#more-btn');
-    await page.click('nav.tiles a[href="#clients"]');
+    await go('#tabs a[href="#clients"]', '#clients');
     await check('empty clients explains next step', async () => { await page.waitForSelector('#view .empty'); });
     await check('empty: drawings (clients)', drawnEmpty);
     await shot('clients-empty');
@@ -128,7 +211,7 @@ async function run({ scenario, lang }) {
       await page.click('[data-act="save-profile"]');
       await page.waitForTimeout(200);
       await go('#tabs a[href="#new"]', '#new');
-      await keys(['1', '5', '0', '0']);
+      await page.fill('#d-amount', '1500');
       await page.click('[data-act="create"]');
       await page.waitForFunction(() => location.hash.startsWith('#qr/'));
       await page.waitForSelector('.qr-card', { timeout: 4000 });
@@ -139,9 +222,12 @@ async function run({ scenario, lang }) {
   }
 
   if (scenario === 'services') {
-    await page.waitForSelector('.getpaid', { timeout: 6000 });
-    await check('services home: received today + late invoice', async () => { await expectText('.money .money-v', /25[\s\u202f\u00a0,]?000/); await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/); });
-    await check('services: 3 tabs', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n); });
+    await page.waitForSelector('.money', { timeout: 6000 });
+    await check('services home: received today + late invoice', async () => { await digitsAre('.money .money-v', '25000'); await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/); });
+    await check('services: 5 tabs, Services in 4th place', async () => {
+      const r = await page.$$eval('#tabs a', as => as.map(a => [a.getAttribute('href'), a.innerText.trim()]));
+      if (r.length !== 5 || r[3][0] !== '#catalog' || !/Services/.test(r[3][1]) || r.some(x => x[0] === '#stock')) throw new Error(JSON.stringify(r));
+    });
     await check('home: money figure stays on one line', async () => {
       const r = await page.evaluate(() => { const e = document.querySelector('.money .money-v'); const fs = parseFloat(getComputedStyle(e).fontSize); return { sw: e.scrollWidth, cw: e.clientWidth, h: e.getBoundingClientRect().height, fs }; });
       if (r.sw > r.cw || r.h > r.fs * 1.4) throw new Error(JSON.stringify(r));
@@ -150,16 +236,13 @@ async function run({ scenario, lang }) {
     await go('#tabs a[href="#new"]', '#new');
     await page.click('[data-act="more-opts"]');
     await check('services: 2 ways to get paid (now / invoice)', async () => { const n = await page.locator('[data-act="kind"]').count(); if (n !== 2) throw new Error(n); });
-    await page.locator('.pchip', { hasText: 'Heure' }).click();
+    await page.locator('.ptile', { hasText: 'Heure' }).click();
     await check('services: hourly service shows an hours stepper', async () => { await page.waitForSelector('.stepper'); const v = await page.inputValue('#d-amount'); if (v.replace(/\D/g, '') !== '3000') throw new Error(v); });
     await check('services: nothing cut sideways', hiddenScroll);
     await shot('getpaid');
-    await page.click('#more-btn');
-    await check('services Plus menu: catalogue instead of stock', async () => { await page.waitForSelector('nav.tiles a[href="#catalog"]'); if (await page.locator('nav.tiles a[href="#stock"]').count()) throw new Error('stock shown'); });
-    await go('nav.tiles a[href="#catalog"]', '#catalog');
-    await check('services catalogue + back', async () => { await expectText('#view', /Logo/); await page.waitForSelector('#view .back'); });
-    await go('#view .back', '#more');
-    await go('nav.tiles a[href="#analysis"]', '#analysis');
+    await go('#tabs a[href="#catalog"]', '#catalog');
+    await check('services catalogue is a tab (no back button)', async () => { await expectText('#view', /Logo/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
+    await go('#tabs a[href="#analysis"]', '#analysis');
     await check('services analysis: monthly summary + score', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); });
     await check('services analysis: no overflow', noOverflow);
     await shot('analysis');
@@ -167,16 +250,13 @@ async function run({ scenario, lang }) {
   }
 
   // ---- home: 3 things
-  await page.waitForSelector('.getpaid', { timeout: 6000 });
-  await page.waitForTimeout(300);
-  await check('home: money card today', async () => {
-    // today: 1 200 + 800 = 2 000
-    await expectText('.money .money-v', /2[\s\u202f\u00a0,]?000/);
-  });
-  await check('home: 7 bars, today highlighted', async () => {
-    const r = await page.evaluate(() => ({ n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length,
-      title: (document.querySelector('.money svg.week title') || {}).textContent }));
-    if (r.n !== 7 || r.today !== 1 || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
+  await page.waitForSelector('.money', { timeout: 6000 });
+  await check('home: today counts up to 2 000', async () => { await digitsAre('.money .money-v', '2000'); }); // 1 200 + 800
+  await check('home: today bar mint with its amount', async () => {
+    const r = await page.evaluate(() => { const t = document.querySelector('.money svg.week rect.bar.today'), v = document.querySelector('.money svg.week text.today-v');
+      return { n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length, fill: t && getComputedStyle(t).fill,
+        v: v && v.textContent.replace(/\D/g, ''), title: (document.querySelector('.money svg.week title') || {}).textContent }; });
+    if (r.n !== 7 || r.today !== 1 || r.fill !== 'rgb(139, 239, 196)' || r.v !== '2000' || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
   });
   await check('home: week total', async () => {
     // this week = every payment received since Monday
@@ -189,13 +269,51 @@ async function run({ scenario, lang }) {
     await expectText('.wait-card', FR ? /8[\s\u202f\u00a0]?400[\s\S]*2 paiements/ : /8,400[\s\S]*2 payments/);
     await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/);
   });
-  await check('home: button in thumb zone', async () => {
-    const r = await page.evaluate(() => { const b = document.querySelector('.getpaid').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, tabs: t.height }; });
-    if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
+  await check('home: comparison with last week (same days)', async () => {
+    const now = Date.now(), mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    const prev = +mon - 7 * 864e5, when = o => Date.parse(o.resolved_at) || Date.parse(o.created_at);
+    const lw = db.orders.filter(o => o.status === 'paid' && when(o) >= prev && when(o) < now - 7 * 864e5).reduce((a, o) => a + Number(o.amount), 0);
+    const n = await page.locator('.money .week-delta').count();
+    if (lw > 0 ? n !== 1 : n !== 0) throw new Error(JSON.stringify({ lw, n }));
+    if (lw > 0) await expectText('.money .week-delta', FR ? /semaine dernière/ : /last week/);
   });
-  await check('home: only 3 blocks (+greeting, hint)', async () => { const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n); });
-  await check('3 tabs exactly', async () => { const n = await page.locator('#tabs a').count(); if (n !== 3) throw new Error(n + ' tabs'); await expectText('#tabs', FR ? /Accueil[\s\S]*Encaisser[\s\S]*Historique/ : /Home[\s\S]*Get paid[\s\S]*History/); });
-  await check('header "Plus" shows unread count', async () => { await expectText('#more-btn', FR ? /Plus[\s\S]*2/ : /More[\s\S]*2/); });
+  await check('home: latest payments', async () => {
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('#view .recent .row').length, first: (document.querySelector('#view .recent .row') || {}).textContent || '' }));
+    if (r.n !== 3 || !/800/.test(r.first)) throw new Error(JSON.stringify(r));
+  });
+  await check('home: no big button (the middle tab is Encaisser)', async () => { if (await page.locator('.getpaid').count()) throw new Error('big button still there'); });
+  await check('5 tabs in order', async () => {
+    const hrefs = await page.$$eval('#tabs a', as => as.map(a => a.getAttribute('href')));
+    if (hrefs.join() !== '#home,#clients,#new,#stock,#analysis') throw new Error(hrefs.join());
+    await expectText('#tabs', FR ? /Accueil[\s\S]*Clients[\s\S]*Encaisser[\s\S]*Produits[\s\S]*Chiffres/ : /Home[\s\S]*Customers[\s\S]*Get paid[\s\S]*Products[\s\S]*Numbers/);
+  });
+  await check('middle tab is raised', async () => {
+    const r = await page.evaluate(() => ({ pill: document.querySelector('#tabs a[href="#new"] .pill').getBoundingClientRect().top, bar: document.querySelector('#tabs').getBoundingClientRect().top }));
+    if (!(r.pill < r.bar)) throw new Error(JSON.stringify(r));
+  });
+  await check('bell shows unread count', async () => {
+    await expectText('#notif-btn .count', /^2$/);
+    if (await page.locator('#more-btn .count').count()) throw new Error('count still on Plus');
+  });
+  await check('bell opens notifications', async () => {
+    await page.click('#notif-btn'); await page.waitForSelector('.modal');
+    await expectText('.modal h2', /Notifications/);
+    await page.click('[data-act="close-sheet"]'); await page.waitForSelector('#overlay', { state: 'detached' });
+  });
+  if (FR) await check('sheet slides away when closed', async () => {
+    await page.click('#notif-btn'); await page.waitForSelector('.modal');
+    await page.click('[data-act="close-sheet"]');
+    if (!(await page.locator('.overlay.closing').count())) throw new Error('no closing animation');
+    await page.waitForTimeout(400);
+    if (await page.locator('.overlay').count()) throw new Error('sheet still there');
+  });
+  await check('no animation on a live refresh', async () => {
+    await page.waitForTimeout(600);
+    const o = db.orders.find(x => x.status === 'pending' && x.kind === 'invoice');
+    pushRealtime('orders', 'UPDATE', Object.assign({}, o, { description: 'mis à jour' }));
+    await page.waitForTimeout(150);
+    if (await page.evaluate(() => document.querySelector('#view').classList.contains('enter'))) throw new Error('entered again');
+  });
   await check('home: no overflow', noOverflow);
   await check('home: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('home: every button has an icon', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
@@ -208,15 +326,64 @@ async function run({ scenario, lang }) {
     });
     if (!r.face || !r.check || r.status !== 200) throw new Error(JSON.stringify(r));
   });
-  await check('tokens: paper background', async () => {
+  await check('tokens: light background', async () => {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    if (bg !== 'rgb(241, 245, 242)') throw new Error(bg);
+    if (bg !== 'rgb(245, 245, 250)') throw new Error(bg);
+  });
+  await check('theme: dark from settings', async () => {
+    await page.evaluate(() => localStorage.setItem('nx_theme', 'dark'));
+    await page.reload(); await page.waitForSelector('#tabs a', { timeout: 6000 });
+    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, th: document.documentElement.dataset.theme,
+      meta: (document.querySelector('meta[name="theme-color"]') || {}).content }));
+    if (r.bg !== 'rgb(15, 14, 32)' || r.th !== 'dark' || String(r.meta).toUpperCase() !== '#0F0E20') throw new Error(JSON.stringify(r));
+  });
+  await page.waitForTimeout(900);
+  await shot('home-dark');
+  await check('theme: auto follows the phone', async () => {
+    await page.evaluate(() => localStorage.setItem('nx_theme', 'auto'));
+    await page.reload(); await page.waitForSelector('#tabs a', { timeout: 6000 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
+  });
+  await check('logo: new mark', async () => {
+    const r = await page.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#8BEFC4'),
+      old: /0B6B4D/i.test(document.documentElement.outerHTML) }));
+    if (!r.mint || r.old) throw new Error(JSON.stringify(r));
+  });
+  await check('icons: 512 png redrawn', async () => {
+    const buf = fs.readFileSync(path.join(ROOT, 'icon-512.png'));
+    const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+    const old = require('child_process').execSync('git show 64ce627:icon-512.png', { cwd: ROOT });
+    if (buf.readUInt32BE(16) !== 512 || sha(buf) === sha(old)) throw new Error(JSON.stringify({ w: buf.readUInt32BE(16), same: sha(buf) === sha(old) }));
   });
   await check('tabs: Encaisser pill', async () => {
-    const bg = await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; });
-    if (bg !== 'rgb(11, 107, 77)') throw new Error(bg);
+    // colours ease between themes: wait for the light value to settle
+    await page.waitForFunction(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p && getComputedStyle(p).backgroundColor === 'rgb(81, 67, 224)'; }, null, { timeout: 2000 })
+      .catch(async () => { throw new Error(await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; })); });
   });
   await shot('home');
+  await check('home: see all history', async () => { await go('#view .see-all', '#sales'); await go('#tabs a[href="#home"]', '#home'); });
+  await check('a reload starts the app once (one live channel)', async () => {
+    resetJoins();
+    await page.reload(); await page.waitForSelector('.money .money-v', { timeout: 6000 });
+    await page.waitForTimeout(1000);
+    if (realtimeJoins() !== 1) throw new Error('live channel joined ' + realtimeJoins() + ' times');
+  });
+  await check('count-up survives a live update', async () => {
+    await page.reload(); await page.waitForSelector('.money .money-v', { timeout: 6000 });
+    const base = db.orders.find(o => o.status === 'paid' && o.kind === 'quick');
+    const o = Object.assign({}, base, { id: crypto.randomUUID(), ref_no: 'PR-0099', amount: 500, created_at: new Date().toISOString(), resolved_at: new Date().toISOString() });
+    db.orders.unshift(o);
+    // pushed until the live channel has joined (the same row twice changes nothing)
+    for (let i = 0; i < 40; i++) {
+      pushRealtime('orders', 'INSERT', o);
+      if (await page.evaluate(() => document.querySelector('.money .money-v').textContent.replace(/\D/g, '') === '2500')) break;
+      await page.waitForTimeout(100);
+    }
+    await digitsAre('.money .money-v', '2500', 4000);
+  });
 
   // ---- waiting card -> history filtered on pending
   await check('waiting card opens history filtered on waiting', async () => {
@@ -225,52 +392,70 @@ async function run({ scenario, lang }) {
   });
   await shot('history-waiting');
 
-  // ---- Get paid: step 1 amount
-  await page.click('#tabs a[href="#new"]');
+  // ---- Get paid: step 1, the amount on the phone's own keyboard, products as an even grid
+  await go('#tabs a[href="#new"]', '#new');
   await page.waitForSelector('#d-amount');
   await check('step bar shows step 1 of 2', async () => { await expectText('.stepbar', FR ? /1\s*Montant[\s\S]*2\s*QR/ : /1\s*Amount[\s\S]*2\s*QR/); });
-  await check('amount field focused', async () => { const f = await page.evaluate(() => document.activeElement && document.activeElement.id); if (f !== 'd-amount') throw new Error('focus on ' + f); });
+  await check('amount not auto-focused on a touch screen (products stay in view)', async () => {
+    const f = await page.evaluate(() => document.activeElement && document.activeElement.id); if (f === 'd-amount') throw new Error('focused');
+  });
   await check('get paid: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('get paid: buttons have icons', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
   await shot('getpaid-step1');
-  await check('no phone keyboard', async () => { const m = await page.getAttribute('#d-amount', 'inputmode'); if (m !== 'none') throw new Error(m); });
-  await check('keypad: 1,5,0,0 → 1 500', async () => { await keys(['1', '5', '0', '0']); await amountIs(/^1[\s\u202f\u00a0,]?500$/); });
-  await check('keypad: amount announced', async () => {
-    const r = await page.evaluate(() => { const e = document.querySelector('#amount-live'); return e ? { live: e.getAttribute('aria-live'), txt: e.textContent } : 'no live region'; });
-    if (typeof r === 'string' || r.live !== 'polite' || !/1[\s\u202f\u00a0,]?500/.test(r.txt)) throw new Error(JSON.stringify(r));
+  await check('no on-screen keypad: the phone keyboard types the amount', async () => {
+    if (await page.locator('.keypad').count()) throw new Error('keypad still there');
+    const r = await page.evaluate(() => { const e = document.querySelector('#d-amount'); return { mode: e.getAttribute('inputmode'), pattern: e.getAttribute('pattern'), go: e.getAttribute('enterkeyhint') }; });
+    if (r.mode !== 'numeric' || r.pattern !== '[0-9]*' || r.go !== 'go') throw new Error(JSON.stringify(r));
   });
-  await check('keypad: 00 and erase', async () => {
-    await keys(['00']); await amountIs(/^150[\s\u202f\u00a0,]?000$/);
-    await keys(['del']); await amountIs(/^15[\s\u202f\u00a0,]?000$/);
+  await check('typing formats the amount', async () => {
+    await page.fill('#d-amount', '1500'); await amountIs(/^1[\s\u202f\u00a0,]?500$/);
+    await page.fill('#d-amount', ''); await page.focus('#d-amount'); await page.keyboard.type('25a00');
+    await amountIs(FR ? /^2[\s\u202f\u00a0]500$/ : /^2,500$/);
   });
-  await check('keypad: no leading zero', async () => { await keys(['del', 'del', 'del', 'del', 'del']); await amountIs(/^$/); await keys(['0', '00']); await amountIs(/^$/); });
+  await check('no leading zero', async () => { await page.fill('#d-amount', '0050'); await amountIs(/^50$/); });
+  await check('grid: all 8 products in view, nothing hidden or scrolled', async () => {
+    await page.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
+    const r = await page.evaluate(() => {
+      const g = document.querySelector('.pgrid'), bar = document.querySelector('#tabs').getBoundingClientRect().top, ts = [...document.querySelectorAll('.pgrid .ptile:not(.all)')];
+      return { n: ts.length, all: document.querySelectorAll('.pgrid .ptile.all').length, low: ts.filter(t => t.getBoundingClientRect().bottom > bar).map(t => t.innerText.split('\n')[0]), sw: g && g.scrollWidth, cw: g && g.clientWidth };
+    });
+    if (r.n !== 8 || r.all !== 0 || r.low.length || r.sw > r.cw) throw new Error(JSON.stringify(r));
+  });
+  await check('grid: 3 even columns', async () => {
+    const r = await page.$$eval('.pgrid .ptile', ts => ts.slice(0, 3).map(t => { const b = t.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width)]; }));
+    if (r.length !== 3 || r.some(x => Math.abs(x[0] - r[0][0]) > 1 || Math.abs(x[1] - r[0][1]) > 1)) throw new Error(JSON.stringify(r));
+  });
   await check('long amount fits', async () => {
-    await keys(Array(10).fill('9'));
+    await page.fill('#d-amount', '9999999999');
     const r = await page.evaluate(() => { const e = document.querySelector('#d-amount'); return { digits: e.value.replace(/\D/g, ''), sw: e.scrollWidth, cw: e.clientWidth }; });
     if (r.digits !== '999999999' || r.sw > r.cw) throw new Error(JSON.stringify(r));
     await noOverflow();
   });
   await shot('getpaid-long');
-  await check('hardware keyboard', async () => {
-    await keys(Array(9).fill('del'));
-    await page.focus('#d-amount'); await page.keyboard.type('25a00');
-    await amountIs(FR ? /^2[\s\u202f\u00a0]500$/ : /^2,500$/);
-  });
-  await check('keypad rtl order', async () => {
+  await check('360 px phone: even grid, names on 2 lines at most', async () => {
+    await page.setViewportSize({ width: 360, height: 740 }); await page.waitForTimeout(200);
     const r = await page.evaluate(() => {
-      document.documentElement.dir = 'rtl';
-      const k = [...document.querySelectorAll('.keypad .key')], a = k[0].getBoundingClientRect().left, b = k[1].getBoundingClientRect().left;
-      document.documentElement.dir = 'ltr';
-      return { a, b };
+      const ts = [...document.querySelectorAll('.pgrid .ptile')];
+      return { w: document.documentElement.scrollWidth, widths: ts.slice(0, 3).map(t => Math.round(t.getBoundingClientRect().width)),
+        tall: ts.map(t => t.querySelector('b')).filter(b => b && b.getBoundingClientRect().height > parseFloat(getComputedStyle(b).lineHeight) * 2 + 1).map(b => b.textContent) };
     });
-    if (!(r.a < r.b)) throw new Error(JSON.stringify(r));
+    await shot('getpaid-360');
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (r.w > 360 || new Set(r.widths).size !== 1 || r.tall.length) throw new Error(JSON.stringify(r));
   });
   // validation: too small
   await check('amount < 100 refused with a plain message', async () => {
-    await keys(['del', 'del', 'del', 'del', '5', '0']); await page.click('[data-act="create"]'); await expectText('#d-err', /100/);
+    await page.fill('#d-amount', '50'); await page.click('[data-act="create"]'); await expectText('#d-err', /100/);
   });
-  await keys(['del', 'del', '1', '5', '0', '0']);
-  await page.click('[data-act="create"]');
+  await check('Enter on the keyboard creates the QR, once even when pressed twice', async () => {
+    await page.fill('#d-amount', '1500');
+    const n0 = db.orders.length;
+    // two presses before the first answer comes back (each on the field as it is on screen at that moment)
+    await page.evaluate(() => { for (let k = 0; k < 2; k++) document.querySelector('#d-amount').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+    await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
+    await page.waitForTimeout(300);
+    if (db.orders.length !== n0 + 1) throw new Error((db.orders.length - n0) + ' orders created');
+  });
   // ---- step 2: QR
   await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
   await check('QR shown, step 2 active', async () => { await page.waitForSelector('.qr-box svg'); await expectText('.stepbar li.on', /2/); await expectText('#view', FR ? /Montrez ce QR au client/ : /Show this QR code to the customer/); });
@@ -292,6 +477,7 @@ async function run({ scenario, lang }) {
 
   // ---- customer scans: pay.html on a second phone
   const code = await page.locator('[data-act="copy"]').first().getAttribute('data-url');
+  const oscBeforePaid = await osc();
   const cust = await ctx.newPage(); watch(cust, 'pay');
   await cust.goto(code.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`));
   await cust.waitForSelector('#b-pay');
@@ -321,6 +507,21 @@ async function run({ scenario, lang }) {
     const s = await cust.evaluate(() => [...document.querySelectorAll('button, summary, .check')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 44; }).map(e => e.id || e.className || e.tagName));
     if (s.length) throw new Error(s.join(', '));
   });
+  await check('pay: new logo', async () => {
+    const r = await cust.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#8BEFC4'),
+      old: /0B6B4D/i.test(document.documentElement.outerHTML) }));
+    if (!r.mint || r.old) throw new Error(JSON.stringify(r));
+  });
+  await check('pay: readable (light)', async () => { const bad = await lowContrast(cust, 'body *'); if (bad.length) throw new Error(bad.join(' | ')); });
+  await check('pay: dark follows the phone', async () => {
+    await cust.emulateMedia({ colorScheme: 'dark' });
+    await cust.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 })
+      .catch(async () => { throw new Error('background ' + await cust.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
+    const bad = await lowContrast(cust, 'body *');
+    await cust.screenshot({ path: path.join(OUT, `${lang}-pay-0-dark.png`), fullPage: true });
+    await cust.emulateMedia({ colorScheme: 'light' });
+    if (bad.length) throw new Error(bad.join(' | '));
+  });
   await cust.screenshot({ path: path.join(OUT, `${lang}-pay-1-checkout.png`), fullPage: true });
   await cust.fill('#f-name', 'Samir Kaci');
   await check('pay: holder follows name', async () => { await expectText('.test-card .holder', /Samir Kaci/, cust); });
@@ -339,6 +540,10 @@ async function run({ scenario, lang }) {
     if (FR && (!r.vib || r.anim === 'none')) throw new Error(JSON.stringify(r));
     if (!FR && errors.some(e => e.includes('pageerror'))) throw new Error(errors.join(' | '));
   });
+  await check('paid moment plays the chime', async () => {
+    await page.waitForTimeout(200);
+    const n = await osc() - oscBeforePaid; if (n < 3) throw new Error('tones: ' + n);
+  });
   if (!FR) {
     await check('reduced motion', async () => {
       const a = await page.evaluate(() => { const pth = document.querySelector('.paid-screen .check path'); return pth ? getComputedStyle(pth).animationName : 'no check path'; });
@@ -352,36 +557,46 @@ async function run({ scenario, lang }) {
   // ---- Get paid with a product + options (invoice needs a customer)
   await page.click('.paid-screen a[href="#new"]');
   await page.waitForSelector('#d-amount');
-  await check('product then keypad', async () => {
-    await page.locator('.pchip', { hasText: 'Huile' }).click({ timeout: 4000 });
+  await check('product tile, quantity inside the amount card, then the keyboard', async () => {
+    await page.locator('.ptile', { hasText: 'Huile' }).click({ timeout: 4000 });
     await amountIs(/^1[\s\u202f\u00a0,]?200$/);
-    await page.click('[data-act="qty"][data-d="1"]');
+    await page.click('.amount-card [data-act="qty"][data-d="1"]');
     await amountIs(/^2[\s\u202f\u00a0,]?400$/);
-    await keys(['del']);
-    await amountIs(/^240$/);
+    await page.fill('#d-amount', '240'); await amountIs(/^240$/);
   });
-  await page.locator('.pchip', { hasText: 'Miel' }).click({ force: true }); // sold out: marked aria-disabled, but a tap still shows the restock alert
-  await check('out-of-stock product: red alert + restock button', async () => { await page.waitForSelector('.inline-alert.bad [data-act="restock"]'); });
-  await page.locator('.pchip', { hasText: 'Miel' }).click({ force: true }); // tap again = no product
-  await check('tap again removes the product', async () => { const n = await page.locator('.pchip[aria-pressed="true"]').count(); if (n) throw new Error('still selected'); });
-  await check('chips: 6 products + Tous', async () => {
-    const r = await page.evaluate(() => ({ n: document.querySelectorAll('.pchips .pchip:not(.all)').length, all: (document.querySelector('.pchips .pchip.all') || {}).textContent || '' }));
-    if (r.n !== 6 || !/(Tous|All) \(8\)/.test(r.all)) throw new Error(JSON.stringify(r));
+  await page.locator('.ptile', { hasText: 'Miel' }).click({ force: true }); // sold out: marked aria-disabled, but a tap still shows the restock alert
+  await check('sold-out tile: label, red alert and restock button', async () => {
+    await expectText('.ptile[aria-disabled="true"]', FR ? /Épuisé/ : /Sold out/);
+    await page.waitForSelector('.inline-alert.bad [data-act="restock"]');
   });
-  await check('all products sheet', async () => {
-    await page.click('.pchip.all', { timeout: 4000 });
+  await page.locator('.ptile', { hasText: 'Miel' }).click({ force: true }); // tap again = no product
+  await check('tap again removes the product', async () => { const n = await page.locator('.ptile[aria-pressed="true"]').count(); if (n) throw new Error('still selected'); });
+  await check('more than 9 products: 8 tiles + "Tous (10)"', async () => {
+    for (const [name, price] of [['Couscous fin 1 kg', '250'], ['Lben 1 L', '120']]) {
+      await go('#tabs a[href="#stock"]', '#stock');
+      await page.click('#view [data-act="prod-new"]');
+      await page.fill('#pf-name', name); await page.fill('#pf-price', price);
+      await page.click('#pf-save');
+      await page.waitForSelector('#overlay', { state: 'detached', timeout: 4000 });
+    }
+    await go('#tabs a[href="#new"]', '#new');
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('.pgrid .ptile:not(.all)').length, all: (document.querySelector('.pgrid .ptile.all') || {}).textContent || '' }));
+    if (r.n !== 8 || !/\(10\)/.test(r.all)) throw new Error(JSON.stringify(r));
+  });
+  await check('"Tous" opens the full list with a search; the chosen one joins the grid', async () => {
+    await page.click('.ptile.all', { timeout: 4000 });
     await page.waitForSelector('#pp-q', { timeout: 4000 });
     await page.fill('#pp-q', 'savon');
     await page.click('[data-ppick]');
     await amountIs(/^600$/);
-    await expectText('.pchip[aria-pressed="true"]', /Savon/);
-    await page.locator('.pchip[aria-pressed="true"]').click(); // tap again = no product
+    await expectText('.ptile[aria-pressed="true"]', /Savon/);
+    await page.locator('.ptile[aria-pressed="true"]').click(); // tap again = no product
     await amountIs(/^$/);
   });
   await page.click('[data-act="more-opts"]');
   await check('"Plus d’options" opens the advanced choices', async () => { await page.waitForSelector('[data-act="kind"][data-k="invoice"]'); });
   await page.click('[data-act="kind"][data-k="invoice"]');
-  await keys(['4', '5', '0', '0']);
+  await page.fill('#d-amount', '4500');
   await page.fill('#d-label', 'Panier de fin d’année');
   await page.click('[data-act="create"]');
   await check('invoice without customer: clear error', async () => { await expectText('#d-err', FR ? /client/i : /customer/i); });
@@ -409,7 +624,7 @@ async function run({ scenario, lang }) {
 
   // ---- History
   await go('.paid-screen .close', '#home');
-  await go('#tabs a[href="#sales"]', '#sales');
+  await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
   await page.click('[data-act="sales-f"][data-f="all"]');
   await check('history lists payments with status colours', async () => { await page.waitForSelector('#view .st.paid'); await page.waitForSelector('#view .st.late, #view .st.pending'); });
   await check('history: no overflow', noOverflow);
@@ -418,7 +633,8 @@ async function run({ scenario, lang }) {
     const exp = db.orders.filter(o => o.status === 'paid' && (Date.parse(o.resolved_at) || Date.parse(o.created_at)) >= +d0).reduce((a, o) => a + Number(o.amount), 0);
     await expectText('.day-head', FR ? /Aujourd’hui/ : /Today/);
     const txt = await page.locator('.day-head .fig').first().innerText({ timeout: 4000 });
-    if (txt.replace(/\D/g, '') !== String(exp)) throw new Error(txt + ' vs ' + exp);
+    if (txt.replace(/\D/g, '') !== String(exp)) throw new Error(txt + ' vs ' + exp + ' — today: ' + await page.evaluate(() => [...document.querySelectorAll('#sales-list .day:first-child .row')]
+      .map(r => r.textContent.replace(/\s+/g, ' ').trim().slice(0, 48)).join(' | ')));
   });
   await check('history: hides empty filters', async () => {
     const chips = await page.$$eval('[data-act="sales-f"]', bs => bs.map(b => ({ n: Number((b.querySelector('b') || {}).textContent), on: b.getAttribute('aria-pressed') === 'true', f: b.dataset.f })));
@@ -438,7 +654,7 @@ async function run({ scenario, lang }) {
   await check('history: status tags colours', async () => {
     const r = await page.evaluate(() => ({ paid: getComputedStyle(document.querySelector('.st.paid')).color, wait: getComputedStyle(document.querySelector('.st.pending, .st.late')).color,
       waitCls: document.querySelector('.st.pending') ? 'pending' : 'late' }));
-    if (r.paid !== 'rgb(15, 122, 74)' || (r.waitCls === 'pending' ? r.wait !== 'rgb(138, 83, 0)' : r.wait !== 'rgb(180, 35, 24)')) throw new Error(JSON.stringify(r));
+    if (r.paid !== 'rgb(6, 115, 79)' || (r.waitCls === 'pending' ? r.wait !== 'rgb(138, 83, 0)' : r.wait !== 'rgb(180, 35, 24)')) throw new Error(JSON.stringify(r));
   });
   await shot('history');
   await check('chip fade follows a resize', async () => {
@@ -463,6 +679,7 @@ async function run({ scenario, lang }) {
     const r = await page.evaluate(() => { const h = document.querySelector('#view .day-head'); return { sw: h.scrollWidth, cw: h.clientWidth }; });
     if (r.sw > r.cw + 1) throw new Error(JSON.stringify(r));
   });
+  const oscBeforeToast = await osc();
   await check('no takeover for another order', async () => {
     const o = db.orders.find(x => x.status === 'pending' && x.kind === 'order');
     Object.assign(o, { status: 'paid', method: 'card_simulation', resolved_at: new Date().toISOString() });
@@ -473,9 +690,15 @@ async function run({ scenario, lang }) {
     if (await page.locator('.paid-screen').count()) throw new Error('full-screen takeover');
     if (!(await page.evaluate(() => location.hash === '#sales'))) throw new Error('left the history');
   });
+  await check('notification plays a sound', async () => { const n = await osc() - oscBeforeToast; if (n < 1) throw new Error('tones: ' + n); });
+  await check('bell rings on a new notification', async () => {
+    pushRealtime('notifications', 'INSERT', { id: crypto.randomUUID(), merchant_id: db.profiles[0].id, type: 'opened', order_id: null, product_id: null,
+      data: { ref: 'CMD-0001', customer: 'Nadia' }, read_at: null, created_at: new Date().toISOString() });
+    await page.waitForSelector('#notif-btn.ring', { timeout: 3000 });
+  });
   await check('long amount fits on QR', async () => {
     await go('#tabs a[href="#new"]', '#new');
-    await keys(Array(9).fill('9'));
+    await page.fill('#d-amount', '999999999');
     await page.click('[data-act="create"]');
     await page.waitForFunction(() => location.hash.startsWith('#qr/'));
     await page.waitForSelector('.qr-amount', { timeout: 4000 });
@@ -513,14 +736,55 @@ async function run({ scenario, lang }) {
 
   // ---- Plus menu: every tool still there
   await go('#more-btn', '#more');
-  await check('Plus menu lists every tool', async () => {
-    const t = await page.locator('#view').innerText();
-    for (const re of FR ? [/Alertes/, /Stock/, /Clients/, /WhatsApp/, /Mes chiffres/, /revenus/i, /Mon profil/] : [/Alerts/, /Stock/, /Customers|Clients/, /WhatsApp/, /My numbers/, /income/i, /My profile/]) if (!re.test(t)) throw new Error('missing ' + re);
+  await check('Plus has history + settings', async () => {
+    const r = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('nav.tiles .tile')].map(t => t.getAttribute('href') || t.dataset.act),
+      theme: document.querySelectorAll('#view [data-act="theme"]').length, sound: document.querySelectorAll('#view [data-act="sound"]').length,
+      lang: document.querySelectorAll('#view [data-act="lang"]').length, text: document.querySelector('#view').innerText }));
+    if (r.tiles.join() !== '#sales,notifs,wa-tool,#income' || r.theme !== 3 || r.sound !== 1 || r.lang !== 2) throw new Error(JSON.stringify(Object.assign(r, { text: undefined })));
+    for (const re of FR ? [/Historique/, /Notifications/, /WhatsApp/, /revenus/i, /Mon profil/, /Apparence/, /Sons/] : [/History/, /Notifications/, /WhatsApp/, /income/i, /My profile/, /Appearance/, /Sounds/]) if (!re.test(r.text)) throw new Error('missing ' + re);
+  });
+  await check('theme switch from Plus', async () => {
+    await page.click('[data-act="theme"][data-v="dark"]');
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 });
+    await page.reload(); await page.waitForSelector('[data-act="theme"][data-v="dark"]', { timeout: 6000 });
+    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, on: document.querySelector('[data-act="theme"][data-v="dark"]').getAttribute('aria-pressed') }));
+    if (r.bg !== 'rgb(15, 14, 32)' || r.on !== 'true') throw new Error(JSON.stringify(r));
+  });
+  await page.waitForTimeout(400);
+  await shot('more-dark');
+  await page.click('[data-act="theme"][data-v="light"]');
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
+  await check('sound off is silent', async () => {
+    await page.click('[data-act="sound"]');
+    if (await page.getAttribute('[data-act="sound"]', 'aria-checked') !== 'false') throw new Error('switch did not turn off');
+    const n0 = await osc();
+    pushRealtime('notifications', 'INSERT', { id: crypto.randomUUID(), merchant_id: db.profiles[0].id, type: 'paid', order_id: null, product_id: null,
+      data: { ref: 'CMD-0002', amount: 900, customer: 'Karim' }, read_at: null, created_at: new Date().toISOString() });
+    await page.waitForSelector('.toast:has-text("CMD-0002")', { timeout: 4000 });
+    const n = await osc() - n0;
+    await page.click('[data-act="sound"]');
+    if (n) throw new Error('tones while off: ' + n);
+  });
+  if (FR) await check('no sound before the first tap', async () => {
+    const p2 = await ctx.newPage(); watch(p2, 'app2');
+    await p2.goto(`http://localhost:${PORT}/index.html#home`);
+    await p2.waitForSelector('#notif-btn', { timeout: 6000 });
+    const before = await p2.evaluate(() => (document.querySelector('#notif-btn .count') || {}).textContent || '0');
+    for (let i = 0; i < 30; i++) {
+      pushRealtime('notifications', 'INSERT', { id: 'nosound-' + i, merchant_id: db.profiles[0].id, type: 'paid', order_id: null, product_id: null,
+        data: { ref: 'CMD-0003', amount: 700, customer: 'Sofiane' }, read_at: null, created_at: new Date().toISOString() });
+      if (await p2.locator('.toast').count()) break;
+      await p2.waitForTimeout(150);
+    }
+    await p2.waitForSelector('.toast', { timeout: 3000 });
+    const r = await p2.evaluate(() => ({ osc: window.__osc || 0, count: (document.querySelector('#notif-btn .count') || {}).textContent || '0' }));
+    await p2.close();
+    if (r.osc || r.count === before) throw new Error(JSON.stringify(Object.assign(r, { before })));
   });
   await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('plus: tiles 2 per row', async () => {
     const r = await page.$$eval('nav.tiles .tile', ts => ts.map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
-    if (r.length !== 6 || r[0].top !== r[1].top || r.some(x => x.h < 96)) throw new Error(JSON.stringify(r));
+    if (r.length !== 4 || r[0].top !== r[1].top || r.some(x => x.h < 96)) throw new Error(JSON.stringify(r));
   });
   await check('plus: profile card', async () => {
     await expectText('.profile-card', /Épicerie Amel/);
@@ -530,18 +794,25 @@ async function run({ scenario, lang }) {
   // notifications
   await page.click('nav.tiles [data-act="notifs"]');
   await check('alerts sheet opens', async () => { await page.waitForSelector('.modal'); });
+  await page.waitForTimeout(400); // let the sheet finish sliding up before the picture
   await shot('alerts');
   await page.click('[data-act="close-sheet"]');
-  // stock
-  await go('nav.tiles a[href="#stock"]', '#stock');
-  await check('stock screen + back to Plus', async () => { await page.waitForSelector('#view .back[data-href="#more"]'); await expectText('#view', /Huile/); });
+  // stock and clients are tabs now: no back button on them
+  await go('#tabs a[href="#stock"]', '#stock');
+  await check(FR ? 'screen change animates' : 'reduced motion: screen change does not move', async () => {
+    const r = await page.evaluate(() => ({ enter: document.querySelector('#view').classList.contains('enter'), anim: getComputedStyle(document.querySelector('#view > *')).animationName }));
+    if (FR ? !(r.enter && r.anim !== 'none') : r.anim !== 'none') throw new Error(JSON.stringify(r));
+  });
+  await check('stock tab', async () => { await expectText('#view', /Huile/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
   await check('stock: no overflow', noOverflow);
   await shot('stock');
-  await go('#view .back', '#more');
-  // clients
-  await go('nav.tiles a[href="#clients"]', '#clients');
-  await check('clients screen', async () => { await expectText('#view', /Karim/); });
+  await go('#tabs a[href="#clients"]', '#clients');
+  await check('clients tab', async () => { await expectText('#view', /Karim/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
   await shot('clients');
+  await check('history under Plus has a way back', async () => {
+    await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
+    await page.waitForSelector('#view .back[data-href="#more"]', { timeout: 2000 });
+  });
   await go('#view .back', '#more');
   // WhatsApp tool
   await page.click('nav.tiles [data-act="wa-tool"]');
@@ -552,11 +823,12 @@ async function run({ scenario, lang }) {
   await shot('wa-message');
   await page.click('[data-act="close-sheet"]');
   // analysis
-  await go('nav.tiles a[href="#analysis"]', '#analysis');
+  await go('#tabs a[href="#analysis"]', '#analysis');
   await check('analysis keeps weekly summary + score + charts', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); await page.waitForSelector('#view .chart, #view svg'); });
   await check('analysis: no overflow', noOverflow);
   await shot('analysis');
-  await go('#view .back', '#more');
+  await check('analysis tab has no back button', async () => { if (await page.locator('#view .back').count()) throw new Error('back shown'); });
+  await go('#more-btn', '#more');
   // income file
   await go('nav.tiles a[href="#income"]', '#income');
   await check('income file screen', async () => { await page.waitForSelector('#view .score-big', { timeout: 5000 }); });
@@ -571,6 +843,30 @@ async function run({ scenario, lang }) {
   await page.click(`[data-act="lang"][data-l="${FR ? 'en' : 'fr'}"]`);
   await check('language switch works from Plus', async () => { await expectText('#tabs', FR ? /Get paid/ : /Encaisser/); });
   await page.click(`[data-act="lang"][data-l="${lang}"]`);
+  // every screen in both themes: text stays readable; the QR stays black on white for the scanner
+  for (const theme of FR ? ['light', 'dark'] : ['dark']) {
+    await page.evaluate(t => localStorage.setItem('nx_theme', t), theme);
+    const pend = db.orders.find(o => o.status === 'pending'), cli = db.customers[0], any = db.orders[0];
+    const screens = [['home', '#home'], ['getpaid', '#new'], ['history', '#sales'], ['order', '#order/' + any.id], ['clients', '#clients'], ['client', '#client/' + cli.id],
+      ['stock', '#stock'], ['analysis', '#analysis'], ['more', '#more'], ['income', '#income'], ['profile', '#profile']].concat(pend ? [['qr', '#qr/' + pend.id]] : []);
+    let first = true;
+    for (const [name, hash] of screens) {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      if (first) { await page.reload(); first = false; }
+      await page.waitForFunction(h => location.hash === h && !!document.querySelector('#view > *'), hash, { timeout: 6000 });
+      await page.waitForTimeout(name === 'income' ? 900 : 550);
+      await check(`${theme}: ${name} readable`, async () => { const bad = await lowContrast(); if (bad.length) throw new Error(bad.join(' | ')); });
+      if (theme === 'dark') await shot('dark-' + name);
+    }
+    if (theme === 'dark' && pend) await check('QR stays black on white in dark mode', async () => {
+      await page.evaluate(h => { location.hash = h; }, '#qr/' + pend.id); await page.waitForSelector('.qr-card svg', { timeout: 4000 });
+      const r = await page.evaluate(() => ({ card: getComputedStyle(document.querySelector('.qr-card')).backgroundColor, box: getComputedStyle(document.querySelector('.qr-box')).backgroundColor,
+        ink: document.querySelector('.qr-box svg path').getAttribute('fill') }));
+      if (r.card !== 'rgb(255, 255, 255)' || r.box !== 'rgb(255, 255, 255)' || r.ink !== '#000') throw new Error(JSON.stringify(r));
+    });
+  }
+  await page.evaluate(() => localStorage.setItem('nx_theme', 'light')); await page.reload();
+  await page.evaluate(h => { location.hash = h; }, '#home'); await page.waitForSelector('.money', { timeout: 6000 });
   // right-to-left readiness: flip dir and check the layout holds
   await check('RTL: page mirrors without overflow', async () => {
     await go('#tabs a[href="#home"]', '#home');
@@ -587,15 +883,15 @@ async function run({ scenario, lang }) {
   await check('logout returns to sign-in', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
 
   // service worker installed with the current version
-  await check('service worker v6 active', async () => {
+  await check('service worker v7 active', async () => {
     const r = await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
       const keys = await caches.keys();
-      const c = keys.includes('nexapay-v6-1') ? await caches.open('nexapay-v6-1') : null;
+      const c = keys.includes('nexapay-v7-1') ? await caches.open('nexapay-v7-1') : null;
       return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
     });
-    if (!/nexapay-v6-1/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
+    if (!/nexapay-v7-1/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
   });
   };
   try { await body(); } catch (e) { ok.push('FAIL flow stopped — ' + e.message.split('\n')[0]); }

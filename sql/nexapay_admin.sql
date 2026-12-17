@@ -5,6 +5,9 @@
 --  Où l'exécuter / where to run it:
 --    Supabase → SQL Editor → New query → coller ce fichier → Run.
 --  Ré-exécutable sans risque (idempotent) / safe to run more than once.
+--  Depuis le 17/12/2026, exécutez ENSUITE sql/nexapay_admin_v2_simple.sql : connexion
+--  par e-mail + code d'accès, sans application d'authentification (demande de l'équipe).
+--  Since 2026-12-17, run sql/nexapay_admin_v2_simple.sql AFTER this one (simple sign-in).
 --
 --  Partie A  Console admin : schéma privé, admins, journal d'audit, fonctions.
 --  Partie B  Durcissement des fonctions existantes (avertissements get_advisors).

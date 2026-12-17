@@ -1,3 +1,57 @@
+# NexaPay v7: premium look, dark mode, 5 tabs, sounds, simple admin login
+
+Asked on 17 December 2026. The database for the merchant app did not change; the admin console's database checks did (see the last row).
+Design and plan: `docs/superpowers/specs/2026-12-17-premium-v7-design.md` and `docs/superpowers/plans/2026-12-17-premium-v7.md`.
+
+## What moved where
+
+| Before (v6) | Now (v7) |
+|---|---|
+| 3 tabs: Accueil, Encaisser, Historique | **5 tabs**: Accueil, Clients, **Encaisser** (a raised round button in the middle), Produits (Services for service businesses), Chiffres |
+| Historique was a tab | **Plus → Historique** (also "Voir tout l'historique" on Accueil, and the waiting card) |
+| Clients, Stock, Mes chiffres were tiles under Plus | They are **tabs** now (no back button) |
+| The unread count sat on the Plus button; alerts were a tile | A **bell** at the top with the count; it opens the notifications (also a tile in Plus) |
+| Language was the only setting in Plus | Plus → **Réglages**: Apparence (Clair, Sombre, Auto), **Sons**, Langue |
+| Big Encaisser button on Accueil | The middle tab is that button; Accueil shows the **3 latest payments** instead |
+| A calculator keypad on Encaisser | **The phone's own number keyboard**; Enter shows the QR |
+| Products in a row that scrolled sideways | An **even grid**, 3 per row, all visible (up to 9, then 8 + "Tous") |
+| Admin: password + authenticator app, sign-out after 15 minutes, masked phones | **Email + access code**, stays signed in on the device, phones in full; still only for accounts in `private.admins`, every view logged |
+
+## Look and feel
+
+- **Colours.** Deep indigo for the money card and the logo, iris for what you can tap, mint for money received. Green, orange and red still mean paid, waiting and failed. Contrast was checked in both themes.
+- **Logo.** A white "N" whose right leg is a mint arrow pointing up, on an indigo square. It appears in the app, the favicon, the installed-app icons, the customer page, the admin console and the income PDF.
+- **Dark mode.** Auto by default, so it follows the phone. It is applied before the first paint so the screen doesn't flash. The QR always stays black on white.
+- **Motion.** Movement only answers what you do:
+  - screens rise in when you change screen, never on live updates;
+  - Home's figure counts up and its bars grow;
+  - sheets slide up and away;
+  - the bell rings when a notification arrives;
+  - the paid check bursts with mint sparks.
+
+  Nothing moves when the phone asks for reduced motion.
+- **Sounds.** Tones are made in the browser, so there are no audio files:
+  - a rising chime when money arrives;
+  - a ping for other notifications;
+  - a pop when a QR is created.
+
+  Sounds start after the first tap and can be turned off in Plus → Sons.
+
+## Also fixed
+
+- **Startup on reload.** Reopening the app started it twice, so it joined its live channel twice, and a live payment could be missed. It now starts once per signed-in user.
+
+## Tests
+
+`cd tests/e2e && node journey.test.js` covers the merchant app in French and English, a new account, a services business, the customer page and now the admin console. It also checks:
+
+- every screen for readable text in light and dark;
+- a 360 px phone;
+- that no sound plays before the first tap;
+- that a reload starts the app only once.
+
+---
+
 # NexaPay v6: new look
 
 v5 (below) simplified the screens, but it kept the old look. v6 redesigns the look itself, so NexaPay looks like a polished, modern payment app.
