@@ -2893,6 +2893,7 @@ async function markAllRead() {
 /* ----- create / cancel / duplicate ----- */
 async function createOrder() {
   const d = S.draft;
+  if (!d || d.busy) return; // already on its way: a second tap or Enter must not make a second QR
   const sel = d.pid && byId(S.products, d.pid);
   const amount = Math.round(Number(d.amount));
   const fail = msg => { d.err = msg; render(); const e = $('#d-err'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };

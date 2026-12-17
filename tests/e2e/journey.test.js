@@ -447,9 +447,14 @@ async function run({ scenario, lang }) {
   await check('amount < 100 refused with a plain message', async () => {
     await page.fill('#d-amount', '50'); await page.click('[data-act="create"]'); await expectText('#d-err', /100/);
   });
-  await check('Enter on the keyboard creates the QR', async () => {
-    await page.fill('#d-amount', '1500'); await page.focus('#d-amount'); await page.keyboard.press('Enter');
+  await check('Enter on the keyboard creates the QR, once even when pressed twice', async () => {
+    await page.fill('#d-amount', '1500');
+    const n0 = db.orders.length;
+    // two presses before the first answer comes back (each on the field as it is on screen at that moment)
+    await page.evaluate(() => { for (let k = 0; k < 2; k++) document.querySelector('#d-amount').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
     await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
+    await page.waitForTimeout(300);
+    if (db.orders.length !== n0 + 1) throw new Error((db.orders.length - n0) + ' orders created');
   });
   // ---- step 2: QR
   await page.waitForFunction(() => location.hash.startsWith('#qr/'), null, { timeout: 6000 });
@@ -789,6 +794,7 @@ async function run({ scenario, lang }) {
   // notifications
   await page.click('nav.tiles [data-act="notifs"]');
   await check('alerts sheet opens', async () => { await page.waitForSelector('.modal'); });
+  await page.waitForTimeout(400); // let the sheet finish sliding up before the picture
   await shot('alerts');
   await page.click('[data-act="close-sheet"]');
   // stock and clients are tabs now: no back button on them
@@ -877,15 +883,15 @@ async function run({ scenario, lang }) {
   await check('logout returns to sign-in', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
 
   // service worker installed with the current version
-  await check('service worker v6 active', async () => {
+  await check('service worker v7 active', async () => {
     const r = await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.getRegistration();
       if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
       const keys = await caches.keys();
-      const c = keys.includes('nexapay-v6-1') ? await caches.open('nexapay-v6-1') : null;
+      const c = keys.includes('nexapay-v7-1') ? await caches.open('nexapay-v7-1') : null;
       return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
     });
-    if (!/nexapay-v6-1/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
+    if (!/nexapay-v7-1/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
   });
   };
   try { await body(); } catch (e) { ok.push('FAIL flow stopped — ' + e.message.split('\n')[0]); }
