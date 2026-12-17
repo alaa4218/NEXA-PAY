@@ -1,0 +1,77 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>NexaPay · colour options</title>
+<style>
+@font-face{font-family:"Readex Pro";src:url(../../fonts/readex-pro-latin-full.woff2) format("woff2");font-weight:160 700}
+*{box-sizing:border-box}
+body{margin:0;padding:28px;background:#EDEDEF;font-family:"Readex Pro",system-ui,sans-serif;color:#111}
+h1{margin:0 0 4px;font-size:26px}p.l{margin:0 0 22px;color:#555;max-width:100ch}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pal{background:#fff;border-radius:22px;padding:18px}
+.pal h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}.pal .d{color:#555;font-size:13px;margin:4px 0 10px;min-height:36px;line-height:1.4}
+.sw{display:flex;gap:6px;margin-bottom:12px}.sw span{flex:1;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);font-size:9.5px;display:flex;align-items:flex-end;padding:3px 4px;font-weight:600}
+.phones{display:flex;gap:10px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-weight:700;font-size:13px}
+/* the phone mock-up: every colour comes from the variables of its palette */
+.ph{flex:1;border-radius:22px;overflow:hidden;background:var(--bg);color:var(--ink);font-size:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.ph .top{display:flex;align-items:center;gap:5px;padding:9px 10px 4px;font-weight:600;font-size:11px}
+.ph .logo{width:16px;height:16px;border-radius:5px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:9px;font-weight:700}
+.ph .bell{margin-left:auto;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ph .hi{padding:2px 10px 0;font-weight:600;font-size:12.5px}
+.ph .slab{margin:7px 8px 0;border-radius:14px;padding:9px 10px;background:linear-gradient(180deg,var(--slab-a),var(--slab-b));color:var(--slab-ink)}
+.ph .k{color:var(--hl);font-weight:600;font-size:9px}
+.ph .v{font-size:20px;font-weight:620;letter-spacing:-.02em;margin-top:2px}.ph .v small{font-size:9px;opacity:.75;font-weight:500}
+.ph .bars{display:flex;gap:5px;align-items:flex-end;height:34px;margin-top:6px}
+.ph .bars i{flex:1;border-radius:4px;background:var(--bar)}.ph .bars i.t{background:var(--hl)}
+.ph .wk{display:flex;justify-content:space-between;margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.14);font-size:9px;opacity:.9}
+.ph .card{margin:7px 8px 0;border-radius:12px;background:var(--surface);padding:7px 9px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ph .wait{border-left:4px solid #F5A524}.ph .wait b{color:var(--warn);font-size:9px}.ph .wait div{font-size:14px;font-weight:620;margin-top:1px}
+.ph .row{display:flex;align-items:center;gap:6px}.ph .row .m{flex:1}.ph .row .s{color:var(--ink2);font-size:8.5px}
+.ph .badge{font-size:8px;font-weight:600;color:var(--ok);background:var(--ok-bg);border-radius:99px;padding:1px 6px}
+.ph .btn{margin:7px 8px 0;border-radius:10px;background:var(--brand);color:var(--on-brand);text-align:center;font-weight:600;padding:7px;font-size:10.5px}
+.ph .link{color:var(--link);font-weight:600}
+.ph .tabs{margin-top:auto;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px 8px;background:var(--surface);border-top:1px solid var(--line);font-size:7.5px;color:var(--ink2)}
+.ph .tabs span{display:flex;flex-direction:column;align-items:center;gap:2px}.ph .tabs i{width:14px;height:14px;border-radius:4px;background:var(--line)}
+.ph .tabs .on{color:var(--link);font-weight:600}.ph .tabs .on i{background:var(--tint)}
+.ph .tabs .mid i{width:28px;height:28px;border-radius:50%;background:var(--brand);margin-top:-16px;box-shadow:0 0 0 3px var(--surface)}
+.ph.dk{--ok:#3DD68C;--ok-bg:rgba(61,214,140,.15);--warn:#F7B955}
+.ph{--ok:#06734F;--ok-bg:#E3F7EE;--warn:#8A5300;height:384px}
+</style></head><body>
+<h1>NexaPay: colour options</h1>
+<p class="l">Six colour combinations, each shown on the Home screen in light and dark. Green (paid), orange (waiting) and red (failed) stay the same in every option. Choose a number.</p>
+<div class="grid" id="g"></div>
+<script>
+const P = [
+ ['Noir & Champagne', 'Black and soft gold, like a premium metal card. Calm, luxurious, timeless.',
+  { bg:'#F6F5F2', surface:'#FFFFFF', ink:'#111114', ink2:'#6B6862', line:'#E7E4DE', brand:'#111114', 'on-brand':'#FFFFFF', link:'#8A6A2F', tint:'#F3EBDD', 'slab-a':'#26262A', 'slab-b':'#0B0B0D', 'slab-ink':'#FFFFFF', hl:'#D9B97A', bar:'rgba(217,185,122,.32)' },
+  { bg:'#0B0B0D', surface:'#18181B', ink:'#F4F2EE', ink2:'#A5A19A', line:'#2A2A2E', brand:'#D9B97A', 'on-brand':'#111114', link:'#D9B97A', tint:'#3A3124', 'slab-a':'#2A2A2F', 'slab-b':'#17171A', 'slab-ink':'#FFFFFF', hl:'#D9B97A', bar:'rgba(217,185,122,.3)' }],
+ ['Bleu nuit & Ciel', 'Deep navy with a bright sky blue: trustworthy, clear, the classic look of a modern bank app.',
+  { bg:'#F3F6FB', surface:'#FFFFFF', ink:'#0B1B33', ink2:'#5B6880', line:'#E1E7F0', brand:'#1546C8', 'on-brand':'#FFFFFF', link:'#1546C8', tint:'#E5EDFF', 'slab-a':'#13305F', 'slab-b':'#081430', 'slab-ink':'#FFFFFF', hl:'#6FD3FF', bar:'rgba(111,211,255,.3)' },
+  { bg:'#07101E', surface:'#101B2E', ink:'#EEF3FB', ink2:'#9AA8BE', line:'#1E2B42', brand:'#2B5FE8', 'on-brand':'#FFFFFF', link:'#7DB4FF', tint:'#16305E', 'slab-a':'#163463', 'slab-b':'#0C1A36', 'slab-ink':'#FFFFFF', hl:'#6FD3FF', bar:'rgba(111,211,255,.28)' }],
+ ['Bleu électrique', 'A bright, airy blue card on white: energetic and friendly, like a young payments app.',
+  { bg:'#F5F7FF', surface:'#FFFFFF', ink:'#0F1530', ink2:'#5D6484', line:'#E3E7F7', brand:'#2457F0', 'on-brand':'#FFFFFF', link:'#2457F0', tint:'#E4EBFF', 'slab-a':'#3B6BFF', 'slab-b':'#1D46D6', 'slab-ink':'#FFFFFF', hl:'#FFFFFF', bar:'rgba(255,255,255,.35)' },
+  { bg:'#0A0F22', surface:'#131A33', ink:'#EEF1FF', ink2:'#9CA4C6', line:'#222B4B', brand:'#2457F0', 'on-brand':'#FFFFFF', link:'#8AA8FF', tint:'#1C2C66', 'slab-a':'#2F5CF0', 'slab-b':'#1A3AB8', 'slab-ink':'#FFFFFF', hl:'#FFFFFF', bar:'rgba(255,255,255,.3)' }],
+ ['Pétrole & Sable', 'Deep teal-blue with warm sand: the sea and the desert, elegant and local.',
+  { bg:'#F4F6F5', surface:'#FFFFFF', ink:'#0B2224', ink2:'#566A6B', line:'#DFE6E5', brand:'#0E6E6B', 'on-brand':'#FFFFFF', link:'#0E6E6B', tint:'#DDF0EE', 'slab-a':'#125A5A', 'slab-b':'#082E2F', 'slab-ink':'#FFFFFF', hl:'#F1C894', bar:'rgba(241,200,148,.32)' },
+  { bg:'#071617', surface:'#0F2223', ink:'#EAF3F2', ink2:'#97AEAD', line:'#1C3536', brand:'#0E7C78', 'on-brand':'#FFFFFF', link:'#6FD1CA', tint:'#123E3D', 'slab-a':'#135556', 'slab-b':'#0B2E2F', 'slab-ink':'#FFFFFF', hl:'#F1C894', bar:'rgba(241,200,148,.3)' }],
+ ['Bordeaux & Rose doré', 'Wine red with rose gold on soft cream: warm, refined, a boutique feel.',
+  { bg:'#FAF6F4', surface:'#FFFFFF', ink:'#2A0E17', ink2:'#76616A', line:'#EEE3E0', brand:'#7A1F3D', 'on-brand':'#FFFFFF', link:'#7A1F3D', tint:'#F6E4E8', 'slab-a':'#6E1D37', 'slab-b':'#3A0F1D', 'slab-ink':'#FFFFFF', hl:'#F2B8A2', bar:'rgba(242,184,162,.32)' },
+  { bg:'#14080C', surface:'#21111A', ink:'#F8EEF0', ink2:'#B59AA3', line:'#3A2129', brand:'#9C2B50', 'on-brand':'#FFFFFF', link:'#F2B8A2', tint:'#4A1A2B', 'slab-a':'#5E1A31', 'slab-b':'#33101D', 'slab-ink':'#FFFFFF', hl:'#F2B8A2', bar:'rgba(242,184,162,.3)' }],
+ ['Chocolat & Crème', 'Dark chocolate brown with cream: rich and reassuring, like fine leather goods.',
+  { bg:'#F7F2EA', surface:'#FFFFFF', ink:'#24160F', ink2:'#76685D', line:'#ECE3D6', brand:'#4A2C21', 'on-brand':'#FFFFFF', link:'#7A4A33', tint:'#F1E5D5', 'slab-a':'#553427', 'slab-b':'#2B1912', 'slab-ink':'#FFFFFF', hl:'#F3E3C3', bar:'rgba(243,227,195,.3)' },
+  { bg:'#120C09', surface:'#1E1612', ink:'#F6EEE5', ink2:'#B0A194', line:'#33271F', brand:'#C9A27A', 'on-brand':'#24160F', link:'#E2C49F', tint:'#3D2C20', 'slab-a':'#4A2E22', 'slab-b':'#2A1A13', 'slab-ink':'#FFFFFF', hl:'#F3E3C3', bar:'rgba(243,227,195,.28)' }],
+];
+const vars = o => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';');
+const phone = (o, dark) => `<div class="ph${dark ? ' dk' : ''}" style="${vars(o)}">
+  <div class="top"><span class="logo">N</span>NexaPay<span class="bell"></span></div>
+  <div class="hi">Bonjour, Épicerie Amel</div>
+  <div class="slab"><div class="k">Reçu aujourd’hui</div><div class="v">2 000 <small>DZD</small></div>
+    <div class="bars">${[30, 20, 75, 45, 8, 4, 4].map((h, i) => `<i class="${i === 3 ? 't' : ''}" style="height:${h}%"></i>`).join('')}</div>
+    <div class="wk"><span>Cette semaine</span><b>7 500 DZD</b></div></div>
+  <div class="card wait"><b>Paiements en attente</b><div>8 400 DZD</div></div>
+  <div class="card row"><span class="m">Client sur place<div class="s">Paiement rapide, 17:36</div></span><b>800</b><span class="badge">Payé</span></div>
+  <div class="btn">Afficher le QR</div>
+  <div style="padding:5px 10px 0;font-size:9px" class="link">Voir tout l’historique</div>
+  <div class="tabs"><span class="on"><i></i>Accueil</span><span><i></i>Clients</span><span class="mid"><i></i>Encaisser</span><span><i></i>Produits</span><span><i></i>Chiffres</span></div></div>`;
+document.getElementById('g').innerHTML = P.map(([t, d, L, D], i) => `<div class="pal"><h2><span class="n">${i + 1}</span>${t}</h2><div class="d">${d}</div>
+  <div class="sw">${[L['slab-a'], L.brand, L.hl, L.bg, D.bg].map(c => `<span style="background:${c};color:${/^#(F|E|D)/i.test(c) ? '#333' : '#fff'}">${c}</span>`).join('')}</div>
+  <div class="phones">${phone(L, false)}${phone(D, true)}</div></div>`).join('');
+</script></body></html>
