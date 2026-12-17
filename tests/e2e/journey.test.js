@@ -26,12 +26,16 @@ async function run({ scenario, lang }) {
   await ctx.addInitScript(noVibrate
     ? () => { delete Navigator.prototype.vibrate; }
     : () => { Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value: () => { window.__vibrated = true; return true; } }); });
+  await ctx.addInitScript(() => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { const make = AC.prototype.createOscillator; AC.prototype.createOscillator = function () { window.__osc = (window.__osc || 0) + 1; return make.call(this); }; }
+  });
   const errors = [];
   const watch = (page, name) => {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
     page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message}`));
   };
-  const { pushRealtime } = await attachMocks(ctx, db);
+  const { pushRealtime, realtimeJoins, resetJoins } = await attachMocks(ctx, db);
 
   const page = await ctx.newPage(); watch(page, 'app');
   const shots = [];
@@ -40,6 +44,7 @@ async function run({ scenario, lang }) {
   const check = async (label, fn) => { try { await fn(); ok.push('PASS ' + label); } catch (e) { ok.push('FAIL ' + label + ' — ' + e.message.split('\n')[0]); } };
   const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
+  const osc = async (p = page) => p.evaluate(() => window.__osc || 0);
   const digitsAre = async (sel, d, timeout = 3000) => page.waitForFunction(([s, x]) => { const e = document.querySelector(s); return !!e && e.textContent.replace(/\D/g, '') === x; }, [sel, d], { timeout })
     .catch(async () => { throw new Error(sel + ' = ' + JSON.stringify(await page.evaluate(s => (document.querySelector(s) || {}).textContent, sel))); });
   const amountIs = async re => { const v = await page.inputValue('#d-amount'); if (!re.test(v)) throw new Error('amount ' + JSON.stringify(v)); };
@@ -211,6 +216,20 @@ async function run({ scenario, lang }) {
     await expectText('.modal h2', /Notifications/);
     await page.click('[data-act="close-sheet"]'); await page.waitForSelector('#overlay', { state: 'detached' });
   });
+  if (FR) await check('sheet slides away when closed', async () => {
+    await page.click('#notif-btn'); await page.waitForSelector('.modal');
+    await page.click('[data-act="close-sheet"]');
+    if (!(await page.locator('.overlay.closing').count())) throw new Error('no closing animation');
+    await page.waitForTimeout(400);
+    if (await page.locator('.overlay').count()) throw new Error('sheet still there');
+  });
+  await check('no animation on a live refresh', async () => {
+    await page.waitForTimeout(600);
+    const o = db.orders.find(x => x.status === 'pending' && x.kind === 'invoice');
+    pushRealtime('orders', 'UPDATE', Object.assign({}, o, { description: 'mis à jour' }));
+    await page.waitForTimeout(150);
+    if (await page.evaluate(() => document.querySelector('#view').classList.contains('enter'))) throw new Error('entered again');
+  });
   await check('home: no overflow', noOverflow);
   await check('home: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('home: every button has an icon', async () => { const s = await iconless(); if (s.length) throw new Error(s.join(' | ')); });
@@ -262,6 +281,12 @@ async function run({ scenario, lang }) {
   });
   await shot('home');
   await check('home: see all history', async () => { await go('#view .see-all', '#sales'); await go('#tabs a[href="#home"]', '#home'); });
+  await check('a reload starts the app once (one live channel)', async () => {
+    resetJoins();
+    await page.reload(); await page.waitForSelector('.money .money-v', { timeout: 6000 });
+    await page.waitForTimeout(1000);
+    if (realtimeJoins() !== 1) throw new Error('live channel joined ' + realtimeJoins() + ' times');
+  });
   await check('count-up survives a live update', async () => {
     await page.reload(); await page.waitForSelector('.money .money-v', { timeout: 6000 });
     const base = db.orders.find(o => o.status === 'paid' && o.kind === 'quick');
@@ -363,6 +388,7 @@ async function run({ scenario, lang }) {
 
   // ---- customer scans: pay.html on a second phone
   const code = await page.locator('[data-act="copy"]').first().getAttribute('data-url');
+  const oscBeforePaid = await osc();
   const cust = await ctx.newPage(); watch(cust, 'pay');
   await cust.goto(code.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`));
   await cust.waitForSelector('#b-pay');
@@ -409,6 +435,10 @@ async function run({ scenario, lang }) {
     const r = await page.evaluate(() => { const pth = document.querySelector('.paid-screen .check path'); return { vib: window.__vibrated === true, anim: pth ? getComputedStyle(pth).animationName : 'no check path' }; });
     if (FR && (!r.vib || r.anim === 'none')) throw new Error(JSON.stringify(r));
     if (!FR && errors.some(e => e.includes('pageerror'))) throw new Error(errors.join(' | '));
+  });
+  await check('paid moment plays the chime', async () => {
+    await page.waitForTimeout(200);
+    const n = await osc() - oscBeforePaid; if (n < 3) throw new Error('tones: ' + n);
   });
   if (!FR) {
     await check('reduced motion', async () => {
@@ -545,6 +575,7 @@ async function run({ scenario, lang }) {
     const r = await page.evaluate(() => { const h = document.querySelector('#view .day-head'); return { sw: h.scrollWidth, cw: h.clientWidth }; });
     if (r.sw > r.cw + 1) throw new Error(JSON.stringify(r));
   });
+  const oscBeforeToast = await osc();
   await check('no takeover for another order', async () => {
     const o = db.orders.find(x => x.status === 'pending' && x.kind === 'order');
     Object.assign(o, { status: 'paid', method: 'card_simulation', resolved_at: new Date().toISOString() });
@@ -554,6 +585,12 @@ async function run({ scenario, lang }) {
     await page.waitForSelector(`.toast:has-text("${o.ref_no}")`, { timeout: 4000 });
     if (await page.locator('.paid-screen').count()) throw new Error('full-screen takeover');
     if (!(await page.evaluate(() => location.hash === '#sales'))) throw new Error('left the history');
+  });
+  await check('notification plays a sound', async () => { const n = await osc() - oscBeforeToast; if (n < 1) throw new Error('tones: ' + n); });
+  await check('bell rings on a new notification', async () => {
+    pushRealtime('notifications', 'INSERT', { id: crypto.randomUUID(), merchant_id: db.profiles[0].id, type: 'opened', order_id: null, product_id: null,
+      data: { ref: 'CMD-0001', customer: 'Nadia' }, read_at: null, created_at: new Date().toISOString() });
+    await page.waitForSelector('#notif-btn.ring', { timeout: 3000 });
   });
   await check('long amount fits on QR', async () => {
     await go('#tabs a[href="#new"]', '#new');
@@ -613,6 +650,33 @@ async function run({ scenario, lang }) {
   await shot('more-dark');
   await page.click('[data-act="theme"][data-v="light"]');
   await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
+  await check('sound off is silent', async () => {
+    await page.click('[data-act="sound"]');
+    if (await page.getAttribute('[data-act="sound"]', 'aria-checked') !== 'false') throw new Error('switch did not turn off');
+    const n0 = await osc();
+    pushRealtime('notifications', 'INSERT', { id: crypto.randomUUID(), merchant_id: db.profiles[0].id, type: 'paid', order_id: null, product_id: null,
+      data: { ref: 'CMD-0002', amount: 900, customer: 'Karim' }, read_at: null, created_at: new Date().toISOString() });
+    await page.waitForSelector('.toast:has-text("CMD-0002")', { timeout: 4000 });
+    const n = await osc() - n0;
+    await page.click('[data-act="sound"]');
+    if (n) throw new Error('tones while off: ' + n);
+  });
+  if (FR) await check('no sound before the first tap', async () => {
+    const p2 = await ctx.newPage(); watch(p2, 'app2');
+    await p2.goto(`http://localhost:${PORT}/index.html#home`);
+    await p2.waitForSelector('#notif-btn', { timeout: 6000 });
+    const before = await p2.evaluate(() => (document.querySelector('#notif-btn .count') || {}).textContent || '0');
+    for (let i = 0; i < 30; i++) {
+      pushRealtime('notifications', 'INSERT', { id: 'nosound-' + i, merchant_id: db.profiles[0].id, type: 'paid', order_id: null, product_id: null,
+        data: { ref: 'CMD-0003', amount: 700, customer: 'Sofiane' }, read_at: null, created_at: new Date().toISOString() });
+      if (await p2.locator('.toast').count()) break;
+      await p2.waitForTimeout(150);
+    }
+    await p2.waitForSelector('.toast', { timeout: 3000 });
+    const r = await p2.evaluate(() => ({ osc: window.__osc || 0, count: (document.querySelector('#notif-btn .count') || {}).textContent || '0' }));
+    await p2.close();
+    if (r.osc || r.count === before) throw new Error(JSON.stringify(Object.assign(r, { before })));
+  });
   await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('plus: tiles 2 per row', async () => {
     const r = await page.$$eval('nav.tiles .tile', ts => ts.map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
@@ -630,6 +694,10 @@ async function run({ scenario, lang }) {
   await page.click('[data-act="close-sheet"]');
   // stock and clients are tabs now: no back button on them
   await go('#tabs a[href="#stock"]', '#stock');
+  await check(FR ? 'screen change animates' : 'reduced motion: screen change does not move', async () => {
+    const r = await page.evaluate(() => ({ enter: document.querySelector('#view').classList.contains('enter'), anim: getComputedStyle(document.querySelector('#view > *')).animationName }));
+    if (FR ? !(r.enter && r.anim !== 'none') : r.anim !== 'none') throw new Error(JSON.stringify(r));
+  });
   await check('stock tab', async () => { await expectText('#view', /Huile/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
   await check('stock: no overflow', noOverflow);
   await shot('stock');

@@ -119,6 +119,7 @@ function jwt() {
 /* Routes the CDN, Supabase REST/RPC/Auth and the Realtime websocket of one browser context to the in-memory db. */
 async function attachMocks(ctx, db) {
   const sockets = [];
+  let joins = 0; // how many times the app joined its own live channel (realtime:nx-…)
   const user = () => ({ id: UID, aud: 'authenticated', role: 'authenticated', email: 'marchand@example.invalid', app_metadata: { provider: 'email' }, user_metadata: { shop_name: 'Épicerie Amel' }, created_at: '2026-01-01T00:00:00Z' });
   const session = () => ({ access_token: jwt(), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r' + Math.random(), user: user() });
   const pushRealtime = (table, type, record) => {
@@ -145,6 +146,7 @@ async function attachMocks(ctx, db) {
       const m = JSON.parse(String(raw));
       const reply = (payload = { status: 'ok', response: {} }) => ws.send(JSON.stringify({ topic: m.topic, event: 'phx_reply', payload, ref: m.ref, join_ref: m.join_ref }));
       if (m.event === 'phx_join') {
+        if (String(m.topic).startsWith('realtime:nx-')) joins++;
         const bindings = (m.payload.config && m.payload.config.postgres_changes) || [];
         s.channels = s.channels.filter(c => c.topic !== m.topic).concat([{ topic: m.topic, bindings }]);
         reply({ status: 'ok', response: { postgres_changes: bindings.map((b, i) => Object.assign({}, b, { id: i + 1 })) } });
@@ -240,7 +242,7 @@ async function attachMocks(ctx, db) {
     return json({ message: 'mock: unhandled ' + m + ' ' + p }, 404);
   });
 
-  return { pushRealtime };
+  return { pushRealtime, realtimeJoins: () => joins, resetJoins: () => { joins = 0; } };
 }
 
 module.exports = { UID, makeDb, attachMocks };

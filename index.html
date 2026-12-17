@@ -544,6 +544,35 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
 .tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
 
+/* ---------- v7: motion that answers an action: a new screen rises in, sheets slide, the bell rings, the paid check bursts ---------- */
+.view.enter>*{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.view.enter .week .bar{animation:bar-grow .7s .08s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bar-grow{from{transform:scaleY(0)}}
+.modal{animation:sheet-up .32s cubic-bezier(.2,.9,.3,1.04) both}
+@keyframes sheet-up{from{transform:translateY(48px);opacity:.3}}
+.overlay.closing{animation:fade-out .2s ease forwards;pointer-events:none}
+.overlay.closing .modal{animation:sheet-down .22s cubic-bezier(.4,0,1,1) forwards}
+@keyframes fade-out{to{opacity:0}}
+@keyframes sheet-down{to{transform:translateY(56px);opacity:0}}
+.toast{animation:toast-in .32s cubic-bezier(.2,.9,.3,1.1) both}
+.toast.out{animation:toast-out .24s ease forwards}
+@keyframes toast-in{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes toast-out{to{opacity:0;transform:translateY(10px) scale(.98)}}
+#notif-btn svg{transform-origin:50% 12%}
+#notif-btn.ring svg{animation:bell-ring .8s ease}
+#notif-btn.ring .count{animation:pop-in .3s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes bell-ring{15%{transform:rotate(16deg)}30%{transform:rotate(-13deg)}45%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.icon-btn,.more-btn,.tile,.row,.btn,.opts-btn,.wait-card,.see-all{transition:transform .12s ease,background-color .15s ease}
+.icon-btn:active,.more-btn:active{transform:scale(.94)}
+.wait-card:active,.tile:active{transform:scale(.985)}
+.btn:active{transform:scale(.97)}
+.sparks{position:absolute;inset:0;pointer-events:none}
+.sparks i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--mint);opacity:0;
+  animation:spark .85s .28s cubic-bezier(.2,.8,.2,1) both}
+.sparks i:nth-child(even){width:6px;height:6px;margin:-3px;background:#fff}
+@keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-30px) scale(.4)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-92px) scale(1)}}
+
 /* ---------- v7: Encaisser: the amount on the phone's own keyboard, products as an even grid ---------- */
 .amt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
 .amt-top>.label{margin:0}
@@ -1375,7 +1404,11 @@ function openSheet(html, { onClose, label } = {}) {
 }
 function closeSheet(silent) {
   const ov = $('#overlay');
-  if (ov) ov.remove();
+  if (ov) {
+    ov.removeAttribute('id'); // gone at once for the app; the drawing slides away
+    if (silent || reduceMotion()) ov.remove();
+    else { ov.classList.add('closing'); setTimeout(() => ov.remove(), 220); }
+  }
   const hook = sheetCloseHook;
   sheetCloseHook = null;
   if (hook && !silent) hook();
@@ -1399,7 +1432,7 @@ function toast(title, body, opts = {}) {
   el.addEventListener('click', () => { el.remove(); if (opts.go) location.hash = opts.go; });
   box.appendChild(el);
   while (box.children.length > 3) box.firstChild.remove();
-  setTimeout(() => el.remove(), opts.ms || 4200);
+  setTimeout(() => { if (!el.isConnected) return; el.classList.add('out'); setTimeout(() => el.remove(), 240); }, opts.ms || 4200);
 }
 function errMsg(e) {
   const m = (e && (e.message || e.error_description || e.msg)) || String(e || '');
@@ -1409,6 +1442,40 @@ function errMsg(e) {
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return t('common.offline');
   return t('common.error', { m });
 }
+/* ---------- sounds: short tones made in the browser (Web Audio). The engine starts at the first tap or key,
+   as browsers require; before that, and when "Sons" is off, nothing plays. ---------- */
+const SFX = (() => {
+  let ac = null;
+  const unlock = () => {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { ac = new AC(); if (ac.state === 'suspended') ac.resume(); } catch (_) { ac = null; }
+  };
+  ['click', 'keydown', 'touchend'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+  const tone = (f0, at, dur, gain, type = 'sine', f1) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(f0, t0);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  };
+  const SOUNDS = {
+    paid: () => [1046.5, 1318.5, 1568].forEach((f, i) => { tone(f, i * 0.09, 0.5, 0.16); tone(f * 2, i * 0.09, 0.3, 0.035, 'triangle'); }), // C6 E6 G6, rising
+    ping: () => { tone(1318.5, 0, 0.35, 0.12); tone(987.8, 0.12, 0.45, 0.1); },
+    pop: () => tone(600, 0, 0.08, 0.12, 'sine', 900),
+    error: () => { tone(330, 0, 0.25, 0.12, 'triangle'); tone(247, 0.14, 0.35, 0.12, 'triangle'); },
+  };
+  return {
+    play(name) {
+      if (!ac || S.sound === false || !SOUNDS[name]) return;
+      try { if (ac.state === 'suspended') ac.resume(); if (ac.state === 'running') SOUNDS[name](); } catch (_) { /* no sound */ }
+    },
+  };
+})();
 function haptic() { try { navigator.vibrate && navigator.vibrate(40); } catch (_) { /* unsupported */ } }
 
 /* seeded random numbers for the (fictional, reproducible) demo data */
@@ -2111,7 +2178,7 @@ function paidScreen(o, celebrate) {
   return `<section class="paid-screen${celebrate ? ' celebrate' : ''}" role="status">
     ${qrTop(o)}
     <div class="paid-body">
-      <div class="check" aria-hidden="true"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M28 50l14 13 27-28"/></svg></div>
+      <div class="check" aria-hidden="true">${celebrate ? `<span class="sparks">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<i style="--a:${a}deg"></i>`).join('')}</span>` : ''}<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="46"/><path d="M28 50l14 13 27-28"/></svg></div>
       <h1>${T(verified ? 'paid.title' : 'qr.paidDecl')}</h1>
       <div class="paid-amount fig fit">${esc(money(o.amount))}</div>
       <p class="paid-who">${who && verified ? T('qr.paidBy', { name: who }) : verified ? T('proof.verifiedLine') : T('proof.declaredLine', { m: methodTxt(o) })}</p>
@@ -2136,7 +2203,7 @@ VIEWS.qr = id => {
   const o = byId(S.orders, id);
   if (!o) return `${qrTop(null)}<p class="lead mt24">${T('od.notFound')}</p>`;
   if (o.status === 'paid') {
-    if (S.celebrate === o.id) { S.celebrate = null; S.celebrating = o.id; haptic(); }
+    if (S.celebrate === o.id) { S.celebrate = null; S.celebrating = o.id; haptic(); SFX.play('paid'); }
     return paidScreen(o, S.celebrating === o.id);
   }
   return o.status === 'pending' ? qrScreen(o) : closedScreen(o);
@@ -2781,6 +2848,7 @@ function subscribe() {
         const n = notifText(pl.new);
         toast(n.title, n.body, { icon: n.icon, go: n.go });
         haptic();
+        SFX.play(pl.new.type === 'paid' ? 'paid' : pl.new.type === 'failed' ? 'error' : 'ping');
       }
       softRender();
     })
@@ -2851,6 +2919,7 @@ async function createOrder() {
   upsertLocal(S.orders, data, true);
   if (sel) refreshProducts();
   S.draft = null;
+  SFX.play('pop');
   location.hash = '#qr/' + data.id;
 }
 async function refreshProducts() {
@@ -2895,7 +2964,7 @@ function openMarkPaid(id) {
     const here = location.hash === '#qr/' + o.id;
     if (here) S.celebrate = o.id; // the green paid screen says it, with a vibration
     closeSheet(true); render();
-    if (!here) { haptic(); toast(t('mp.done'), o.ref_no + ' · ' + t('method.' + m), { icon: 'check' }); }
+    if (!here) { haptic(); SFX.play('paid'); toast(t('mp.done'), o.ref_no + ' · ' + t('method.' + m), { icon: 'check' }); }
   });
 }
 function duplicate(id) {
@@ -3548,6 +3617,11 @@ const TAB_OF = { home: 'home', clients: 'clients', client: 'clients', new: 'new'
 function paintHeader() {
   const unread = S.notifs.filter(n => !n.read_at).length;
   const nb = $('#notif-btn');
+  if (nb && S.lastUnread != null && unread > S.lastUnread) {
+    nb.classList.remove('ring'); void nb.offsetWidth; nb.classList.add('ring');
+    clearTimeout(paintHeader.t); paintHeader.t = setTimeout(() => nb.classList.remove('ring'), 900);
+  }
+  S.lastUnread = unread;
   if (nb) {
     nb.setAttribute('aria-label', t('nt.title') + (unread ? ', ' + t('a11y.unread', { n: unread }) : ''));
     nb.innerHTML = ic('bell', 22, 2) + (unread ? `<span class="count" aria-hidden="true">${unread > 9 ? '9+' : unread}</span>` : '');
@@ -3576,7 +3650,11 @@ function render() {
   else if (!S.profile.type) { $('#view').className = 'view'; $('#view').innerHTML = typeView(); $('#view')._html = null; $('#tabs').innerHTML = ''; $('#tabs')._key = ''; paintHeader(); return; }
   else {
     const y = S.lastRoute === location.hash ? window.scrollY : 0;
-    $('#view').className = 'view ' + r.name;
+    if (S.lastRoute !== location.hash) {
+      S.enterUntil = Date.now() + 450;
+      clearTimeout(S.enterT); S.enterT = setTimeout(() => { const vw = $('#view'); if (vw) vw.classList.remove('enter'); }, 470);
+    }
+    $('#view').className = 'view ' + r.name + (Date.now() < (S.enterUntil || 0) ? ' enter' : '');
     if (r.name === 'home' && S.lastRoute !== location.hash) S.heroShown = 0;
     const v = $('#view'), html = VIEWS[r.name](r.arg);
     if (v._html !== html || v._hash !== location.hash) {
@@ -3819,9 +3897,15 @@ if (!sb) {
   document.getElementById('app').innerHTML = `<div class="auth"><div class="inline-alert bad">${ic('alert', 18, 2)}<span>${T('common.offline')}</span></div></div>`;
 } else {
   render();
+  // A stored session arrives twice on load (SIGNED_IN from the session recovery, then INITIAL_SESSION), before start() has
+  // run: starting once per user keeps a single live channel (two starts raced, and live payments could be missed).
+  let startedFor; // the user id the app was last started for; undefined before the first start
   sb.auth.onAuthStateChange((ev, session) => {
-    const id = session && session.user && session.user.id;
-    if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_OUT' || (ev === 'SIGNED_IN' && id !== (S.user && S.user.id))) setTimeout(() => start(session), 0);
+    if (ev !== 'INITIAL_SESSION' && ev !== 'SIGNED_IN' && ev !== 'SIGNED_OUT') return;
+    const id = (session && session.user && session.user.id) || null;
+    if (id === startedFor) return;
+    startedFor = id;
+    setTimeout(() => start(session), 0);
   });
 }
 
