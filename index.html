@@ -549,6 +549,33 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
 .tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
 
+/* ---------- v7: Home: the indigo money slab (a faint eight-point star, as in Maghreb tile work), the week as 7 bars with today in mint ---------- */
+.hello-row{margin:2px 0 0}
+.hello{font-size:24px;margin:2px 0 0;line-height:1.2}
+.hello-date{margin:2px 0 0;color:var(--ink-2);font-size:15px}
+.fcur{font-size:max(.42em,13px);font-weight:500;letter-spacing:0;opacity:.72;font-variation-settings:"HEXP" 0}
+.fsp{font-size:.42em}
+.money{position:relative;overflow:hidden;border-radius:var(--r-hero);padding:20px 20px 16px;margin-top:14px;color:#fff;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='white' stroke-opacity='.055' stroke-width='1'%3E%3Crect x='11' y='11' width='14' height='14'/%3E%3Crect x='11' y='11' width='14' height='14' transform='rotate%2845 18 18%29'/%3E%3C/g%3E%3C/svg%3E") repeat,linear-gradient(180deg,var(--indigo-2),var(--indigo));box-shadow:0 18px 40px rgba(28,24,71,.26)}
+[data-theme="dark"] .money{box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 40px rgba(0,0,0,.45)}
+.money-v{font-size:48px;line-height:1.08;margin-top:6px;letter-spacing:-.02em}
+.week{margin-top:12px}
+.week .track{fill:rgba(255,255,255,.06)}
+.week .bar{fill:rgba(190,182,255,.5)}
+.week .bar.today{fill:var(--mint);filter:drop-shadow(0 0 10px rgba(139,239,196,.5))}
+.week text{font:600 13px var(--font);fill:#A9A3DC;text-anchor:middle}
+.week text.today{fill:#fff}
+.week text.today-v{font-weight:700;fill:var(--mint)}
+.week-delta{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;font-size:14px;font-weight:600;border-radius:var(--r-full);padding:5px 12px 5px 9px;background:rgba(255,255,255,.08)}
+.week-delta.up{color:var(--mint)}.week-delta.down{color:#FFB4AC}.week-delta.flat{color:var(--on-indigo)}
+.view.home .wait-card{margin-bottom:0}
+.recent{margin-top:12px;padding:16px 16px 0}
+.recent h2{font-size:17px}
+.recent-list{margin-top:4px}
+.recent-list .row:first-child{border-top:0}
+.see-all{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0 -16px;border-top:1px solid var(--line-2);color:var(--link);font-weight:600;text-decoration:none}
+.recent-empty{padding:0 0 16px;margin:6px 0 0}
+
 /* ---------- v7: bell + Plus on top, five tabs with a raised middle button, settings ---------- */
 .top{gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 16px}
 .icon-btn.bell{background:var(--surface);box-shadow:var(--sh-card);color:var(--ink)}
@@ -637,6 +664,9 @@ const DICT = {
   'home.seeAdvice': ['Voir les conseils', 'See advice'], 'home.newSale': ['Nouvel encaissement', 'Get paid again'],
   'home.moneyAria': ['Argent reçu', 'Money received'], 'home.today': ['Reçu aujourd’hui', 'Received today'], 'home.week': ['Cette semaine : {a}', 'This week: {a}'],
   'home.byDay': ['Encaissé chaque jour cette semaine', 'Received each day this week'], 'home.weekL': ['Cette semaine', 'This week'],
+  'home.recent': ['Derniers paiements', 'Latest payments'], 'home.seeAll': ['Voir tout l’historique', 'See all history'],
+  'home.vsUp': ['{p} de plus que la semaine dernière', '{p} more than last week'], 'home.vsDown': ['{p} de moins que la semaine dernière', '{p} less than last week'],
+  'home.vsFlat': ['Comme la semaine dernière', 'Same as last week'],
   'home.firstTip': ['Pas encore de paiement. Touchez « Encaisser » pour commencer.', 'No payments yet. Tap “Get paid” to start.'],
   'home.waiting': ['Paiements en attente', 'Payments waiting'], 'home.waitN': [['{n} paiement', '{n} paiements'], ['{n} payment', '{n} payments']],
   'home.waitNone': ['Aucun paiement en attente.', 'No payments waiting.'], 'home.waitSee': ['Voir', 'See'],
@@ -1285,7 +1315,7 @@ const S = {
   user: null, profile: { name: '', city: '', activity: '', type: null }, products: [], customers: [], orders: [], notifs: [], reports: [],
   loaded: false, booting: true, ver: 0,
   draft: null, salesFilter: 'all', salesQ: '', clientFilter: 'all', clientQ: '', anPeriod: 30, tables: {},
-  stale: false, authMode: 'login', theme: 'auto', sound: true,
+  stale: false, authMode: 'login', theme: 'auto', sound: true, heroShown: null,
 };
 /* ---------- theme: light, dark, or auto (follows the phone); the <head> script already applied it before the first paint ---------- */
 const THEMES = ['light', 'dark', 'auto'];
@@ -1787,41 +1817,81 @@ function weekBars(now = Date.now()) {
     return { day, label: fDate(day, { weekday: 'narrow' }), v, today: +day === +d0, future: +day > +d0 };
   });
 }
+/* a money figure with the currency set smaller, in the locale's order ("2 000 DZD", "DZD 2,000") */
+function moneyParts(n) {
+  return new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'DZD', maximumFractionDigits: 0, minimumFractionDigits: 0 })
+    .formatToParts(Math.round(Number(n) || 0)).map(p => (p.type === 'currency' ? `<small class="fcur">${esc(p.value)}</small>`
+      : p.type === 'literal' && /^\s+$/.test(p.value) ? `<small class="fsp">${esc(p.value)}</small>` : esc(p.value))).join('');
+}
+const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* the Home figure counts up to its value: from zero when Home opens, from what it showed when a payment arrives */
+function countUp(el, to) {
+  cancelAnimationFrame(countUp.raf);
+  const from = S.heroShown == null ? to : S.heroShown;
+  const done = () => { S.heroShown = to; el.innerHTML = moneyParts(to); fitFigure(el, 28); };
+  if (from === to || reduceMotion()) return done();
+  const t0 = performance.now(), ms = 750;
+  const step = now => {
+    if (!el.isConnected) return;
+    const k = Math.min(1, (now - t0) / ms);
+    if (k >= 1) return done();
+    S.heroShown = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    el.innerHTML = moneyParts(S.heroShown);
+    countUp.raf = requestAnimationFrame(step);
+  };
+  countUp.raf = requestAnimationFrame(step);
+}
+/* last week, Monday up to the same moment as now: a fair comparison with this week so far */
+function lastWeekSoFar(now = Date.now()) {
+  const mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  const from = +mon - 7 * DAY, to = now - 7 * DAY;
+  return sum(S.orders.filter(o => o.status === 'paid' && whenPaid(o) >= from && whenPaid(o) < to), amt);
+}
 function moneyCard() {
-  const bars = weekBars(), today = bars.find(b => b.today).v, week = sum(bars, b => b.v);
-  const max = Math.max(1, ...bars.map(b => b.v)), H = 60, base = 66, slot = 42;
+  const now = Date.now(), bars = weekBars(now), today = bars.find(b => b.today).v, week = sum(bars, b => b.v);
+  const max = Math.max(1, ...bars.map(b => b.v)), H = 58, base = 84, slot = 42, bw = 26;
   const cols = bars.map((b, i) => {
-    const h = b.future ? 0 : b.v ? Math.max(6, Math.round((b.v / max) * H)) : 3, x = i * slot + 10;
-    return `<g><title>${esc(fDate(b.day, { weekday: 'long' }))} ${esc(money(b.v))}</title>`
-      + `<rect class="track" x="${x}" y="${base - H}" width="22" height="${H}" rx="6"/>`
-      + `<rect class="bar${b.today ? ' today' : ''}" x="${x}" y="${base - h}" width="22" height="${h}" rx="${Math.min(6, h / 2)}"/>`
-      + `<text${b.today ? ' class="today"' : ''} x="${x + 11}" y="${base + 20}">${esc(b.label)}</text></g>`;
+    const h = b.future ? 0 : b.v ? Math.max(8, Math.round((b.v / max) * H)) : 4, x = i * slot + (slot - bw) / 2;
+    return `<g><title>${esc(fDate(b.day, { weekday: 'long' }))} : ${esc(money(b.v))}</title>`
+      + `<rect class="track" x="${x}" y="${base - H}" width="${bw}" height="${H}" rx="9"/>`
+      + `<rect class="bar${b.today ? ' today' : ''}" x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="${Math.min(9, h / 2)}"/>`
+      + (b.today ? `<text class="today-v" x="${x + bw / 2}" y="${base - Math.max(h, 4) - 9}">${esc(b.v >= 10000 ? moneyK(b.v) : nf(Math.round(b.v)))}</text>` : '')
+      + `<text class="day${b.today ? ' today' : ''}" x="${x + bw / 2}" y="${base + 22}">${esc(b.label)}</text></g>`;
   }).join('');
   const desc = bars.map(b => `${fDate(b.day, { weekday: 'long' })} ${money(b.v)}`).join(', ');
+  const lw = lastWeekSoFar(now), d = lw > 0 ? (week - lw) / lw : null, flat = d != null && Math.abs(d) < 0.03;
+  const delta = d == null ? '' : `<p class="week-delta ${flat ? 'flat' : d > 0 ? 'up' : 'down'}">${ic(flat ? 'check' : d > 0 ? 'up' : 'down', 16, 2.4)}${T(flat ? 'home.vsFlat' : d > 0 ? 'home.vsUp' : 'home.vsDown', { p: pct(Math.abs(d)) })}</p>`;
   return `<section class="money" aria-label="${T('home.moneyAria')}">
     <div class="money-k">${ic('check', 18, 2.4)}${T('home.today')}</div>
-    <div class="money-v fig fit">${esc(money(today))}</div>
-    <svg class="week" viewBox="0 0 294 92" role="img" aria-labelledby="wk-t wk-d"><title id="wk-t">${T('home.byDay')}</title><desc id="wk-d">${esc(desc)}</desc>${cols}</svg>
-    <div class="money-week"><span>${T('home.weekL')}</span><b class="fig week-total">${esc(money(week))}</b></div>
-    ${S.orders.some(o => o.status === 'paid') ? '' : `<p class="money-tip">${T('home.firstTip')}</p>`}
+    <div class="money-v fig fit" data-min="28" data-v="${Math.round(today)}">${moneyParts(S.heroShown == null ? today : S.heroShown)}</div>
+    <svg class="week" viewBox="0 0 294 112" role="img" aria-labelledby="wk-t wk-d"><title id="wk-t">${T('home.byDay')}</title><desc id="wk-d">${esc(desc)}</desc>${cols}</svg>
+    <div class="money-week"><span>${T('home.weekL')}</span><b class="fig week-total">${moneyParts(week)}</b></div>
+    ${delta}
   </section>`;
 }
 function waitCard() {
   const now = Date.now(), wait = S.orders.filter(o => o.status === 'pending'), late = wait.filter(o => isLate(o, now)).length;
   return `<a class="wait-card card${wait.length ? '' : ' none'}" href="#sales" data-act="go-sales" data-f="pending">
     <div class="wait-k">${ic('clock', 18, 2.2)}<span>${T('home.waiting')}</span><span class="grow"></span>${wait.length ? `<span class="wait-go">${T('home.waitSee')}${ic('chevR', 18, 2)}</span>` : ''}</div>
-    ${wait.length ? `<div class="wait-v fig fit">${esc(money(sum(wait, amt)))}</div>
+    ${wait.length ? `<div class="wait-v fig fit">${moneyParts(sum(wait, amt))}</div>
     <div class="wait-s"><span>${T('home.waitN', { n: wait.length })}</span>${late ? `<span class="tag-late">${ic('alert', 15, 2.2)}${T('home.late', { n: late })}</span>` : ''}</div>`
     : `<div class="wait-s">${T('home.waitNone')}</div>`}
   </a>`;
 }
+/* the three latest payments, whatever their state, newest first */
+function recentCard() {
+  const list = S.orders.slice().sort((a, b) => eventTime(b) - eventTime(a)).slice(0, 3);
+  return `<section class="recent card" aria-labelledby="rc-t"><h2 id="rc-t">${T('home.recent')}</h2>
+    ${list.length ? `<div class="recent-list">${list.map(orderRow).join('')}</div><a class="see-all" href="#sales">${ic('sales', 18, 2)}<span>${T('home.seeAll')}</span>${ic('chevR', 18, 2)}</a>`
+    : `<p class="cap recent-empty">${T('home.firstTip')}</p>`}
+  </section>`;
+}
 VIEWS.home = () => {
-  const name = S.profile.name || '';
-  return `<h1 class="hello">${T('home.hello')}${name ? ', ' + esc(name) : ''}</h1>
+  const name = S.profile.name || '', day = fDate(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' });
+  return `<div class="hello-row"><h1 class="hello">${T('home.hello')}${name ? ', ' + esc(name) : ''}</h1><p class="hello-date">${esc(day[0].toUpperCase() + day.slice(1))}</p></div>
   ${moneyCard()}
   ${waitCard()}
-  <a class="getpaid" href="#new" data-act="new-charge">${ic('qr', 30, 2.2)}${T('nav.new')}</a>
-  <p class="getpaid-hint">${T('home.btnHint')}</p>`;
+  ${recentCard()}`;
 };
 
 /* the weekly summary that used to sit on the home screen now opens "Mes chiffres" */
@@ -3492,8 +3562,12 @@ function render() {
   else {
     const y = S.lastRoute === location.hash ? window.scrollY : 0;
     $('#view').className = 'view ' + r.name;
+    if (r.name === 'home' && S.lastRoute !== location.hash) S.heroShown = 0;
     const v = $('#view'), html = VIEWS[r.name](r.arg);
-    if (v._html !== html || v._hash !== location.hash) { v.innerHTML = html; fitAll(v); $$('.chips, .pchips', v).forEach(railFade); }
+    if (v._html !== html || v._hash !== location.hash) {
+      v.innerHTML = html; fitAll(v); $$('.chips, .pchips', v).forEach(railFade);
+      const mv = $('.money-v', v); if (mv) countUp(mv, Number(mv.dataset.v) || 0);
+    }
     v._html = html; v._hash = location.hash;
     if (S.lastRoute !== location.hash) window.scrollTo(0, 0); else window.scrollTo(0, y);
     S.lastRoute = location.hash;
@@ -3715,7 +3789,7 @@ async function start(session) {
   if (sb) await sb.removeAllChannels();
   S.user = session ? session.user : null;
   Object.assign(S, { loaded: false, products: [], customers: [], orders: [], notifs: [], reports: [], draft: null, celebrate: null, celebrating: null, introDone: false, lastRoute: null, ptype: null,
-    profile: { name: '', city: '', activity: '', type: null }, salesFilter: 'all', clientFilter: 'all', income: null, incMonths: 12, incLoading: false, incErr: '' });
+    profile: { name: '', city: '', activity: '', type: null }, salesFilter: 'all', clientFilter: 'all', income: null, heroShown: null, incMonths: 12, incLoading: false, incErr: '' });
   S.booting = false;
   $('#app').innerHTML = '';
   render();

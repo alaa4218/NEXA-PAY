@@ -41,6 +41,8 @@ async function run({ scenario, lang }) {
   const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
   const keys = async ks => { for (const k of ks) await page.click(`.keypad [data-k="${k}"]`, { timeout: 4000 }); };
+  const digitsAre = async (sel, d, timeout = 3000) => page.waitForFunction(([s, x]) => { const e = document.querySelector(s); return !!e && e.textContent.replace(/\D/g, '') === x; }, [sel, d], { timeout })
+    .catch(async () => { throw new Error(sel + ' = ' + JSON.stringify(await page.evaluate(s => (document.querySelector(s) || {}).textContent, sel))); });
   const amountIs = async re => { const v = await page.inputValue('#d-amount'); if (!re.test(v)) throw new Error('amount ' + JSON.stringify(v)); };
   // an empty screen: a drawing, a title, one sentence, and a button (with its icon) saying what to do
   const drawnEmpty = async () => {
@@ -88,22 +90,17 @@ async function run({ scenario, lang }) {
     await check('new account: business type picker', async () => { await page.waitForSelector('[data-act="pick-type"], [data-act="set-type"]', { timeout: 6000 }); });
     await shot('type');
     await page.locator('[data-t="shop"]').first().click();
-    await page.waitForSelector('.getpaid', { timeout: 6000 });
-    await check('empty home: 3 things only + tip', async () => {
-      await expectText('.money', FR ? /Reçu aujourd’hui[\s\S]*0[\s\S]*Cette semaine/ : /Received today[\s\S]*0[\s\S]*This week/);
+    await page.waitForSelector('.money', { timeout: 6000 });
+    await check('empty home: slab, waiting card, latest payments with a tip', async () => {
+      await digitsAre('.money .money-v', '0');
+      await expectText('.money', FR ? /Reçu aujourd’hui[\s\S]*Cette semaine/ : /Received today[\s\S]*This week/);
       await expectText('.wait-card', FR ? /Aucun paiement en attente/ : /No payments waiting/);
-      await expectText('.getpaid', FR ? /Encaisser/ : /Get paid/);
-      const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n);
+      await expectText('.recent', FR ? /Pas encore de paiement/ : /No payments yet/);
+      if (await page.locator('.getpaid').count()) throw new Error('big button still on Home');
     });
-    await check('home: empty money card', async () => {
-      await expectText('.money .money-v', /^0/);
-      await expectText('.money', FR ? /Pas encore de paiement/ : /No payments yet/);
+    await check('home: empty week bars', async () => {
       const hs = await page.$$eval('.money svg.week rect.bar', rs => rs.map(r => Number(r.getAttribute('height'))));
       if (hs.length !== 7 || hs.some(h => !(h <= 4))) throw new Error(JSON.stringify(hs));
-    });
-    await check('home: button in thumb zone (empty account)', async () => {
-      const r = await page.evaluate(() => { const b = document.querySelector('.getpaid').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, tabs: t.height }; });
-      if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
     });
     await shot('home-empty');
     await go('#more-btn', '#more'); await go('nav.tiles a[href="#sales"]', '#sales');
@@ -137,8 +134,8 @@ async function run({ scenario, lang }) {
   }
 
   if (scenario === 'services') {
-    await page.waitForSelector('.getpaid', { timeout: 6000 });
-    await check('services home: received today + late invoice', async () => { await expectText('.money .money-v', /25[\s\u202f\u00a0,]?000/); await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/); });
+    await page.waitForSelector('.money', { timeout: 6000 });
+    await check('services home: received today + late invoice', async () => { await digitsAre('.money .money-v', '25000'); await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/); });
     await check('services: 5 tabs, Services in 4th place', async () => {
       const r = await page.$$eval('#tabs a', as => as.map(a => [a.getAttribute('href'), a.innerText.trim()]));
       if (r.length !== 5 || r[3][0] !== '#catalog' || !/Services/.test(r[3][1]) || r.some(x => x[0] === '#stock')) throw new Error(JSON.stringify(r));
@@ -165,16 +162,13 @@ async function run({ scenario, lang }) {
   }
 
   // ---- home: 3 things
-  await page.waitForSelector('.getpaid', { timeout: 6000 });
-  await page.waitForTimeout(300);
-  await check('home: money card today', async () => {
-    // today: 1 200 + 800 = 2 000
-    await expectText('.money .money-v', /2[\s\u202f\u00a0,]?000/);
-  });
-  await check('home: 7 bars, today highlighted', async () => {
-    const r = await page.evaluate(() => ({ n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length,
-      title: (document.querySelector('.money svg.week title') || {}).textContent }));
-    if (r.n !== 7 || r.today !== 1 || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
+  await page.waitForSelector('.money', { timeout: 6000 });
+  await check('home: today counts up to 2 000', async () => { await digitsAre('.money .money-v', '2000'); }); // 1 200 + 800
+  await check('home: today bar mint with its amount', async () => {
+    const r = await page.evaluate(() => { const t = document.querySelector('.money svg.week rect.bar.today'), v = document.querySelector('.money svg.week text.today-v');
+      return { n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length, fill: t && getComputedStyle(t).fill,
+        v: v && v.textContent.replace(/\D/g, ''), title: (document.querySelector('.money svg.week title') || {}).textContent }; });
+    if (r.n !== 7 || r.today !== 1 || r.fill !== 'rgb(139, 239, 196)' || r.v !== '2000' || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
   });
   await check('home: week total', async () => {
     // this week = every payment received since Monday
@@ -187,11 +181,19 @@ async function run({ scenario, lang }) {
     await expectText('.wait-card', FR ? /8[\s\u202f\u00a0]?400[\s\S]*2 paiements/ : /8,400[\s\S]*2 payments/);
     await expectText('.wait-card .tag-late', FR ? /1 en retard/ : /1 late/);
   });
-  await check('home: button in thumb zone', async () => {
-    const r = await page.evaluate(() => { const b = document.querySelector('.getpaid').getBoundingClientRect(), t = document.querySelector('#tabs').getBoundingClientRect(); return { top: b.top, bottom: b.bottom, tabs: t.height }; });
-    if (!(r.top > 844 * 0.55 && r.bottom <= 844 - r.tabs)) throw new Error(JSON.stringify(r));
+  await check('home: comparison with last week (same days)', async () => {
+    const now = Date.now(), mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    const prev = +mon - 7 * 864e5, when = o => Date.parse(o.resolved_at) || Date.parse(o.created_at);
+    const lw = db.orders.filter(o => o.status === 'paid' && when(o) >= prev && when(o) < now - 7 * 864e5).reduce((a, o) => a + Number(o.amount), 0);
+    const n = await page.locator('.money .week-delta').count();
+    if (lw > 0 ? n !== 1 : n !== 0) throw new Error(JSON.stringify({ lw, n }));
+    if (lw > 0) await expectText('.money .week-delta', FR ? /semaine dernière/ : /last week/);
   });
-  await check('home: only 3 blocks (+greeting, hint)', async () => { const n = await page.locator('#view > *').count(); if (n !== 5) throw new Error('home children ' + n); });
+  await check('home: latest payments', async () => {
+    const r = await page.evaluate(() => ({ n: document.querySelectorAll('#view .recent .row').length, first: (document.querySelector('#view .recent .row') || {}).textContent || '' }));
+    if (r.n !== 3 || !/800/.test(r.first)) throw new Error(JSON.stringify(r));
+  });
+  await check('home: no big button (the middle tab is Encaisser)', async () => { if (await page.locator('.getpaid').count()) throw new Error('big button still there'); });
   await check('5 tabs in order', async () => {
     const hrefs = await page.$$eval('#tabs a', as => as.map(a => a.getAttribute('href')));
     if (hrefs.join() !== '#home,#clients,#new,#stock,#analysis') throw new Error(hrefs.join());
@@ -260,6 +262,20 @@ async function run({ scenario, lang }) {
       .catch(async () => { throw new Error(await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; })); });
   });
   await shot('home');
+  await check('home: see all history', async () => { await go('#view .see-all', '#sales'); await go('#tabs a[href="#home"]', '#home'); });
+  await check('count-up survives a live update', async () => {
+    await page.reload(); await page.waitForSelector('.money .money-v', { timeout: 6000 });
+    const base = db.orders.find(o => o.status === 'paid' && o.kind === 'quick');
+    const o = Object.assign({}, base, { id: crypto.randomUUID(), ref_no: 'PR-0099', amount: 500, created_at: new Date().toISOString(), resolved_at: new Date().toISOString() });
+    db.orders.unshift(o);
+    // pushed until the live channel has joined (the same row twice changes nothing)
+    for (let i = 0; i < 40; i++) {
+      pushRealtime('orders', 'INSERT', o);
+      if (await page.evaluate(() => document.querySelector('.money .money-v').textContent.replace(/\D/g, '') === '2500')) break;
+      await page.waitForTimeout(100);
+    }
+    await digitsAre('.money .money-v', '2500', 4000);
+  });
 
   // ---- waiting card -> history filtered on pending
   await check('waiting card opens history filtered on waiting', async () => {
