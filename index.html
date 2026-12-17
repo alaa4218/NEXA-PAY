@@ -38,7 +38,7 @@
   --ok:#06734F;--ok-bg:#E3F7EE;--ok-strong:#087F5B;--warn:#8A5300;--warn-edge:#F5A524;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;
   --bad:#B42318;--bad-bg:#FDECEA;--bad-ink:#7A1A12;--bad-line:#F1C4BF;--info:#1D4E89;--info-bg:#E8F0FB;
   --muted:#4F5568;--muted-bg:#EDEFF4;--exp:#7A5B3E;--exp-bg:#F4EDE6;--reserved:#D9A52B;
-  --overlay:rgba(14,12,40,.5);--placeholder:#A3A7BD;--top-bg:rgba(245,245,250,.88);--desk:#E7E8F1;
+  --badge-bg:#B42318;--badge-ink:#FFFFFF;--overlay:rgba(14,12,40,.5);--placeholder:#A3A7BD;--top-bg:rgba(245,245,250,.88);--desk:#E7E8F1;
   --r-hero:28px;--r-card:20px;--r-ctl:14px;--r-full:999px;--r-panel:var(--r-hero);--r-sheet:var(--r-card);
   --sh-card:0 1px 2px rgba(14,16,32,.04),0 8px 24px rgba(28,24,71,.07);
   --sh-cta:0 10px 24px rgba(81,67,224,.35);
@@ -54,7 +54,7 @@
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;
   --bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-ink:#FFB4AC;--bad-line:rgba(255,122,110,.4);--info:#9CC3F5;--info-bg:rgba(156,195,245,.12);
   --muted:#A9AEC6;--muted-bg:rgba(169,174,198,.12);--exp:#D9B48F;--exp-bg:rgba(217,180,143,.14);
-  --overlay:rgba(4,3,14,.62);--placeholder:#5E6480;--top-bg:rgba(15,14,32,.86);--desk:#08070F;
+  --badge-bg:#FF7A6E;--badge-ink:#2A0A06;--overlay:rgba(4,3,14,.62);--placeholder:#5E6480;--top-bg:rgba(15,14,32,.86);--desk:#08070F;
   --sh-card:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.3);
   --sh-cta:0 10px 24px rgba(100,85,238,.35);
   color-scheme:dark;
@@ -84,7 +84,7 @@ svg{flex:none}
 .grow{flex:1}
 .icon-btn{position:relative;width:48px;height:48px;border-radius:var(--r-full);border:0;background:transparent;display:grid;place-items:center;color:var(--ink)}
 .icon-btn:active{background:var(--line-2)}
-.icon-btn .count{position:absolute;top:5px;inset-inline-end:4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-full);background:var(--bad);color:#fff;
+.icon-btn .count{position:absolute;top:5px;inset-inline-end:4px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-full);background:var(--badge-bg);color:var(--badge-ink);
   font-size:11px;font-weight:600;line-height:18px;text-align:center;border:2px solid var(--paper)}
 .avatar{width:36px;height:36px;border-radius:var(--r-full);background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;
   font-size:13px;font-weight:600;border:0;flex:none}
@@ -404,9 +404,9 @@ body.immersive .toasts{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .qr-head .shop{font-size:16px;font-weight:600;color:var(--ink-2);overflow-wrap:anywhere}
 .qr-amount{font-size:44px;line-height:1.1;margin-top:2px}
 .qr-sub{font-size:15px;color:var(--ink-2);margin-top:2px;overflow-wrap:anywhere}
-.qr-card{background:var(--surface);border-radius:var(--r-hero);box-shadow:var(--sh-card);padding:18px 18px 14px;margin:14px auto 0;max-width:340px;text-align:center}
+.qr-card{background:#fff;color:#0E1020;border-radius:var(--r-hero);box-shadow:var(--sh-card);padding:18px 18px 14px;margin:14px auto 0;max-width:340px;text-align:center}
 .qr-card .qr-box{width:280px;max-width:100%;margin:0 auto;border:0;padding:0;border-radius:0}
-.qr-scan{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;font-size:16px;font-weight:600;color:var(--brand-ink)}
+.qr-scan{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 0;font-size:16px;font-weight:600;color:#2A1F8F}
 .qr-timer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:15px;color:var(--ink-2)}
 .paid-screen{position:fixed;inset:0;z-index:50;overflow:auto;background:var(--ok-strong);color:#fff;display:flex;flex-direction:column;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .paid-screen .qr-top .close{color:#fff}
@@ -461,7 +461,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .more-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:var(--r-full);border:0;
   background:var(--surface);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;box-shadow:var(--sh-card)}
 .more-btn[aria-current="page"]{color:#fff;background:var(--brand)}
-.more-btn .count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-full);background:var(--bad);color:#fff;
+.more-btn .count{position:absolute;top:-5px;inset-inline-end:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-full);background:var(--badge-bg);color:var(--badge-ink);
   font-size:12px;font-weight:700;line-height:18px;text-align:center;border:2px solid var(--paper)}
 .hello{font-size:22px;margin:4px 0 0}
 /* home: a flex column, so the big button sits low, near the thumb */
@@ -542,7 +542,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .tile-ic.good{background:var(--ok-bg);color:var(--ok)}
 .tile-t{font-size:16px;font-weight:600;line-height:1.25}
 .tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
-.tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+.tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--badge-bg);color:var(--badge-ink);font-size:13px;font-weight:700;line-height:24px;text-align:center}
 
 /* ---------- v7: motion that answers an action: a new screen rises in, sheets slide, the bell rings, the paid check bursts ---------- */
 .view.enter>*{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
@@ -768,7 +768,7 @@ const DICT = {
   'empty.home.t': ['Bienvenue sur NexaPay', 'Welcome to NexaPay'],
   'empty.home.p': ['Créez votre premier encaissement, ou chargez des données de démonstration pour voir l’analyse.', 'Create your first charge, or load demo data to see the analysis.'],
 
-  'an.title': ['Analyse', 'Analysis'], 'an.sub': ['Conseils et tendances de votre boutique.', 'Advice and trends for your shop.'],
+  'an.title': ['Mes chiffres', 'My numbers'], 'an.sub': ['Conseils et tendances de votre boutique.', 'Advice and trends for your shop.'],
   'an.period': ['Période des graphiques', 'Chart period'], 'an.d7': ['7 jours', '7 days'], 'an.d30': ['30 jours', '30 days'], 'an.d90': ['90 jours', '90 days'],
   'an.revenue': ['Chiffre d’affaires', 'Revenue'], 'an.byDay': ['Ventes payées par jour', 'Paid sales per day'], 'an.byWeek': ['Ventes payées par semaine', 'Paid sales per week'],
   'an.hours': ['Heures de vente', 'Sales by hour'], 'an.hoursSub': ['Nombre de ventes payées selon l’heure de la journée', 'Number of paid sales by hour of day'],

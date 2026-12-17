@@ -44,6 +44,34 @@ async function run({ scenario, lang }) {
   const check = async (label, fn) => { try { await fn(); ok.push('PASS ' + label); } catch (e) { ok.push('FAIL ' + label + ' — ' + e.message.split('\n')[0]); } };
   const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
+  const lowContrast = async () => page.evaluate(() => {
+    const rgba = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+    const lum = c => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const bgOf = el => {
+      const layers = [];
+      for (let e = el; e; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (cs.backgroundImage !== 'none') return null; // a gradient or a picture: not measured here
+        const c = rgba(cs.backgroundColor);
+        if (c && c.a > 0) { layers.push(c); if (c.a >= 1) break; }
+      }
+      let bg = { r: 255, g: 255, b: 255, a: 1 };
+      for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+      return bg;
+    };
+    const out = [];
+    for (const el of document.querySelectorAll('#app *, .modal *')) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      const fg = rgba(cs.color), bg = bgOf(el); if (!fg || !bg) continue;
+      const k = ratio(over(fg, bg), bg);
+      if (k < 3) out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 24)} "${el.textContent.trim().slice(0, 24)}" ${k.toFixed(2)}`);
+    }
+    return out.slice(0, 8);
+  });
   const osc = async (p = page) => p.evaluate(() => window.__osc || 0);
   const digitsAre = async (sel, d, timeout = 3000) => page.waitForFunction(([s, x]) => { const e = document.querySelector(s); return !!e && e.textContent.replace(/\D/g, '') === x; }, [sel, d], { timeout })
     .catch(async () => { throw new Error(sel + ' = ' + JSON.stringify(await page.evaluate(s => (document.querySelector(s) || {}).textContent, sel))); });
@@ -738,6 +766,30 @@ async function run({ scenario, lang }) {
   await page.click(`[data-act="lang"][data-l="${FR ? 'en' : 'fr'}"]`);
   await check('language switch works from Plus', async () => { await expectText('#tabs', FR ? /Get paid/ : /Encaisser/); });
   await page.click(`[data-act="lang"][data-l="${lang}"]`);
+  // every screen in both themes: text stays readable; the QR stays black on white for the scanner
+  for (const theme of FR ? ['light', 'dark'] : ['dark']) {
+    await page.evaluate(t => localStorage.setItem('nx_theme', t), theme);
+    const pend = db.orders.find(o => o.status === 'pending'), cli = db.customers[0], any = db.orders[0];
+    const screens = [['home', '#home'], ['getpaid', '#new'], ['history', '#sales'], ['order', '#order/' + any.id], ['clients', '#clients'], ['client', '#client/' + cli.id],
+      ['stock', '#stock'], ['analysis', '#analysis'], ['more', '#more'], ['income', '#income'], ['profile', '#profile']].concat(pend ? [['qr', '#qr/' + pend.id]] : []);
+    let first = true;
+    for (const [name, hash] of screens) {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      if (first) { await page.reload(); first = false; }
+      await page.waitForFunction(h => location.hash === h && !!document.querySelector('#view > *'), hash, { timeout: 6000 });
+      await page.waitForTimeout(name === 'income' ? 900 : 550);
+      await check(`${theme}: ${name} readable`, async () => { const bad = await lowContrast(); if (bad.length) throw new Error(bad.join(' | ')); });
+      if (theme === 'dark') await shot('dark-' + name);
+    }
+    if (theme === 'dark' && pend) await check('QR stays black on white in dark mode', async () => {
+      await page.evaluate(h => { location.hash = h; }, '#qr/' + pend.id); await page.waitForSelector('.qr-card svg', { timeout: 4000 });
+      const r = await page.evaluate(() => ({ card: getComputedStyle(document.querySelector('.qr-card')).backgroundColor, box: getComputedStyle(document.querySelector('.qr-box')).backgroundColor,
+        ink: document.querySelector('.qr-box svg path').getAttribute('fill') }));
+      if (r.card !== 'rgb(255, 255, 255)' || r.box !== 'rgb(255, 255, 255)' || r.ink !== '#000') throw new Error(JSON.stringify(r));
+    });
+  }
+  await page.evaluate(() => localStorage.setItem('nx_theme', 'light')); await page.reload();
+  await page.evaluate(h => { location.hash = h; }, '#home'); await page.waitForSelector('.money', { timeout: 6000 });
   // right-to-left readiness: flip dir and check the layout holds
   await check('RTL: page mirrors without overflow', async () => {
     await go('#tabs a[href="#home"]', '#home');
