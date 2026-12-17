@@ -44,7 +44,7 @@ async function run({ scenario, lang }) {
   const check = async (label, fn) => { try { await fn(); ok.push('PASS ' + label); } catch (e) { ok.push('FAIL ' + label + ' — ' + e.message.split('\n')[0]); } };
   const expectText = async (sel, re, p = page) => { const t = await p.locator(sel).first().innerText({ timeout: 4000 }); if (!re.test(t)) throw new Error(`${sel} = ${JSON.stringify(t.slice(0, 160))}`); };
   const go = async (sel, hash) => { await page.click(sel); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(80); };
-  const lowContrast = async () => page.evaluate(() => {
+  const lowContrast = async (p = page, sel = '#app *, .modal *') => p.evaluate(sel => {
     const rgba = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
     const over = (top, bot) => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
     const lum = c => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
@@ -62,7 +62,7 @@ async function run({ scenario, lang }) {
       return bg;
     };
     const out = [];
-    for (const el of document.querySelectorAll('#app *, .modal *')) {
+    for (const el of document.querySelectorAll(sel)) {
       if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
       const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
       const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) continue;
@@ -71,7 +71,7 @@ async function run({ scenario, lang }) {
       if (k < 3) out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 24)} "${el.textContent.trim().slice(0, 24)}" ${k.toFixed(2)}`);
     }
     return out.slice(0, 8);
-  });
+  }, sel);
   const osc = async (p = page) => p.evaluate(() => window.__osc || 0);
   const digitsAre = async (sel, d, timeout = 3000) => page.waitForFunction(([s, x]) => { const e = document.querySelector(s); return !!e && e.textContent.replace(/\D/g, '') === x; }, [sel, d], { timeout })
     .catch(async () => { throw new Error(sel + ' = ' + JSON.stringify(await page.evaluate(s => (document.querySelector(s) || {}).textContent, sel))); });
@@ -445,6 +445,21 @@ async function run({ scenario, lang }) {
   await check('pay.html: targets >= 44px', async () => {
     const s = await cust.evaluate(() => [...document.querySelectorAll('button, summary, .check')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 44; }).map(e => e.id || e.className || e.tagName));
     if (s.length) throw new Error(s.join(', '));
+  });
+  await check('pay: new logo', async () => {
+    const r = await cust.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#8BEFC4'),
+      old: /0B6B4D/i.test(document.documentElement.outerHTML) }));
+    if (!r.mint || r.old) throw new Error(JSON.stringify(r));
+  });
+  await check('pay: readable (light)', async () => { const bad = await lowContrast(cust, 'body *'); if (bad.length) throw new Error(bad.join(' | ')); });
+  await check('pay: dark follows the phone', async () => {
+    await cust.emulateMedia({ colorScheme: 'dark' });
+    await cust.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 })
+      .catch(async () => { throw new Error('background ' + await cust.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
+    const bad = await lowContrast(cust, 'body *');
+    await cust.screenshot({ path: path.join(OUT, `${lang}-pay-0-dark.png`), fullPage: true });
+    await cust.emulateMedia({ colorScheme: 'light' });
+    if (bad.length) throw new Error(bad.join(' | '));
   });
   await cust.screenshot({ path: path.join(OUT, `${lang}-pay-1-checkout.png`), fullPage: true });
   await cust.fill('#f-name', 'Samir Kaci');
