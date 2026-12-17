@@ -13,6 +13,7 @@ const CDN = [
 ];
 
 const UID = '7d7c3b1e-1111-4a2b-9c3d-000000000001';
+const PRODUCT_DEFAULTS = { stock: 0, reserved: 0, sold: 0, alert_level: 3, active: true, unit: 'item', track_stock: true };
 const uuid = () => crypto.randomUUID();
 const iso = ms => new Date(ms).toISOString();
 const H = 36e5, D = 864e5;
@@ -227,6 +228,8 @@ async function attachMocks(ctx, db) {
             if (pd && pd.track_stock) pd.reserved += b.quantity || 1;
           }
           if (table === 'customers') Object.assign(row, { consent_at: null, notes: null, last_seen_at: null });
+          // the column defaults of public.products in the real project
+          if (table === 'products') Object.keys(PRODUCT_DEFAULTS).forEach(k => { if (row[k] === undefined) row[k] = PRODUCT_DEFAULTS[k]; });
           rows.unshift(row); return row;
         });
         return out(made);

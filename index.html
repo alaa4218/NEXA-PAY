@@ -523,11 +523,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .pchip.all{flex-direction:row;align-items:center;gap:6px;color:var(--link);font-weight:600;font-size:15px}
 .qty-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .qty-row .label{margin:0}
-.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;direction:ltr}
-.key{min-height:60px;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--sh-card);font-size:28px;color:var(--ink);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .06s ease,background-color .12s ease}
-.key:active{background:var(--brand-tint);transform:scale(.97)}
-.key.del{font-size:14px;font-weight:600;color:var(--ink-2)}
 .opts-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:8px 16px;border-radius:var(--r-card);border:0;
   background:var(--surface);box-shadow:var(--sh-card);color:var(--ink);font-weight:600;font-size:16px;text-align:start}
 .opts-btn .grow small{display:block;font-weight:400;font-size:14px;color:var(--ink-2)}
@@ -548,6 +543,32 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .tile-t{font-size:16px;font-weight:600;line-height:1.25}
 .tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
 .tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--bad);color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
+
+/* ---------- v7: Encaisser: the amount on the phone's own keyboard, products as an even grid ---------- */
+.amt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.amt-top>.label{margin:0}
+.qty-in{display:flex;align-items:center;gap:8px}
+.qty-in .label{margin:0;font-weight:500}
+.amount-in{font-size:54px}
+.amt-sel{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:2px;font-size:14px;font-weight:600;color:var(--ok);text-align:end}
+.pgrid-l{margin:16px 2px 8px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ptile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;min-height:74px;padding:10px 11px;border-radius:16px;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:start;box-shadow:0 1px 2px rgba(14,16,32,.04);
+  transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
+.ptile b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.ptile .pp{font-size:13px;line-height:1.3;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ptile[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-tint);box-shadow:inset 0 0 0 1px var(--brand)}
+.ptile[aria-pressed="true"] .pp{color:var(--link);font-weight:600}
+.ptile[aria-disabled="true"]{opacity:.62}
+.ptile[aria-disabled="true"] .pp{color:var(--bad);font-weight:600}
+.ptile:active{transform:scale(.97)}
+.ptick{position:absolute;top:-7px;inset-inline-end:-7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;
+  box-shadow:0 0 0 3px var(--paper);animation:pop-in .25s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop-in{from{transform:scale(.3)}}
+.ptile.all{align-items:center;justify-content:center;gap:6px;color:var(--link);border-style:dashed;text-align:center}
+.add-prods{display:flex;align-items:center;gap:10px;min-height:56px;margin-top:14px;padding:0 16px;border-radius:var(--r-card);border:1.5px dashed var(--line);color:var(--link);font-weight:600;text-decoration:none}
+.add-prods span{flex:1}
 
 /* ---------- v7: Home: the indigo money slab (a faint eight-point star, as in Maghreb tile work), the week as 7 bars with today in mint ---------- */
 .hello-row{margin:2px 0 0}
@@ -692,6 +713,7 @@ const DICT = {
   'get.k.order': ['Plus tard, avec un lien', 'Later, with a link'], 'get.k.orderS': ['Vous envoyez le lien par WhatsApp.', 'You send the link on WhatsApp.'],
   'get.k.invoice': ['Facture', 'Invoice'], 'get.k.invoiceS': ['Avec une date limite pour payer.', 'With a date to pay by.'],
   'get.keys': ['Clavier', 'Keypad'], 'get.del': ['Effacer', 'Delete'], 'get.all': ['Tous ({n})', 'All ({n})'],
+  'get.addProducts': ['Ajoutez vos produits pour encaisser en un geste', 'Add your products to get paid in one tap'],
   'get.pickTitle': ['Choisir un produit', 'Choose a product'], 'get.search': ['Rechercher un produit', 'Search products'], 'get.none': ['Aucun produit trouvé.', 'No product found.'],
   'get.what': ['Pour quoi ? (facultatif)', 'What for? (optional)'], 'get.whatReq': ['Pour quoi ?', 'What for?'],
   'get.go.quick': ['Afficher le QR', 'Show QR code'], 'get.go.order': ['Créer le lien', 'Create the link'], 'get.go.invoice': ['Créer la facture', 'Create the invoice'],
@@ -1955,19 +1977,17 @@ function customerBox(d, required) {
 function stepBar(step) {
   return `<ol class="stepbar" aria-label="${T('get.steps')}">${[1, 2].map(n => `<li class="${n < step ? 'done' : n === step ? 'on' : ''}"${n === step ? ' aria-current="step"' : ''}><b>${n < step ? ic('check', 14, 3) : n}</b>${T('get.step' + n)}</li>`).join('')}</ol>`;
 }
-/* the keypad writes digits into the draft; leading zeros are dropped, 9 digits at most */
+/* the amount field keeps digits only (the phone shows its number keyboard); leading zeros are dropped, 9 digits at most */
 const MAX_DIGITS = 9;
 const fmtDigits = digits => (digits ? nf(Number(digits)) : '');
-function pressKey(k) {
-  const d = S.draft;
-  if (!d || !/^(\d|00|del)$/.test(k)) return;
-  const cur = String(d.amount || '');
-  const v = k === 'del' ? cur.slice(0, -1) : (cur + k).replace(/^0+/, '').slice(0, MAX_DIGITS);
-  Object.assign(d, { amount: v, touched: true, err: '' });
-  const inp = $('#d-amount');
-  if (inp) { inp.value = fmtDigits(v); fitFigure(inp, 28); }
-  const live = $('#amount-live'); if (live) live.textContent = (fmtDigits(v) || '0') + ' DZD';
-  const e = $('#d-err'); if (e) e.textContent = '';
+/* products as an even grid, most sold first: up to 9 tiles, past that 8 and "Tous"; the chosen one always shows */
+function gridProducts() {
+  const all = S.products.filter(p => p.active).sort((a, b) => (b.sold || 0) - (a.sold || 0) || a.name.localeCompare(b.name));
+  if (all.length <= 9) return { shown: all, total: all.length, more: false };
+  let shown = all.slice(0, 8);
+  const sel = S.draft && S.draft.pid && all.find(p => p.id === S.draft.pid);
+  if (sel && !shown.includes(sel)) shown = shown.slice(0, 7).concat([sel]);
+  return { shown, total: all.length, more: true };
 }
 function pickProduct(id) {
   const d = S.draft, p = byId(S.products, id);
@@ -1999,23 +2019,19 @@ VIEWS.new = arg => {
   const d = S.draft, inv = d.kind === 'invoice';
   const sel = d.pid && byId(S.products, d.pid);
   if (!d.touched) { const auto = draftPrice(d); if (auto != null) d.amount = String(Math.round(auto)); }
-  const prods = S.products.filter(p => p.active);
-  let shown = prods.slice(0, 6);
-  if (sel && !shown.includes(sel)) shown = shown.slice(0, 5).concat([sel]); // the chosen product always shows
-  const chip = p => {
-    const out = tracks(p) && p.stock === 0;
-    return `<button type="button" class="pchip" data-act="pick" data-id="${p.id}" aria-pressed="${d.pid === p.id}"${out ? ' aria-disabled="true"' : ''}><b>${esc(p.name)}</b><span>${out ? T('new.soldout') : esc(priceTxt(p))}</span></button>`;
+  const G = gridProducts();
+  const tile = p => {
+    const out = tracks(p) && p.stock === 0, on = d.pid === p.id;
+    return `<button type="button" class="ptile" data-act="pick" data-id="${p.id}" aria-pressed="${on}"${out ? ' aria-disabled="true"' : ''}><b>${esc(p.name)}</b>`
+      + `<span class="pp">${out ? T('new.soldout') : esc(priceTxt(p))}</span>${on ? `<i class="ptick" aria-hidden="true">${ic('check', 14, 3)}</i>` : ''}</button>`;
   };
-  const rail = prods.length ? `<div class="pchips" role="group" aria-label="${T(isShop() ? 'get.product' : 'get.service')}">`
-    + (prods.length > 6 ? `<button type="button" class="pchip all" data-act="pick-all">${ic('search', 18, 2)}${T('get.all', { n: prods.length })}</button>` : '')
-    + shown.map(chip).join('') + '</div>' : '';
+  const grid = G.total ? `<div class="label pgrid-l" id="pg-l">${T(isShop() ? 'get.product' : 'get.service')}</div>
+    <div class="pgrid" role="group" aria-labelledby="pg-l">${G.shown.map(tile).join('')}${G.more ? `<button type="button" class="ptile all" data-act="pick-all">${ic('search', 20, 2)}<b>${T('get.all', { n: G.total })}</b></button>` : ''}</div>`
+    : `<a class="add-prods" href="#${isShop() ? 'stock' : 'catalog'}">${ic('plus', 18, 2)}<span>${T('get.addProducts')}</span>${ic('chevR', 18, 2)}</a>`;
   const maxQty = sel && tracks(sel) ? Math.max(1, sel.stock) : 999;
-  const qty = sel ? `<div class="qty-row"><span class="label" id="q-l">${T(['hour', 'day', 'month'].includes(sel.unit) ? 'qtyL.' + sel.unit : 'new.qty')}</span>
+  const qty = sel ? `<div class="qty-in"><span class="label" id="q-l">${T(['hour', 'day', 'month'].includes(sel.unit) ? 'qtyL.' + sel.unit : 'new.qty')}</span>
     <div class="stepper" role="group" aria-labelledby="q-l"><button type="button" data-act="qty" data-d="-1" ${d.qty <= 1 ? 'disabled' : ''} aria-label="−1">${ic('minus', 18, 2)}</button><output aria-live="polite">${d.qty}</output><button type="button" data-act="qty" data-d="1" ${d.qty >= maxQty ? 'disabled' : ''} aria-label="+1">${ic('plus', 18, 2)}</button></div></div>` : '';
   const outErr = sel && tracks(sel) && sel.stock === 0 ? `<div class="inline-alert bad" role="alert">${ic('alert', 18, 2)}<div>${T('new.err.stock', { p: sel.name })}<div class="mt8"><button class="btn small" data-act="restock" data-id="${sel.id}">${ic('restock', 16, 2)}${T('adv.restock')}</button></div></div></div>` : '';
-  const pad = `<div class="keypad" role="group" aria-label="${T('get.keys')}" dir="ltr">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'del'].map(k => (k === 'del'
-    ? `<button type="button" class="key del" data-act="key" data-k="del">${ic('del', 22, 2)}<span>${T('get.del')}</span></button>`
-    : `<button type="button" class="key fig" data-act="key" data-k="${k}">${k}</button>`)).join('')}</div>`;
   let opts = '';
   if (d.more) {
     opts = `<div class="sheet">
@@ -2034,12 +2050,11 @@ VIEWS.new = arg => {
   const goIc = inv ? 'file' : d.kind === 'order' ? 'link' : 'qr';
   return `<div class="new-head"><h1>${T('nav.new')}</h1>${stepBar(1)}</div>
   <div class="amount-card card">
-    <label class="label" for="d-amount">${T('get.amount')}</label>
-    <span class="sr" id="amount-live" aria-live="polite"></span>
-    <div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="d-amount" data-draft="amount" type="text" inputmode="none" autocomplete="off" dir="ltr" placeholder="0" value="${esc(fmtDigits(d.amount))}"><span class="cur">DZD</span></div>
-    ${rail}${outErr}${qty}
+    <div class="amt-top"><label class="label" for="d-amount">${T('get.amount')}</label>${qty}</div>
+    <div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="d-amount" data-draft="amount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" dir="ltr" placeholder="0" value="${esc(fmtDigits(d.amount))}"><span class="cur">DZD</span></div>
+    ${sel ? `<div class="amt-sel">${ic('check', 14, 2.6)}<span>${esc(itemTxt({ product_name: sel.name, unit: sel.unit, quantity: d.qty }))}</span></div>` : ''}${outErr}
   </div>
-  ${pad}
+  ${grid}
   <button type="button" class="opts-btn" data-act="more-opts" aria-expanded="${!!d.more}">${ic('edit', 20, 2)}<span class="grow">${T('get.more')}<small>${T('get.moreHint')}</small></span>${ic('chevD', 20, 2)}</button>
   ${opts}
   <div class="err" role="alert" id="d-err">${esc(d.err)}</div>
@@ -3637,7 +3652,6 @@ document.addEventListener('click', async e => {
     case 'tbl': { const k = el.getAttribute('data-k'); S.tables[k] = !S.tables[k]; render(); break; }
     case 'pick': pickProduct(id); break;
     case 'pick-all': openProductPicker(); break;
-    case 'key': pressKey(el.getAttribute('data-k')); break;
     case 'pick-other': Object.assign(d, { pid: null, other: true, err: '' }); if (!d.touched) d.amount = ''; render(); $('#d-name') && $('#d-name').focus(); break;
     case 'qty': { const p = d.pid && byId(S.products, d.pid); d.qty = Math.max(1, Math.min(p && tracks(p) ? Math.max(1, p.stock) : 999, d.qty + Number(el.getAttribute('data-d')))); render(); break; }
     case 'ttl': d.ttl = Number(el.getAttribute('data-m')); render(); break;
@@ -3739,6 +3753,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#overlay')) closeSheet();
+  if (e.key === 'Enter' && e.target.id === 'd-amount') { e.preventDefault(); e.target.blur(); createOrder(); }
   if (e.key === 'Enter' && e.target.matches('#a-pw, #a-shop, #a-email')) { const b = $('[data-act="login"], [data-act="signup"]'); if (b) b.click(); }
 });
 document.addEventListener('focusout', () => { setTimeout(() => { if (S.stale && !$('#overlay')) { const a = document.activeElement; if (!a || !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) render(); } }, 0); });
@@ -3751,7 +3766,8 @@ addEventListener('hashchange', () => {
     if (!S.draft || (k && S.draft.kind !== k)) S.draft = freshDraft(k);
   }
   render();
-  if (r.name === 'new' && S.draft) { const a = $('#d-amount'); if (a && !a.value) a.focus(); }
+  // with a mouse the amount is ready to type; on a touch screen the phone keyboard would cover the products
+  if (r.name === 'new' && S.draft && window.matchMedia && matchMedia('(pointer: fine)').matches) { const a = $('#d-amount'); if (a && !a.value) a.focus(); }
 });
 
 const refit = () => { fitAll(); $$('.chips, .pchips').forEach(railFade); };
