@@ -208,13 +208,42 @@ async function run({ scenario, lang }) {
     });
     if (!r.face || !r.check || r.status !== 200) throw new Error(JSON.stringify(r));
   });
-  await check('tokens: paper background', async () => {
+  await check('tokens: light background', async () => {
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    if (bg !== 'rgb(241, 245, 242)') throw new Error(bg);
+    if (bg !== 'rgb(245, 245, 250)') throw new Error(bg);
+  });
+  await check('theme: dark from settings', async () => {
+    await page.evaluate(() => localStorage.setItem('nx_theme', 'dark'));
+    await page.reload(); await page.waitForSelector('#tabs a', { timeout: 6000 });
+    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.body).backgroundColor, th: document.documentElement.dataset.theme,
+      meta: (document.querySelector('meta[name="theme-color"]') || {}).content }));
+    if (r.bg !== 'rgb(15, 14, 32)' || r.th !== 'dark' || String(r.meta).toUpperCase() !== '#0F0E20') throw new Error(JSON.stringify(r));
+  });
+  await page.waitForTimeout(900);
+  await shot('home-dark');
+  await check('theme: auto follows the phone', async () => {
+    await page.evaluate(() => localStorage.setItem('nx_theme', 'auto'));
+    await page.reload(); await page.waitForSelector('#tabs a', { timeout: 6000 });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(15, 14, 32)', null, { timeout: 3000 });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 250)', null, { timeout: 3000 });
+  });
+  await check('logo: new mark', async () => {
+    const r = await page.evaluate(() => ({ mint: [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('stroke') || '').toUpperCase() === '#8BEFC4'),
+      old: /0B6B4D/i.test(document.documentElement.outerHTML) }));
+    if (!r.mint || r.old) throw new Error(JSON.stringify(r));
+  });
+  await check('icons: 512 png redrawn', async () => {
+    const buf = fs.readFileSync(path.join(ROOT, 'icon-512.png'));
+    const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+    const old = require('child_process').execSync('git show 64ce627:icon-512.png', { cwd: ROOT });
+    if (buf.readUInt32BE(16) !== 512 || sha(buf) === sha(old)) throw new Error(JSON.stringify({ w: buf.readUInt32BE(16), same: sha(buf) === sha(old) }));
   });
   await check('tabs: Encaisser pill', async () => {
-    const bg = await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; });
-    if (bg !== 'rgb(11, 107, 77)') throw new Error(bg);
+    // colours ease between themes: wait for the light value to settle
+    await page.waitForFunction(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p && getComputedStyle(p).backgroundColor === 'rgb(81, 67, 224)'; }, null, { timeout: 2000 })
+      .catch(async () => { throw new Error(await page.evaluate(() => { const p = document.querySelector('#tabs a[href="#new"] .pill'); return p ? getComputedStyle(p).backgroundColor : 'no .pill'; })); });
   });
   await shot('home');
 
@@ -438,7 +467,7 @@ async function run({ scenario, lang }) {
   await check('history: status tags colours', async () => {
     const r = await page.evaluate(() => ({ paid: getComputedStyle(document.querySelector('.st.paid')).color, wait: getComputedStyle(document.querySelector('.st.pending, .st.late')).color,
       waitCls: document.querySelector('.st.pending') ? 'pending' : 'late' }));
-    if (r.paid !== 'rgb(15, 122, 74)' || (r.waitCls === 'pending' ? r.wait !== 'rgb(138, 83, 0)' : r.wait !== 'rgb(180, 35, 24)')) throw new Error(JSON.stringify(r));
+    if (r.paid !== 'rgb(6, 115, 79)' || (r.waitCls === 'pending' ? r.wait !== 'rgb(138, 83, 0)' : r.wait !== 'rgb(180, 35, 24)')) throw new Error(JSON.stringify(r));
   });
   await shot('history');
   await check('chip fade follows a resize', async () => {
