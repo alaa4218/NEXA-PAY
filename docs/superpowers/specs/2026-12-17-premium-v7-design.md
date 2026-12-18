@@ -8,6 +8,8 @@ The app works, and the owner wants it to look and feel like a premium modern pho
 
 ## Look
 
+> Update (same day): the owner chose the "Bleu nuit & Ciel" palette instead of indigo and mint. The token values now live in `docs/REDESIGN.md` (v7.1); the table below is the first version.
+
 One signature surface: the deep indigo "money slab" on Home. It recalls indigo-dyed cloth from the Sahara. Today's bar and the money in it are in mint, because green means "money received" everywhere in the app. Everything else stays quiet: soft white or night surfaces, hairline borders, restrained shadows. There are no decorative gradient washes. The only gradient is a subtle top-to-bottom depth on the slab and the logo. No blue-and-yellow pairing anywhere (Algérie Poste colours).
 
 | Token | Light | Dark |

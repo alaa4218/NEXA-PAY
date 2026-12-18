@@ -6,27 +6,27 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-onXJqtJ9riy19Ffgd5q/3BPXpBPh756fJRI1wjp9kn4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-nzw/3lZLvGzhrMp+Kc7asAb8TMR79EFRfYFF5SaItlk='; font-src https://cdn.jsdelivr.net; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#F5F5FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0F0E20" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GM9z/Xcm+qL1r46Nny5+QwksggIf0nRRQvKz5M3Mcks=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-7tEjKAkh3TPN5WfYcftd5lxiTQWJORH3CrlO7bO8/L8='; font-src https://cdn.jsdelivr.net; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07101E" media="(prefers-color-scheme: dark)">
 <title>NexaPay · Admin (démonstration)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232E2780%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%231A1645%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M15%2034V15.4c0-1%201.2-1.5%201.9-.8L31%2029%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M33%2034V14M27.6%2019.4%2033%2014l5.4%205.4%22%20fill%3D%22none%22%20stroke%3D%22%238BEFC4%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231F55D6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230A1838%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7v24h-7z%22%20fill%3D%22%236FD3FF%22%2F%3E%3Cpath%20d%3D%22M28.5%2012h7v24h-7z%22%20fill%3D%22%232B5FE8%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7l16%2024h-7z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M28.5%2036l7-10.5V36z%22%20fill%3D%22%231546C8%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* ---------- NexaPay · admin console (team only) ---------- */
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
   src:url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2-variations"),url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
-  --paper:#F5F5FA;--surface:#FFFFFF;--surface-2:#F7F7FB;--ink:#0E1020;--ink-2:#575C76;--ink-3:#8C91AB;--line:#E2E3EE;--line-2:#ECEDF4;--field:#C9CBDA;
-  --brand:#5143E0;--brand-press:#4336C9;--link:#5143E0;--brand-ink:#2A1F8F;--brand-tint:#EFEBFF;--mint:#8BEFC4;
+  --paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#F5F8FC;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;--field:#C5CEDD;
+  --brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--accent:#6FD3FF;
   --ok:#06734F;--ok-bg:#E3F7EE;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--bad:#B42318;--bad-bg:#FDECEA;--bad-line:#F2C6C0;--muted:#4F5568;--muted-bg:#EDEFF4;
-  --tag-bg:#0E1020;--tag-ink:#FFFFFF;--overlay:rgba(14,12,40,.5);
+  --tag-bg:#0B1B33;--tag-ink:#FFFFFF;--overlay:rgba(8,20,48,.5);
   --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
-  --paper:#0F0E20;--surface:#17162B;--surface-2:#1C1B33;--ink:#F2F3F9;--ink-2:#A9AEC6;--ink-3:#737994;--line:#2A2945;--line-2:#22213A;--field:#3A3958;
-  --brand:#6455EE;--brand-press:#5446E0;--link:#8E80FF;--brand-ink:#DCD5FF;--brand-tint:#262158;
+  --paper:#07101E;--surface:#101B2E;--surface-2:#131F33;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;--field:#2A3A55;
+  --brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-line:rgba(255,122,110,.4);
-  --muted:#A9AEC6;--muted-bg:rgba(169,174,198,.12);--tag-bg:#F2F3F9;--tag-ink:#0E1020;--overlay:rgba(4,3,14,.62);color-scheme:dark}}
+  --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--tag-bg:#EEF3FB;--tag-ink:#0B1B33;--overlay:rgba(2,6,14,.62);color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-text-size-adjust:100%}
@@ -427,7 +427,7 @@ const IC = {
 };
 const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n] || ''}</svg>`;
 let logoN = 0; // each drawing of the logo gets its own gradient id
-const LOGO = s => { const id = 'nxa' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E2780"/><stop offset="1" stop-color="#1A1645"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#${id})"/><path d="M15 34V15.4c0-1 1.2-1.5 1.9-.8L31 29" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 34V14M27.6 19.4 33 14l5.4 5.4" fill="none" stroke="#8BEFC4" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+const LOGO = s => { const id = 'nxa' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg>`; };
 
 /* ---------- state ---------- */
 const A = {

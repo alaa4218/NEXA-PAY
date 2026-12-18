@@ -1,0 +1,45 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>NexaPay · logo options, round 2</title>
+<style>
+@font-face{font-family:"Readex Pro";src:url(../../fonts/readex-pro-latin-full.woff2) format("woff2");font-weight:160 700}
+body{margin:0;padding:28px;background:#F5F5FA;font-family:"Readex Pro",system-ui,sans-serif;color:#0E1020}
+h1{margin:0 0 4px;font-size:26px}p.l{margin:0 0 22px;color:#575C76;max-width:96ch}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.opt{background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(28,24,71,.07)}
+.opt h2{margin:0;font-size:16px;display:flex;align-items:center}.opt .d{color:#575C76;font-size:13px;margin:4px 0 12px;min-height:54px;line-height:1.4}
+.row{display:flex;align-items:center;gap:14px}
+.wm{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.02em}
+.wm.lc{font-weight:700;letter-spacing:-.04em;text-transform:lowercase}
+.dark{background:#0F0E20;color:#F2F3F9;border-radius:16px;padding:12px 14px;margin-top:12px;display:flex;align-items:center;justify-content:space-between}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0E1020;color:#fff;font-weight:700;font-size:13px;margin-right:8px;flex:none}
+</style></head><body>
+<h1>NexaPay: logo options, round 2 (no green)</h1>
+<p class="l">Colours: deep indigo, violet, lavender and pearl white. Inspired by what premium fintech brands do: one simple, memorable shape (Mercury, Monzo), a single colour family (Revolut, Nubank), clean geometry that reads at any size.</p>
+<div class="grid" id="g"></div>
+<script>
+const IND = id => `<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2FA0"/><stop offset="1" stop-color="#14112F"/></linearGradient>`;
+const LAV = id => `<linearGradient id="${id}l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#B9B0FF"/></linearGradient>`;
+const L = [
+ ['Ruban continu', 'The N drawn in one unbroken, rounded stroke, white fading to lavender: a payment that flows from start to finish.', false,
+  id => `<defs>${IND(id)}${LAV(id)}</defs><rect width="48" height="48" rx="13" fill="url(#${id}b)"/><path d="M15 33.5V18.2a3.2 3.2 0 0 1 5.6-2.1l6.8 15.8a3.2 3.2 0 0 0 5.6-2.1V14.5" fill="none" stroke="url(#${id}l)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>`],
+ ['Nexus', 'Four points joined into an N: NexaPay connects the shop, the customer and the money.', false,
+  id => `<defs>${IND(id)}</defs><rect width="48" height="48" rx="13" fill="url(#${id}b)"/><path d="M15 33V15l18 18V15" fill="none" stroke="#9D92FF" stroke-width="2.6" stroke-linejoin="round"/><g fill="#fff"><circle cx="15" cy="33" r="3.8"/><circle cx="15" cy="15" r="3.8"/><circle cx="33" cy="33" r="3.8"/><circle cx="33" cy="15" r="3.8"/></g>`],
+ ['Facettes', 'An N cut like a gem: three faces in white, lavender and violet catch the light. Precious, solid.', false,
+  id => `<defs>${IND(id)}</defs><rect width="48" height="48" rx="13" fill="url(#${id}b)"/><path d="M12.5 12h7v24h-7z" fill="#B9B0FF"/><path d="M28.5 12h7v24h-7z" fill="#7C6BFF"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#5A48E8"/>`],
+ ['Sceau guilloché', 'The fine engraved lines of a banknote around an N: the trust of money, drawn the modern way.', false,
+  id => `<defs>${IND(id)}</defs><circle cx="24" cy="24" r="23" fill="url(#${id}b)"/><g fill="none" stroke="#B9B0FF" stroke-width=".6" opacity=".55">${Array.from({length: 12}, (_, i) => `<ellipse cx="24" cy="24" rx="19" ry="9" transform="rotate(${i * 15} 24 24)"/>`).join('')}</g><circle cx="24" cy="24" r="11.5" fill="#1B1745"/><circle cx="24" cy="24" r="11.5" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M19.6 29V19l8.8 10V19" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`],
+ ['X d’échange', 'The x of neXa: two strokes crossing, one going, one coming back, the meeting point of a payment. A lowercase name, like Stripe or Klarna.', true,
+  id => `<defs>${IND(id)}</defs><rect width="48" height="48" rx="13" fill="url(#${id}b)"/><path d="M15.5 15.5l17 17" stroke="#9D92FF" stroke-width="5.6" stroke-linecap="round"/><path d="M32.5 15.5l-17 17" stroke="#fff" stroke-width="5.6" stroke-linecap="round"/><circle cx="24" cy="24" r="2.1" fill="#9D92FF"/>`],
+ ['Perle', 'A pearl-white tile with a deep indigo N: like a metal card. It stands out most on a dark screen.', false,
+  id => `<defs><linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#ECEAFB"/><stop offset="1" stop-color="#C9C2F5"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${id}p)"/><rect x=".75" y=".75" width="46.5" height="46.5" rx="12.4" fill="none" stroke="#fff" stroke-width="1.5" opacity=".9"/><path d="M14 35V13h6.2L28 26.5V13h6v22h-6.2L20 21.5V35z" fill="#211B5C"/>`],
+ ['Étoile pleine', 'The tile itself has the eight-point star shape of Maghreb zellige, with a clean N inside: unmistakably local.', false,
+  id => `<defs>${IND(id)}</defs><g fill="url(#${id}b)"><rect x="7" y="7" width="34" height="34" rx="5"/><rect x="7" y="7" width="34" height="34" rx="5" transform="rotate(45 24 24)"/></g><path d="M18.5 30V18l11 12V18" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`],
+ ['Pochoir', 'A heavy N built from three separate blocks, like a stencil stamp: confident and minimal.', false,
+  id => `<defs>${IND(id)}</defs><rect width="48" height="48" rx="13" fill="url(#${id}b)"/><g fill="#fff"><path d="M12.5 12.5h6.5v23h-6.5z"/><path d="M29 12.5h6.5v23H29z"/></g><path d="M20.8 12.5h5.4l5.1 23h-5.4z" fill="#B9B0FF" transform="translate(-3.3 0)"/>`],
+];
+let k = 0;
+const svg = (f, s) => { const id = 'g' + (k++); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48">${f(id)}</svg>`; };
+document.getElementById('g').innerHTML = L.map(([t, d, lc, f], i) => `<div class="opt"><h2><span class="n">${String.fromCharCode(65 + i)}</span>${t}</h2><div class="d">${d}</div>
+  <div class="row">${svg(f, 84)}${svg(f, 44)}${svg(f, 26)}${svg(f, 16)}</div>
+  <div class="row" style="margin-top:12px"><span class="wm${lc ? ' lc' : ''}">${svg(f, 32)}${lc ? 'nexapay' : 'NexaPay'}</span></div>
+  <div class="dark"><span class="wm${lc ? ' lc' : ''}">${svg(f, 28)}${lc ? 'nexapay' : 'NexaPay'}</span>${svg(f, 40)}</div></div>`).join('');
+</script></body></html>
