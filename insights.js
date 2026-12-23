@@ -218,5 +218,37 @@ function find(q, entries) {
   return hit.filter(x => x.score >= hit[0].score * 0.6).map(x => x.e);
 }
 
-return { DAY, paidAt, amount, isLate, midnight, plusDays, weekStart, monthStart, dow, span, roundNice, progress, forecast, suggestGoal, heat, byWeekday, byHour, products, daysLeft, restock, asleep, bestClients, lost, owes, origin, settle, losses, waiting, compare, delay, fold, find };
+/* ---- the drawing that goes with a product, from the words of its name (first known word wins; "x*" = begins with x) ---- */
+const PICTURES = {
+  shirt: 'veste* chemis* shirt* tshirt* pull pulls manteau* blouson* sweat* gilet* polo polos jean* pantalon* costume* vetement* pyjama* short shorts jacket* coat* hoodie* trouser* suit suits cloth* survetement* ستره قميص معطف سروال بدله ملابس جاكيت قمصان',
+  dress: 'robe robes jupe* abaya* caftan* kaftan* karakou* tunique* djellaba* gandoura* dress* skirt* فستان فساتين عبايه قفطان تنوره جلابه قندوره كاراكو',
+  shoe: 'chaussur* basket baskets sandal* botte* bottines mocassin* sneaker* shoe* boot* slipper* espadrille* babouche* حذاء احذيه صندل نعل',
+  bag: 'sac sacs sacoche* cartable* valise* pochette* bagage* portefeuille* handbag* bag bags backpack* suitcase* wallet* purse* حقيبه حقائب شنطه محفظه', scarf: 'foulard* echarpe* hijab* voile voiles chale* turban* scarf* scarves shawl* وشاح حجاب خمار شال',
+  belt: 'ceinture* belt belts حزام احزمه', jewel: 'bague* collier* bracelet* bijou* boucle* pendentif* ring rings necklace* earring* jewel* خاتم قلاده سوار مجوهرات اقراط', watch: 'montre montres watch watches ساعه ساعات',
+  bottle: 'huile* parfum* shampo* eau jus vinaigre* sirop* gel lotion* bouteille* limonade* oil oils perfume* water juice* bottle* زيت عطر عطور شامبو ماء عصير',
+  jar: 'miel* confiture* epice* creme* pot pots beurre* yaourt* honey jam jams spice* cream* butter* عسل مربي توابل كريم زبده', bread: 'pain pains croissant* galette* bread* kesra خبز كسره',
+  cake: 'gateau* patisserie* tarte* biscuit* chocolat* makrout* baklawa* cake* cookie* حلويات حلوي كعك كعكه بقلاوه شوكولاته', meal: 'repas plat plats couscous pizza* sandwich* burger* menu menus tajine* chorba salade* meal* dish dishes وجبه وجبات طبق كسكس بيتزا طاجين',
+  coffee: 'cafe cafes tisane* infusion* coffee* tea teas قهوه شاي', basket: 'panier* courses epicerie* legume* fruit* datte* pomme* orange* tomate* semoule* farine* riz sucre* lait laits oeuf* viande* poulet* grocer* vegetable* سله خضر خضار فواكه تمر تمور دقيق سميد ارز سكر حليب بيض لحم دجاج بقاله',
+  soap: 'savon* menage* nettoyage* lessive* detergent* soap* cleaning* laundry* صابون تنظيف', mobile: 'telephone* smartphone* chargeur* cable* ecouteur* casque* coque* tablette* tablet* phone* charger* earphone* headphone* هاتف هواتف شاحن سماعه سماعات',
+  laptop: 'ordinateur* pc site sites web website* application* app logiciel* software laptop* computer* موقع تطبيق حاسوب كمبيوتر', openbook: 'livre livres ebook* cahier* book books roman* guide* notebook* كتاب كتب كراس دفتر',
+  play: 'formation* cours video* atelier* webinaire* montage* podcast* course training* lesson* class classes workshop* دوره دورات درس دروس تكوين فيديو', camera: 'photo* shooting* portrait* camera* تصوير صور صوره كاميرا',
+  brush: 'logo* design* graphi* identite* charte* illustration* peintur* tableau* affiche* flyer* banniere* poster* drawing* painting* stylo* crayon* papeterie* تصميم شعار رسم لوحه غرافيك', wrench: 'reparation* maintenance* plomberie* electricite* installation* depannage* repair* صيانه تصليح تركيب سباكه كهرباء',
+  scissors: 'coiffure* coupe* couture* tailleur* barbe* haircut* sewing* tailor* حلاقه خياطه', chat: 'conseil* coaching* consult* reseau* accompagnement* mentor* social* advice groupe* group groups استشاره مرافقه اداره مجموعه نصائح',
+  car: 'voiture* lavage* transport* livraison* taxi* location* car cars delivery توصيل نقل سياره غسل', file: 'cv modele* template* traduction* redaction* devis document* translation* writing* سيره نماذج نموذج ترجمه كتابه مقال', flower: 'fleur* bouquet* plante* flower* plant plants ورد ورود زهور باقه نبات نباتات',
+  gift: 'cadeau* coffret* gift* هديه هدايا', lamp: 'meuble* table tables chaise* lampe* tapis coussin* rideau* furniture chair* lamp lamps rug rugs curtain* اثاث طاوله كرسي مصباح سجاد زربيه', toy: 'jouet* poupee* jeu jeux puzzle* toy toys doll* game games لعبه العاب دميه',
+  heart: 'medicament* vitamine* massage* soin soins medicine* vitamin* دواء فيتامين علاج', sport: 'ballon* sport* raquette* fitness gym ball balls كره رياضه', ticket: 'billet* ticket* reservation* booking* تذكره تذاكر حجز',
+};
+const EXACT = new Map(), STARTS = [];
+Object.entries(PICTURES).forEach(([pic, words]) => words.split(' ').forEach(w => (w.endsWith('*') ? STARTS.push([w.slice(0, -1), pic]) : EXACT.set(w, pic))));
+function picture(name) {
+  if (/(^|\s)thés?(\s|$)/i.test(name || '')) return 'coffee'; // "thé", not the English "the"
+  for (const word of fold(name).split(' ')) {
+    const w = word.replace(/^\u0627\u0644(?=..)/, ''); // without the Arabic article
+    const hit = w && (EXACT.get(w) || (STARTS.find(([p]) => w.startsWith(p)) || [])[1]);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+return { picture, DAY, paidAt, amount, isLate, midnight, plusDays, weekStart, monthStart, dow, span, roundNice, progress, forecast, suggestGoal, heat, byWeekday, byHour, products, daysLeft, restock, asleep, bestClients, lost, owes, origin, settle, losses, waiting, compare, delay, fold, find };
 });

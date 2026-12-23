@@ -23,7 +23,7 @@
 } catch (e) { document.documentElement.setAttribute("data-theme", "light"); } })();
 </script>
 <style>
-/* ---------- NexaPay v6 · merchant app ---------- */
+/* ---------- NexaPay · merchant app ---------- */
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
   src:url(fonts/readex-pro-latin-full.woff2) format("woff2-variations"),url(fonts/readex-pro-latin-full.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -59,7 +59,7 @@
   --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--exp:#D9B48F;--exp-bg:rgba(217,180,143,.14);
   --heat1:#3560B8;--heat2:#4F88EA;--heat3:#82B2FA;--heat4:#C4DCFF;
   --o-paid:#2FB67C;--o-paid-ink:#04140D;--o-pending:#CB921F;--o-pending-ink:#1E1200;--o-expired:#4A5B78;--o-expired-ink:#FFFFFF;--o-canceled:#93A2BD;--o-canceled-ink:#07101E;--o-failed:#CC4035;--o-failed-ink:#FFFFFF;
-  --badge-bg:#FF7A6E;--badge-ink:#2A0A06;--overlay:rgba(2,6,14,.62);--placeholder:#5A6A85;--top-bg:rgba(7,16,30,.86);--desk:#08070F;
+  --badge-bg:#FF7A6E;--badge-ink:#2A0A06;--overlay:rgba(2,6,14,.62);--placeholder:#5A6A85;--top-bg:rgba(7,16,30,.86);--desk:#040A14;
   --sh-card:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.3);
   --sh-cta:0 10px 24px rgba(43,95,232,.35);
   color-scheme:dark;
@@ -79,7 +79,6 @@ svg{flex:none}
 .fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .card{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--sh-card)}
 .fit{white-space:nowrap}
-
 /* ---------- frame ---------- */
 .app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;
@@ -95,8 +94,6 @@ svg{flex:none}
   font-size:13px;font-weight:600;border:0;flex:none}
 .avatar.lg{width:56px;height:56px;font-size:19px}
 .view{padding:6px 16px calc(var(--tabs-h) + 36px)}
-.view.no-tabs{padding-bottom:40px}
-
 /* ---------- type ---------- */
 h1,.h1{font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.015em;margin:6px 0 6px}
 h2,.h2{font-size:18px;line-height:1.3;font-weight:600;margin:0}
@@ -106,26 +103,14 @@ h3{font-size:15px;line-height:1.35;font-weight:600;margin:0}
 .cap{font-size:14px;line-height:1.45;color:var(--ink-2)}
 .muted{color:var(--ink-2)}
 .mt0{margin-top:0}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
-
 /* ---------- briefing panel (the one bold element) ---------- */
-.panel{background:var(--pine);color:#fff;border-radius:var(--r-panel);padding:22px 20px 20px;margin-top:14px;position:relative;overflow:hidden}
-.panel .kicker{font-size:13px;color:var(--on-indigo);margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.panel .say{font-size:22px;line-height:1.32;font-weight:500;letter-spacing:-.01em;margin:0;max-width:30ch;text-wrap:pretty}
-.panel .then{font-size:15px;line-height:1.5;color:var(--on-indigo);margin:14px 0 0;max-width:40ch}
-.panel .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .btn.on-dark{background:#fff;color:#0D2F8A}
 .btn.on-dark:active{background:#E5EDFF}
-.btn.ghost-dark{background:rgba(255,255,255,.12);color:#fff}
-.panel.intro{animation:panel-in .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
 /* ---------- surfaces ---------- */
 .sheet{background:var(--surface);border-radius:var(--r-card);padding:18px;margin-top:12px;box-shadow:var(--sh-card)}
-.sheet.flush{padding:4px 16px}
 .part{margin-top:28px}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .link{border:0;background:none;color:var(--link);font-weight:600;font-size:15px;padding:0 2px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:48px}
-
 /* KPI strip: one sheet, cells split by hairlines */
 .kpis{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-radius:var(--r-card);margin-top:12px;overflow:hidden;box-shadow:var(--sh-card)}
 .kpi{padding:14px 16px}
@@ -135,7 +120,6 @@ h3{font-size:15px;line-height:1.35;font-weight:600;margin:0}
 .kpi .v{font-size:22px;font-weight:620;font-variation-settings:"HEXP" 40;letter-spacing:-.01em;margin-top:2px}
 .kpi .d{font-size:13px;margin-top:2px}
 .up{color:var(--ok)}.down{color:var(--bad)}.flat{color:var(--ink-2)}
-
 /* score */
 .score-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
 .score-big{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.02em}
@@ -153,7 +137,6 @@ details.how summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--li
 details.how summary::-webkit-details-marker{display:none}
 details.how ul{margin:10px 0 0;padding-inline-start:18px;color:var(--ink-2);font-size:13px}
 details.how li{margin:4px 0}
-
 /* advice list */
 .advice{list-style:none;margin:0;padding:0}
 .advice li{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line-2)}
@@ -167,12 +150,11 @@ details.how li{margin:4px 0}
 .advice p{margin:4px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
 .advice .act{margin-top:8px}
 .note-auto{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--ink-2);margin-top:10px}
-
 /* ---------- lists ---------- */
 .list{background:var(--surface);border-radius:var(--r-card);padding:0 16px;margin-top:12px;box-shadow:var(--sh-card)}
 .row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line-2);text-decoration:none;color:inherit;width:100%;
   background:none;border-inline:0;border-bottom:0;text-align:start}
-.list>.row:first-child,.list>.group-label+.row{border-top:0}
+.list>.row:first-child{border-top:0}
 .row .main{flex:1;min-width:0}
 .row .t,.row .s{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.3}
 .row .t{font-weight:600}
@@ -180,10 +162,8 @@ details.how li{margin:4px 0}
 .row .end{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .row .amt{font-weight:620;font-variation-settings:"HEXP" 40;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .chev{color:var(--ink-3)}
-.group-label{font-size:14px;font-weight:600;color:var(--ink-2);padding:14px 0 4px}
 .dot-ic{width:40px;height:40px;border-radius:var(--r-full);display:grid;place-items:center;flex:none}
 .dot-ic.st{display:grid;place-items:center;padding:0;gap:0}
-
 /* status labels */
 .st{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;border-radius:var(--r-full);padding:3px 10px 3px 8px;white-space:nowrap}
 .st.paid{color:var(--ok);background:var(--ok-bg)}
@@ -199,7 +179,6 @@ details.how li{margin:4px 0}
 .tag.new{background:var(--info-bg);color:var(--info)}
 .tag.inactive{background:var(--exp-bg);color:var(--exp)}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
-
 /* chips */
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;margin:0 -16px;scrollbar-width:none}
 .chips.more,.pchips.more{-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}
@@ -213,7 +192,6 @@ details.how li{margin:4px 0}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-full);padding:0 16px;font-size:15px;font-weight:500;color:var(--ink-2);min-height:48px;display:inline-flex;align-items:center}
 .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
 .chip b{font-weight:600;margin-inline-start:6px}
-
 /* ---------- controls ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:16px;border:0;
   background:var(--brand);color:#fff;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .08s ease,background-color .15s ease}
@@ -221,7 +199,7 @@ details.how li{margin:4px 0}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .btn.block{display:flex;width:100%;white-space:normal;text-align:center;padding-block:10px;line-height:1.3}
 .btn>svg{flex:none}
-.btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,42,32,.05)}
+.btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,27,51,.05)}
 .btn.sec:active{background:var(--line-2)}
 .btn.ghost{background:transparent;color:var(--link);padding:0 10px;min-height:48px}
 .btn.danger{background:var(--surface);color:var(--bad);border:1px solid var(--bad-line)}
@@ -243,7 +221,7 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .inline-alert.info{background:var(--brand-tint);color:var(--brand-ink)}
 .seg{display:flex;flex-wrap:wrap;background:var(--surface-2);border-radius:16px;padding:4px;gap:4px}
 .seg button{flex:1 1 auto;border:0;background:transparent;border-radius:12px;min-height:48px;padding:0 10px;font-size:15px;font-weight:500;color:var(--ink-2);white-space:nowrap}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 3px rgba(15,42,32,.12)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);font-weight:600;box-shadow:0 1px 3px rgba(11,27,51,.12)}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);overflow:hidden}
 .stepper button{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;color:var(--link)}
 .stepper button[disabled]{color:var(--ink-3);cursor:not-allowed}
@@ -261,10 +239,9 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .search{position:relative}
 .search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
 .search .input{padding-inline-start:42px}
-
 /* ---------- bottom tabs ---------- */
 .tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;z-index:40;background:var(--surface);
-  border-top:1px solid var(--line-2);box-shadow:0 -6px 24px rgba(15,42,32,.06);display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line-2);box-shadow:0 -6px 24px rgba(11,27,51,.06);display:grid;grid-template-columns:repeat(3,1fr);
   padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));min-height:var(--tabs-h)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none;border-radius:16px;min-height:60px}
 .tab .ico,.tab .pill{display:grid;place-items:center;width:64px;height:34px;border-radius:var(--r-full);transition:background-color .15s ease}
@@ -274,9 +251,7 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .tab.main{color:var(--ink)}
 .tab.main[aria-current="page"]{color:var(--link)}
 .tab.main[aria-current="page"] .pill{background:var(--brand-press)}
-
 /* ---------- QR ---------- */
-.qr-wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
 .qr-box{background:#fff;border-radius:22px;padding:14px;border:1px solid var(--line);width:256px;max-width:100%}
 .qr-box svg{display:block;width:100%;height:auto}
 .amount-xl{font-size:36px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin-top:14px}
@@ -291,7 +266,6 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:0}
 .kv dt{color:var(--ink-2)}
 .kv dd{margin:0;text-align:end;font-weight:500;overflow-wrap:anywhere}
-
 /* timeline: a real sequence */
 .steps{list-style:none;margin:0;padding:0}
 .steps li{position:relative;padding:0 0 16px;padding-inline-start:28px;font-size:15px}
@@ -301,26 +275,27 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .steps li:last-child::after{display:none}
 .steps li.bad::before{background:var(--bad)}.steps li.grey::before{background:var(--ink-3)}.steps li.wait::before{background:var(--warn-edge)}
 .steps .when{color:var(--ink-2);font-size:13px}
-
 /* stock */
-.stock-n{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.stock-n{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--ink)}
+.dot-ic.pic{width:44px;height:44px;border-radius:14px;background:var(--brand-tint);color:var(--link)}
+.prod{padding:4px 0 14px}.prod+.prod{border-top:1px solid var(--line-2)}.prod>.row{border:0;padding-block:12px 0}
+.prod .row .end .cap{margin:0}.prod-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.prod-foot>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}.prod-foot .cap{margin:0}
 .stock-bar{position:relative;display:flex;gap:2px;height:8px;margin-top:10px;border-radius:var(--r-full);background:var(--line-2)}
 .stock-bar i:first-child{border-start-start-radius:var(--r-full);border-end-start-radius:var(--r-full)}
-.stock-bar .mark{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink-2);border-radius:2px}
+.stock-bar .mark{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink-2);border-radius:2px;box-shadow:0 0 0 2px var(--surface)}
 .stock-bar i{display:block;height:100%}
 .stock-bar .av{background:var(--brand)}
 .stock-bar .rs{background:var(--reserved)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-
 /* clients */
 .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--surface);border-radius:var(--r-card);margin-top:12px;box-shadow:var(--sh-card)}
 .stats3>div{padding:14px 12px;text-align:center}
 .stats3>div+div{border-inline-start:1px solid var(--line-2)}
 .stats3 .v{font-size:19px;font-weight:600}
 .stats3 .k{font-size:12px;color:var(--ink-2)}
-
 /* charts */
 .chart{position:relative;margin-top:8px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -345,12 +320,13 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .tbl th,.tbl td{padding:6px 4px;border-top:1px solid var(--line-2);text-align:start}
 .tbl td.n,.tbl th.n{text-align:end;font-variant-numeric:tabular-nums}
 .tbl-toggle{margin-top:6px}
-
 /* ---------- overlays ---------- */
 .overlay{position:fixed;inset:0;background:var(--overlay);z-index:60;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease both}
 .modal{background:var(--surface);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:var(--r-hero) var(--r-hero) 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom,0px));
   animation:up .24s cubic-bezier(.2,.7,.2,1) both}
-.modal .handle{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 8px}
+.modal{overscroll-behavior:contain}
+.modal .handle{width:44px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 8px}
+.modal.drag{animation:none;transform:translateY(var(--y,0))}.modal.back{animation:none;transform:none;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .modal-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .modal-head h2{flex:1}
 @keyframes fade{from{opacity:0}}
@@ -368,7 +344,6 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .notif.unread .when::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-inline-end:6px;vertical-align:middle}
 .notif .t{font-weight:600;font-size:14px}
 .notif .s{font-size:13px;color:var(--ink-2)}
-
 /* empty + auth */
 .empty{text-align:center;padding:32px 16px}
 .empty .ic{width:56px;height:56px;border-radius:18px;background:var(--brand-tint);color:var(--link);display:grid;place-items:center;margin:0 auto 12px}
@@ -380,20 +355,16 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 @keyframes spin{to{transform:rotate(360deg)}}
 .back{display:inline-flex;align-items:center;gap:4px;margin-inline-start:-8px;color:var(--ink-2);font-weight:500;font-size:15px;border:0;background:none;min-height:48px;padding:0 8px}
 .foot-note{font-size:12px;color:var(--ink-2);text-align:center;margin-top:28px}
-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (min-width:600px){body{background:var(--desk)}.app{background:var(--paper);box-shadow:0 0 0 1px var(--line)}}
-
 .nobr{white-space:nowrap}
 .flex-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .flex-head h1{margin:4px 0}
 .stack{display:grid;gap:10px}
 .stack>*{min-width:0}
-.qr-wrap .kv{width:100%;margin-top:16px;text-align:start}
 .done-ic{width:56px;height:56px;border-radius:18px;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:4px auto 0}
 .done-ic path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .1s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-
 /* ---------- QR view: full screen, turned towards the customer ---------- */
 body.immersive .top,body.immersive .tabs{display:none}
 body.immersive .view{padding-bottom:32px}
@@ -430,17 +401,11 @@ body.immersive .toasts{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(1.8);opacity:0}}
 @keyframes draw-check{from{stroke-dashoffset:70}to{stroke-dashoffset:0}}
-
 /* ---------- v4: invoices, quick payments, business types ---------- */
 .st.late{color:var(--bad);background:var(--bad-bg)}
 .live.late{background:var(--bad-bg);color:var(--bad-ink)}
 .chart .bar.dec{fill:var(--dec)}
-.quick-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.quick-acts .btn{padding:0 10px}
-.kind-seg{margin-bottom:4px}
 .go-btn{min-height:60px;font-size:18px}
-.kind-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.kind-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--brand-ink);background:var(--brand-tint);border-radius:var(--r-full);padding:3px 10px}
 .qr-box.big{width:300px}
 .type-item{min-height:72px}
 .type-item .lvl{flex:none}
@@ -457,7 +422,6 @@ body.immersive .toasts{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 ul.plain{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
 ul.plain li{display:flex;gap:8px;align-items:flex-start}
 ul.plain li svg{color:var(--link);margin-top:2px}
-
 /* ---------- v5: simple home, 3 tabs + "Plus", get paid in 2 steps, ready for right-to-left ---------- */
 [dir="rtl"] .flip-rtl{transform:scaleX(-1)}
 [dir="rtl"] .chart,[dir="rtl"] .amount-in,[dir="rtl"] input[type="tel"]{direction:ltr}
@@ -469,7 +433,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .hello{font-size:22px;margin:4px 0 0}
 /* home: a flex column, so the big button sits low, near the thumb */
 .view.home{display:flex;flex-direction:column;min-height:calc(100dvh - 64px - env(safe-area-inset-top,0px))}
-.view.home .getpaid{margin-top:auto}
 .view.home .wait-card{margin-bottom:18px}
 /* money card: the deep green hero, today's total in the wide figures, and the week drawn as 7 bars */
 .money{background:var(--pine);color:#fff;border-radius:var(--r-hero);padding:20px 20px 16px;margin-top:12px}
@@ -483,7 +446,19 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .week text.today{fill:#fff}
 .money-week{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:16px;color:var(--on-indigo)}
 .money-week b{font-size:20px;color:#fff}
-.money-tip{margin:10px 0 0;font-size:15px;color:var(--on-indigo)}
+.eye{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--on-indigo);display:grid;place-items:center;cursor:pointer;z-index:1}
+.eye:active{background:rgba(255,255,255,.1)}
+.dots{letter-spacing:.12em}
+.week g[role="button"]{cursor:pointer;outline-offset:2px}
+.week .hit{fill:transparent}
+.week .bar.sel{fill:#fff;filter:none}
+.week text.today-v.sel{fill:#fff}
+.net{display:flex;align-items:center;gap:10px;margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px;line-height:1.35}
+.net[hidden]{display:none}.net svg{color:var(--warn);flex:none}
+.sk{display:block;border-radius:var(--r-card);background:var(--line-2);margin-top:14px;animation:sk 1.3s ease-in-out infinite}
+@keyframes sk{50%{opacity:.5}}
+.paid-goal{display:inline-flex;align-items:center;gap:8px;margin:14px auto 0;padding:8px 16px;border-radius:var(--r-full);background:rgba(255,255,255,.18);font-size:15px;font-weight:600;animation:rise .4s .5s both}
+.paid-goal[hidden]{display:none}
 /* waiting card: white, with an orange edge; late invoices in red */
 .wait-card{display:block;position:relative;overflow:hidden;margin-top:12px;padding:16px 18px 16px 24px;color:var(--ink);text-decoration:none}
 .wait-card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:6px;background:var(--warn-edge)}
@@ -493,10 +468,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .wait-v{font-size:32px;line-height:1.1;margin-top:6px}
 .wait-s{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:6px;font-size:16px;color:var(--ink-2)}
 .tag-late{display:inline-flex;align-items:center;gap:6px;color:var(--bad);background:var(--bad-bg);font-weight:600;font-size:14px;border-radius:var(--r-full);padding:4px 10px}
-.getpaid{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:80px;margin-top:18px;border-radius:24px;background:var(--brand);color:#fff;
-  font-size:24px;font-weight:700;text-decoration:none;box-shadow:var(--sh-cta)}
-.getpaid:active{background:var(--brand-press)}
-.getpaid-hint{text-align:center;font-size:15px;color:var(--ink-2);margin:10px 0 0}
 .stepbar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;padding:0;list-style:none}
 .stepbar li{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink-2);background:var(--line-2);border-radius:var(--r-full);padding:4px 14px 4px 4px}
 .stepbar b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface);font-size:14px}
@@ -516,16 +487,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .pchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px;
 }
 .pchips::-webkit-scrollbar{display:none}
-.pchip{flex:none;display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:52px;max-width:210px;padding:6px 14px;border-radius:var(--r-ctl);
-  border:1.5px solid var(--line);background:var(--surface);text-align:start;color:var(--ink)}
-.pchip b{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pchip span{font-size:14px;color:var(--ink-2);white-space:nowrap}
-.pchip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
-.pchip[aria-pressed="true"] span{color:rgba(255,255,255,.82)}
-.pchip[aria-disabled="true"]{opacity:.55}
-.pchip.all{flex-direction:row;align-items:center;gap:6px;color:var(--link);font-weight:600;font-size:15px}
-.qty-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-.qty-row .label{margin:0}
 .opts-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:12px;padding:8px 16px;border-radius:var(--r-card);border:0;
   background:var(--surface);box-shadow:var(--sh-card);color:var(--ink);font-weight:600;font-size:16px;text-align:start}
 .opts-btn .grow small{display:block;font-weight:400;font-size:14px;color:var(--ink-2)}
@@ -546,7 +507,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .tile-t{font-size:16px;font-weight:600;line-height:1.25}
 .tile-s{font-size:14px;color:var(--ink-2);line-height:1.35}
 .tile .badge{position:absolute;top:14px;inset-inline-end:14px;min-width:24px;height:24px;padding:0 7px;border-radius:var(--r-full);background:var(--badge-bg);color:var(--badge-ink);font-size:13px;font-weight:700;line-height:24px;text-align:center}
-
 /* ---------- v7: motion that answers an action: a new screen rises in, sheets slide, the bell rings, the paid check bursts ---------- */
 .view.enter>*{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
@@ -557,7 +517,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .overlay.closing{animation:fade-out .2s ease forwards;pointer-events:none}
 .overlay.closing .modal{animation:sheet-down .22s cubic-bezier(.4,0,1,1) forwards}
 @keyframes fade-out{to{opacity:0}}
-@keyframes sheet-down{to{transform:translateY(56px);opacity:0}}
+@keyframes sheet-down{from{transform:translateY(var(--y,0))}to{transform:translateY(calc(var(--y,0px) + 56px));opacity:0}}
 .toast{animation:toast-in .32s cubic-bezier(.2,.9,.3,1.1) both}
 .toast.out{animation:toast-out .24s ease forwards}
 @keyframes toast-in{from{opacity:0;transform:translateY(16px) scale(.98)}}
@@ -575,7 +535,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
   animation:spark .85s .28s cubic-bezier(.2,.8,.2,1) both}
 .sparks i:nth-child(even){width:6px;height:6px;margin:-3px;background:#fff}
 @keyframes spark{0%{opacity:0;transform:rotate(var(--a)) translateY(-30px) scale(.4)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-92px) scale(1)}}
-
 /* ---------- v7: Encaisser: the amount on the phone's own keyboard, products as an even grid ---------- */
 .amt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
 .amt-top>.label{margin:0}
@@ -589,7 +548,8 @@ ul.plain li svg{color:var(--link);margin-top:2px}
   border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-align:start;box-shadow:0 1px 2px rgba(11,27,51,.04);
   transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
 .ptile b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
-.ptile .pp{font-size:13px;line-height:1.3;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ptile .pp{font-size:13px;line-height:1.3;color:var(--ink-2);font-variant-numeric:tabular-nums;padding-inline-end:22px}
+.ptile>svg{position:absolute;inset-block-end:9px;inset-inline-end:9px;color:var(--link);opacity:.6}
 .ptile[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-tint);box-shadow:inset 0 0 0 1px var(--brand)}
 .ptile[aria-pressed="true"] .pp{color:var(--link);font-weight:600}
 .ptile[aria-disabled="true"]{opacity:.62}
@@ -601,7 +561,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .ptile.all{align-items:center;justify-content:center;gap:6px;color:var(--link);border-style:dashed;text-align:center}
 .add-prods{display:flex;align-items:center;gap:10px;min-height:56px;margin-top:14px;padding:0 16px;border-radius:var(--r-card);border:1.5px dashed var(--line);color:var(--link);font-weight:600;text-decoration:none}
 .add-prods span{flex:1}
-
 /* ---------- v7: Home: the indigo money slab (a faint eight-point star, as in Maghreb tile work), the week as 7 bars with today in sky blue ---------- */
 .hello-row{margin:2px 0 0}
 .hello{font-size:24px;margin:2px 0 0;line-height:1.2}
@@ -628,7 +587,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .recent-list .row:first-child{border-top:0}
 .see-all{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0 -16px;border-top:1px solid var(--line-2);color:var(--link);font-weight:600;text-decoration:none}
 .recent-empty{padding:0 0 16px;margin:6px 0 0}
-
 /* ---------- v7: bell + Plus on top, five tabs with a raised middle button, settings ---------- */
 .top{gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 16px}
 .icon-btn.bell{background:var(--surface);box-shadow:var(--sh-card);color:var(--ink)}
@@ -660,7 +618,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .switch[aria-checked="true"] span::after{transform:translateX(20px)}
 [dir="rtl"] .switch[aria-checked="true"] span::after{transform:translateX(-20px)}
 .theme-anim,.theme-anim *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,box-shadow .35s ease!important}
-
 /* ---------- v8: welcome and sign-in, on the navy of the money card ---------- */
 .wel{position:relative;min-height:100dvh;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 70% at 85% 0%,#2360C9 0%,rgba(35,96,201,0) 62%),linear-gradient(180deg,#13305F,#081430 70%)}
 .wel::before{content:"";position:absolute;inset:0;background:var(--stars);background-size:54px;-webkit-mask-image:radial-gradient(90% 46% at 80% 12%,#000,transparent);mask-image:radial-gradient(90% 46% at 80% 12%,#000,transparent);pointer-events:none}
@@ -709,12 +666,10 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 @keyframes wel-in{from{opacity:0;transform:translateY(28px)}}
 @keyframes wel-pop{from{opacity:0;transform:translateY(16px) scale(.8)}}
 @media (min-width:600px){.wel-scan{display:block;font-size:14px;color:var(--on-indigo);margin-top:14px!important}}
-
 /* demo: the pill in the header opens the demo menu */
 .demo-btn{border:0;background:none;padding:0;min-height:48px;display:inline-flex;align-items:center}
 .demo-btn .demo-pill{display:inline-flex;align-items:center;gap:2px;padding-inline-end:6px}
 @media (max-width:379px){.top .brand span{display:none}}
-
 /* first steps on Home */
 .start-card{margin-top:12px;padding:16px 16px 6px}
 .start-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -731,7 +686,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .start-step .s{display:block;font-size:14px;color:var(--ink-2);line-height:1.35}
 .start-step>svg{color:var(--ink-3)}
 .start-foot{display:flex;gap:10px;flex-wrap:wrap;padding:6px 0 10px}
-
 /* the QR screen: three quick actions under the code */
 .qr-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .qr-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:8px 6px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--sh-card);
@@ -740,14 +694,12 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .qr-act:active{transform:scale(.97)}
 .qr-act.hi{background:var(--brand-tint);color:var(--brand-ink)}
 .btn.quiet{background:none;color:var(--bad);min-height:48px}
-
 /* the customer's page inside the app */
 .modal.cv{padding:0;height:min(92dvh,820px);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
 .cv-head{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 18px}
 .cv-head h2{flex:1;font-size:17px;display:flex;align-items:center;gap:8px}
 .cv-head h2 svg{color:var(--link)}
 .cv iframe{flex:1;width:100%;border:0;border-top:1px solid var(--line);background:var(--paper)}
-
 /* ---------- v8: Mes chiffres (advice: goal, first actions, questions, score; charts: figures, income, best hours) ---------- */
 .seg.two{margin:4px 0 0}
 .seg.two button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -775,7 +727,6 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .advice .act{margin-top:2px}
 .btn[aria-expanded]>svg:last-child{transition:transform .2s ease}.btn[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
 .sheet>.btn.ghost.block{margin-top:4px;border-top:1px solid var(--line-2);border-radius:0;min-height:52px}
-
 /* ---------- v8: people, credit book, quick actions, receipts, help ---------- */
 .avatar.a1{background:#DDF2FC;color:#0B4F6C}.avatar.a2{background:#DDF3EC;color:#0A5A4B}.avatar.a3{background:#FBEFD6;color:#6B4700}.avatar.a4{background:#FCE8E2;color:#8A2F1B}.avatar.a5{background:#E6ECF5;color:#334B6E}
 [data-theme="dark"] .avatar.a1{background:#0F3A4F;color:#BFEAFB}[data-theme="dark"] .avatar.a2{background:#123F38;color:#BFEBDD}[data-theme="dark"] .avatar.a3{background:#43320F;color:#F6DDA8}[data-theme="dark"] .avatar.a4{background:#4B261E;color:#F9CFC4}[data-theme="dark"] .avatar.a5{background:#24344F;color:#D5DEEC}
@@ -854,7 +805,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .score-word{font-size:18px;font-weight:600;margin:0 0 6px}
 .meters{gap:14px}
 .meter{grid-template-columns:104px 1fr 46px;font-size:14px}
-.meter .fig.na{grid-column:2/-1;text-align:start;font-weight:400}
+.meter .na{grid-column:2/-1;color:var(--ink-2)}
 /* the answer to a question */
 .ans-top{display:flex;align-items:center;justify-content:space-between;margin:0 -8px}
 .ans-q{font-size:17px;color:var(--ink-2);font-weight:500;margin:2px 0 6px}
@@ -910,30 +861,26 @@ a.kpi{text-decoration:none;color:inherit}
 /* ---------- texts: [français, english]; a nested pair = [singular, plural] chosen with {n} ---------- */
 const DICT = {
   'app.demo': ['Démo', 'Demo'],
-  'nav.home': ['Accueil', 'Home'], 'nav.sales': ['Ventes', 'Sales'], 'nav.new': ['Encaisser', 'Get paid'],
+  'nav.home': ['Accueil', 'Home'], 'nav.new': ['Encaisser', 'Get paid'],
   'nav.history': ['Historique', 'History'], 'nav.more': ['Plus', 'More'],
   'nav.stock': ['Stock', 'Stock'], 'nav.clients': ['Clients', 'Customers'], 'nav.numbers': ['Chiffres', 'Numbers'],
   'more.history': ['Historique', 'History'], 'more.historyS': ['Tous vos paiements, jour par jour', 'All your payments, day by day'],
   'set.title': ['Réglages', 'Settings'], 'set.theme': ['Apparence', 'Appearance'], 'set.light': ['Clair', 'Light'], 'set.dark': ['Sombre', 'Dark'], 'set.auto': ['Auto', 'Auto'],
   'set.sound': ['Sons', 'Sounds'], 'set.soundS': ['Un son quand un paiement arrive', 'A sound when a payment arrives'],
   'a11y.unread': [['{n} non lue', '{n} non lues'], ['{n} unread', '{n} unread']],
-  'a11y.notifs': ['Notifications', 'Notifications'], 'a11y.profile': ['Profil', 'Profile'],
   'close': ['Fermer', 'Close'], 'back': ['Retour', 'Back'], 'loading': ['Chargement…', 'Loading…'],
   'common.cancel': ['Annuler', 'Cancel'], 'common.error': ['Une erreur est survenue : {m}', 'Something went wrong: {m}'],
   'common.offline': ['Connexion impossible. Vérifiez votre accès à internet.', 'Can’t connect. Check your internet connection.'],
-  'common.setup': ['Base de données pas à jour : exécutez d’abord le script SQL NexaPay v4 dans Supabase.', 'Database not up to date: run the NexaPay v4 SQL script in Supabase first.'],
+  'common.setup': ['Le service NexaPay est en cours de mise à jour. Réessayez dans un moment.', 'NexaPay is being updated. Try again in a moment.'],
   'common.closed': ['Cette demande est déjà clôturée.', 'This request is already closed.'],
-
   'status.pending': ['En attente', 'Waiting'], 'status.paid': ['Payé', 'Paid'], 'status.failed': ['Refusé', 'Declined'],
   'status.canceled': ['Annulé', 'Canceled'], 'status.expired': ['Expiré', 'Expired'],
   'filter.all': ['Toutes', 'All'], 'filter.pending': ['En attente', 'Waiting'], 'filter.paid': ['Payées', 'Paid'],
   'filter.failed': ['Refusées', 'Declined'], 'filter.canceled': ['Annulées', 'Canceled'], 'filter.expired': ['Expirées', 'Expired'],
-
   'reason.price': ['Prix trop élevé', 'Price too high'], 'reason.changed_mind': ['A changé d’avis', 'Changed their mind'],
   'reason.delivery': ['Délai de livraison', 'Delivery time'], 'reason.not_as_described': ['Produit différent de la description', 'Not as described'],
   'reason.found_elsewhere': ['Trouvé ailleurs', 'Found it elsewhere'], 'reason.merchant': ['Annulé par vous', 'Canceled by you'],
   'reason.other': ['Autre raison', 'Other reason'],
-
   'wel.title': ['Encaissez avec un simple QR', 'Get paid with a simple QR code'],
   'wel.sub': ['Vos paiements, vos clients et vos chiffres au même endroit.', 'Your payments, customers and numbers in one place.'],
   'wel.demo': ['Voir la démo', 'See the demo'], 'wel.demoS': ['Sans compte, en un clic', 'No account, one tap'],
@@ -953,12 +900,11 @@ const DICT = {
   'auth.err.shop': ['Indiquez votre nom ou votre nom commercial.', 'Enter your name or business name.'],
   'auth.confirm': ['Compte créé. Confirmez votre email, puis connectez-vous.', 'Account created. Confirm your email, then sign in.'],
   'auth.lang': ['Langue', 'Language'],
-
   'demo.title': ['Vous êtes dans la démo', 'You are in the demo'],
   'demo.sub': ['Tout est fictif et reste sur cet appareil. Essayez ce que vous voulez.', 'Everything is made up and stays on this device. Try anything.'],
   'demo.biz': ['Voir la démo comme', 'See the demo as'], 'demo.restart': ['Recommencer', 'Start over'],
   'demo.signup': ['Créer mon compte', 'Create my account'], 'demo.quit': ['Quitter la démo', 'Leave the demo'], 'demo.quitS': ['Quitter', 'Leave'],
-  'demo.ready': ['La démo est prête', 'The demo is ready'], 'demo.loading': ['Préparation de la démo…', 'Preparing the demo…'],
+  'demo.loading': ['Préparation de la démo…', 'Preparing the demo…'],
   'st.demo': ['À essayer', 'Things to try'], 'st.new': ['Pour bien démarrer', 'Getting started'], 'st.of': ['{n} sur {m}', '{n} of {m}'], 'st.hide': ['Masquer', 'Hide'],
   'st.qr': ['Créez un QR de paiement', 'Create a payment QR code'], 'st.qrS': ['Un montant, et c’est prêt', 'One amount and it’s ready'],
   'st.pay': ['Payez à la place du client', 'Pay as the customer'], 'st.payS': ['Ici, ou avec un autre téléphone', 'Here, or with another phone'],
@@ -968,23 +914,17 @@ const DICT = {
   'st.first': ['Recevez votre premier paiement', 'Receive your first payment'], 'st.firstS': ['Montrez le QR à un client', 'Show the QR code to a customer'],
   'st.fill': ['Remplir avec des exemples', 'Fill with examples'],
   'st.done': ['Vous avez fait le tour !', 'You’ve seen it all!'], 'st.doneS': ['Créez votre compte pour commencer avec vos produits.', 'Create your account to start with your own products.'],
-
   'cv.title': ['Ce que voit votre client', 'What your customer sees'], 'cv.btn': ['Côté client', 'Customer side'],
   'cv.scan': ['Scannez avec un autre téléphone, ou touchez « Côté client ».', 'Scan with another phone, or tap “Customer side”.'],
   'qr.copyS': ['Copier le lien', 'Copy link'], 'qr.cashS': ['Payé en espèces', 'Paid in cash'], 'qr.paidS': ['Déjà payé', 'Already paid'],
   'set.voice': ['Annonce vocale', 'Spoken alert'], 'set.voiceS': ['Dit le montant reçu à voix haute', 'Says the amount received out loud'],
   'voice.paid': ['Paiement reçu : {n} dinars', 'Payment received: {n} dinars'],
-
   'home.hello': ['Bonjour', 'Hello'],
-  'home.kicker': ['Le point de la semaine', 'Your week at a glance'],
-  'home.say.up': ['Vous avez encaissé {rev} en 7 jours, {pct} de plus que la semaine précédente.', 'You collected {rev} in the last 7 days, {pct} more than the week before.'],
-  'home.say.down': ['Vous avez encaissé {rev} en 7 jours, {pct} de moins que la semaine précédente.', 'You collected {rev} in the last 7 days, {pct} less than the week before.'],
-  'home.say.flat': ['Vous avez encaissé {rev} en 7 jours, autant que la semaine précédente.', 'You collected {rev} in the last 7 days, about the same as the week before.'],
-  'home.say.first': ['Vous avez encaissé {rev} ces 7 derniers jours.', 'You collected {rev} in the last 7 days.'],
-  'home.say.none': ['Aucune vente payée ces 7 derniers jours.', 'No paid sales in the last 7 days.'],
-  'home.then': ['À regarder en premier : {a}', 'First thing to look at: {a}'],
-  'home.seeAdvice': ['Voir les conseils', 'See advice'], 'home.newSale': ['Nouvel encaissement', 'Get paid again'],
-  'home.moneyAria': ['Argent reçu', 'Money received'], 'home.today': ['Reçu aujourd’hui', 'Received today'], 'home.week': ['Cette semaine : {a}', 'This week: {a}'],
+  'home.newSale': ['Nouvel encaissement', 'Get paid again'],
+  'home.moneyAria': ['Argent reçu', 'Money received'], 'home.today': ['Reçu aujourd’hui', 'Received today'],
+  'hide.on': ['Masquer les montants', 'Hide amounts'], 'hide.off': ['Afficher les montants', 'Show amounts'], 'hide.sr': ['montant masqué', 'amount hidden'],
+  'net.off': ['Pas de connexion. Chiffres de {t}.', 'No connection. Figures from {t}.'], 'net.retry': ['Réessayer', 'Try again'],
+  'goal.hitW': ['{v} encaissés cette semaine.', '{v} collected this week.'], 'goal.hitM': ['{v} encaissés ce mois-ci.', '{v} collected this month.'],
   'home.byDay': ['Encaissé chaque jour cette semaine', 'Received each day this week'], 'home.weekL': ['Cette semaine', 'This week'],
   'home.recent': ['Derniers paiements', 'Latest payments'], 'home.seeAll': ['Voir tout l’historique', 'See all history'],
   'home.vsUp': ['{p} de plus que la semaine dernière', '{p} more than last week'], 'home.vsDown': ['{p} de moins que la semaine dernière', '{p} less than last week'],
@@ -993,14 +933,9 @@ const DICT = {
   'home.waiting': ['Paiements en attente', 'Payments waiting'], 'home.waitN': [['{n} paiement', '{n} paiements'], ['{n} payment', '{n} payments']],
   'home.waitNone': ['Aucun paiement en attente.', 'No payments waiting.'], 'home.waitSee': ['Voir', 'See'],
   'home.late': [['{n} en retard', '{n} en retard'], ['{n} late', '{n} late']],
-  'home.btnHint': ['Tapez le montant, puis montrez le QR au client.', 'Type the amount, then show the QR code to the customer.'],
   'more.lead': ['Tous les autres outils de votre activité.', 'All the other tools for your business.'],
   'more.notifs': ['Notifications', 'Notifications'], 'more.notifsS': ['Paiements reçus, stock bas, liens ouverts', 'Payments received, low stock, links opened'],
-  'more.stockS': ['Vos articles et les quantités', 'Your items and how many are left'], 'more.catalogS': ['Vos services et leurs prix', 'Your services and their prices'],
-  'more.productsS': ['Vos produits et leurs prix', 'Your products and their prices'],
-  'more.clientsS': ['Qui achète, qui doit encore payer', 'Who buys, who still has to pay'],
   'more.wa': ['Messages WhatsApp', 'WhatsApp messages'], 'more.waS': ['Écrire à un client avec un message prêt', 'Write to a customer with a ready-made message'],
-  'more.an': ['Mes chiffres et conseils', 'My numbers and advice'], 'more.anS': ['Ventes, score et conseils', 'Sales, score and advice'],
   'more.incS': ['Montrer vos revenus à une banque', 'Show your income to a bank'],
   'more.edit': ['Modifier', 'Edit'],
   'more.credits': ['Carnet de crédit', 'Credit book'], 'more.creditsS': ['Qui vous doit de l’argent, et depuis quand', 'Who owes you money, and since when'],
@@ -1063,17 +998,16 @@ const DICT = {
   'help.data.q': ['Qui voit mes chiffres ?', 'Who sees my numbers?'], 'help.data.a': ['Vous, et l’équipe NexaPay qui s’occupe de cette démonstration. Les autres commerçants ne voient rien.', 'You, and the NexaPay team running this demonstration. Other merchants see nothing.'],
   'help.data.demo': ['Personne. Dans cette démo, tout reste dans ce téléphone.', 'Nobody. In this demo, everything stays on this phone.'],
   'help.app.q': ['Mettre NexaPay sur mon téléphone', 'Put NexaPay on my phone'],
-  'more.profile': ['Mon profil', 'My profile'], 'more.profileS': ['Nom, ville, installer l’app, données de démo', 'Name, city, install the app, demo data'],
+  'more.profile': ['Mon profil', 'My profile'],
   'wa.pickTitle': ['À qui écrire ?', 'Who to write to?'], 'wa.noClient': ['Sans client : choisir dans WhatsApp', 'No customer: choose in WhatsApp'],
   'get.step1': ['Montant', 'Amount'], 'get.step2': ['QR', 'QR code'], 'get.steps': ['Étapes', 'Steps'],
-  'get.lead': ['Tapez le montant, puis montrez le QR au client.', 'Type the amount, then show the QR code to the customer.'],
   'get.amount': ['Montant', 'Amount'], 'get.product': ['Produit (facultatif)', 'Product (optional)'], 'get.service': ['Service (facultatif)', 'Service (optional)'],
   'get.more': ['Plus d’options', 'More options'], 'get.moreHint': ['Facture, client, lien à envoyer…', 'Invoice, customer, link to send…'],
   'get.how': ['Comment le client paie ?', 'How does the customer pay?'],
   'get.k.quick': ['Maintenant, devant moi', 'Now, in front of me'], 'get.k.quickS': ['Il scanne le QR. Valable 30 minutes.', 'They scan the QR code. Valid for 30 minutes.'],
   'get.k.order': ['Plus tard, avec un lien', 'Later, with a link'], 'get.k.orderS': ['Vous envoyez le lien par WhatsApp.', 'You send the link on WhatsApp.'],
   'get.k.invoice': ['Facture', 'Invoice'], 'get.k.invoiceS': ['Avec une date limite pour payer.', 'With a date to pay by.'],
-  'get.keys': ['Clavier', 'Keypad'], 'get.del': ['Effacer', 'Delete'], 'get.all': ['Tous ({n})', 'All ({n})'],
+  'get.all': ['Tous ({n})', 'All ({n})'],
   'get.addProducts': ['Ajoutez vos produits pour encaisser en un geste', 'Add your products to get paid in one tap'],
   'get.pickTitle': ['Choisir un produit', 'Choose a product'], 'get.search': ['Rechercher un produit', 'Search products'], 'get.none': ['Aucun produit trouvé.', 'No product found.'],
   'get.what': ['Pour quoi ? (facultatif)', 'What for? (optional)'], 'get.whatReq': ['Pour quoi ?', 'What for?'],
@@ -1093,13 +1027,7 @@ const DICT = {
   'score.how3': ['Fidélité (25 pts) : part des ventes payées faites par des clients déjà venus. 50 % ou plus = 25.', 'Loyalty (25 pts): share of paid sales from returning customers. 50% or more = 25.'],
   'score.how4': ['Stock (25 pts) : part de vos produits au-dessus de leur seuil d’alerte, aujourd’hui.', 'Stock (25 pts): share of your products above their alert level, today.'],
   'score.how5': ['Un critère sans données est retiré du calcul, et le score est ramené sur 100.', 'A criterion with no data is left out and the score is scaled back to 100.'],
-  'advice.title': ['Conseils pour votre boutique', 'Advice for your shop'],
   'advice.auto': ['Analyse automatique : suggestions calculées par des règles à partir de vos ventes dans NexaPay. Ce n’est pas un conseil professionnel.', 'Automatic analysis: suggestions computed by rules from your NexaPay sales. Not professional advice.'],
-  'advice.all': ['Voir toute l’analyse', 'See the full analysis'],
-  'recent.title': ['Dernières ventes', 'Latest sales'], 'recent.all': ['Tout voir', 'See all'],
-  'empty.home.t': ['Bienvenue sur NexaPay', 'Welcome to NexaPay'],
-  'empty.home.p': ['Créez votre premier encaissement, ou chargez des données de démonstration pour voir l’analyse.', 'Create your first charge, or load demo data to see the analysis.'],
-
   'an.title': ['Mes chiffres', 'My numbers'], 'an.tips': ['Conseils', 'Advice'], 'an.charts': ['Graphiques', 'Charts'],
   'num.week': ['Encaissé cette semaine', 'Collected this week'], 'num.month': ['Encaissé ce mois-ci', 'Collected this month'],
   'num.up': ['{p} de plus que le mois dernier à la même date', '{p} more than at this date last month'], 'num.down': ['{p} de moins que le mois dernier à la même date', '{p} less than at this date last month'],
@@ -1166,7 +1094,7 @@ const DICT = {
   'ask.a.pStock': ['En stock : {n}.', 'In stock: {n}.'], 'ask.a.pLasts': [['De quoi tenir environ {n} jour.', 'De quoi tenir environ {n} jours.'], ['Enough for about {n} day.', 'Enough for about {n} days.']],
   'ask.a.cust': [['{n} paiement en tout.', '{n} paiements en tout.'], ['{n} payment in total.', '{n} payments in total.']], 'ask.a.custL': ['Dernier passage {d}.', 'Last visit {d}.'], 'ask.a.custO': ['Doit encore {v}.', 'Still owes {v}.'],
   'ask.go.stock': ['Voir mes produits', 'See my products'], 'ask.go.sales': ['Voir l’historique', 'See the history'], 'ask.go.wait': ['Voir les paiements en attente', 'See waiting payments'],
-  'ask.go.owe': ['Voir qui doit payer', 'See who owes'], 'ask.go.book': ['Ouvrir le carnet de crédit', 'Open the credit book'], 'ask.go.bookS': ['Voir les factures à encaisser', 'See unpaid invoices'], 'ask.go.cust': ['Ouvrir la fiche client', 'Open the customer’s file'], 'ask.go.prod': ['Ouvrir le produit', 'Open the product'], 'ask.go.charts': ['Voir les graphiques', 'See the charts'],
+  'ask.go.book': ['Ouvrir le carnet de crédit', 'Open the credit book'], 'ask.go.bookS': ['Voir les factures à encaisser', 'See unpaid invoices'], 'ask.go.cust': ['Ouvrir la fiche client', 'Open the customer’s file'], 'ask.go.prod': ['Ouvrir le produit', 'Open the product'], 'ask.go.charts': ['Voir les graphiques', 'See the charts'],
   'ask.see': ['Voir la réponse', 'See the answer'],
   'an.when': ['Quand vendez-vous ?', 'When do you sell?'], 'an.whenS': ['Montant encaissé selon le jour et l’heure', 'Amount collected by day and hour'], 'an.best': ['Votre meilleur moment : {d}, {h}.', 'Your best time: {d}, {h}.'],
   'an.little': ['peu', 'little'], 'an.lot': ['beaucoup', 'a lot'], 'an.col.best': ['Meilleur moment', 'Best time'], 'an.col.total': ['Total', 'Total'], 'an.hrs': ['{a}\u00a0h\u00a0–\u00a0{b}\u00a0h', '{a}:00\u00a0–\u00a0{b}:00'], 'an.hr': ['{a} h', '{a}:00'],
@@ -1174,16 +1102,12 @@ const DICT = {
   'score.w1': ['Très bon', 'Very good'], 'score.w2': ['Bon', 'Good'], 'score.w3': ['Moyen', 'Average'], 'score.w4': ['À surveiller', 'Needs attention'],
   'an.period': ['Période des graphiques', 'Chart period'], 'an.d7': ['7 jours', '7 days'], 'an.d30': ['30 jours', '30 days'], 'an.d90': ['90 jours', '90 days'],
   'an.revenue': ['Chiffre d’affaires', 'Revenue'], 'an.byDay': ['Ventes payées par jour', 'Paid sales per day'], 'an.byWeek': ['Ventes payées par semaine', 'Paid sales per week'],
-  'an.hours': ['Heures de vente', 'Sales by hour'], 'an.hoursSub': ['Nombre de ventes payées selon l’heure de la journée', 'Number of paid sales by hour of day'],
   'an.top': ['Produits les plus vendus', 'Best-selling products'], 'an.topSub': ['Chiffre d’affaires par produit', 'Revenue by product'],
   'an.outcomes': ['Que deviennent vos liens ?', 'What happens to your links?'], 'an.outcomesSub': ['Liens créés sur la période, selon leur issue', 'Links created in the period, by outcome'],
   'an.reasons': ['Pourquoi les clients annulent', 'Why customers cancel'], 'an.reasonsSub': ['Motifs choisis par les clients sur la page de paiement', 'Reasons customers chose on the payment page'],
   'an.table': ['Voir le tableau', 'Show table'], 'an.hideTable': ['Masquer le tableau', 'Hide table'],
   'an.noData': ['Pas encore assez de données sur cette période.', 'Not enough data for this period yet.'],
-  'an.col.day': ['Jour', 'Day'], 'an.col.week': ['Semaine du', 'Week of'], 'an.col.hour': ['Heure', 'Hour'], 'an.col.amount': ['Montant', 'Amount'],
-  'an.col.count': ['Nombre', 'Count'], 'an.col.product': ['Produit', 'Product'], 'an.col.reason': ['Motif', 'Reason'], 'an.col.outcome': ['Issue', 'Outcome'],
-  'an.sales': [['{n} vente', '{n} ventes'], ['{n} sale', '{n} sales']],
-
+  'an.col.day': ['Jour', 'Day'], 'an.col.week': ['Semaine du', 'Week of'], 'an.col.amount': ['Montant', 'Amount'],
   'adv.cancel.t': ['{p} : {r} des commandes n’aboutissent pas', '{p}: {r} of orders don’t go through'],
   'adv.cancel.b': ['Motif le plus cité : « {reason} ». Vérifiez le prix et la description, ou proposez une alternative.', 'Most common reason: “{reason}”. Check its price and description, or offer an alternative.'],
   'adv.cancel.b2': ['Plusieurs paiements refusés ou annulés. Vérifiez le prix et la description.', 'Several payments declined or canceled. Check its price and description.'],
@@ -1230,50 +1154,39 @@ const DICT = {
   'adv.nodata.b': ['Les conseils apparaissent après quelques ventes. Créez un encaissement ou chargez les données de démonstration.', 'Advice appears after a few sales. Create a charge or load the demo data.'],
   'adv.allgood.t': ['Rien d’urgent cette semaine', 'Nothing urgent this week'],
   'adv.allgood.b': ['Vos indicateurs sont bons. Continuez à suivre vos stocks et vos clients fidèles.', 'Your numbers look healthy. Keep an eye on stock and loyal customers.'],
-
-  'new.title': ['Nouvel encaissement', 'New charge'],
-  'new.sub': ['Choisissez l’article, puis partagez le QR ou le lien de paiement.', 'Pick the item, then share the QR code or payment link.'],
-  'new.item': ['Article', 'Item'], 'new.inStock': ['{n} en stock', '{n} in stock'], 'new.soldout': ['Épuisé', 'Sold out'],
-  'new.other': ['Autre article', 'Other item'], 'new.otherSub': ['Sans suivi de stock', 'No stock tracking'],
-  'new.otherName': ['Nom de l’article', 'Item name'], 'new.otherPh': ['Ex. séance de coaching', 'E.g. coaching session'],
-  'new.qty': ['Quantité', 'Quantity'], 'new.amount': ['Montant (DZD)', 'Amount (DZD)'],
-  'new.amountHint': ['Calculé à partir du prix : {p} × {q}. Vous pouvez le modifier.', 'Calculated from the price: {p} × {q}. You can change it.'],
+  'new.inStock': ['{n} en stock', '{n} in stock'], 'new.soldout': ['Épuisé', 'Sold out'],
+  'new.otherPh': ['Ex. séance de coaching', 'E.g. coaching session'],
+  'new.qty': ['Quantité', 'Quantity'],
   'new.desc': ['Détail (facultatif)', 'Details (optional)'], 'new.descPh': ['Taille M, couleur noire', 'Size M, black'],
   'new.customer': ['Client (facultatif)', 'Customer (optional)'], 'new.addCustomer': ['Choisir ou ajouter un client', 'Choose or add a customer'],
   'new.custHint': ['Permet d’envoyer le lien directement sur son WhatsApp.', 'Lets you send the link straight to their WhatsApp.'],
   'new.validity': ['Validité du lien', 'Link validity'],
   'new.v15': ['15 min', '15 min'], 'new.v60': ['1 h', '1 h'], 'new.v1440': ['24 h', '24 h'], 'new.v10080': ['7 jours', '7 days'], 'new.vnone': ['Sans limite', 'No limit'],
   'new.noLimitHint': ['Le lien reste valable jusqu’à ce que vous l’annuliez, et l’unité reste réservée.', 'The link stays valid until you cancel it, and the unit stays reserved.'],
-  'new.create': ['Créer le QR de paiement', 'Create payment QR'],
-  'new.err.item': ['Choisissez un article.', 'Choose an item.'], 'new.err.name': ['Indiquez le nom de l’article.', 'Enter the item name.'],
+  'new.err.name': ['Indiquez le nom de l’article.', 'Enter the item name.'],
   'err.max': ['Le maximum est {a} par paiement.', 'The maximum is {a} per payment.'],
   'new.err.amount': ['Le montant doit être d’au moins 100 DZD.', 'The amount must be at least DZD 100.'],
   'new.err.stock': ['Stock épuisé pour {p}. Renouvelez le stock pour créer un nouveau QR.', '{p} is sold out. Restock it to create a new QR.'],
   'new.err.qty': [['Il ne reste que {n} unité de {p}.', 'Il ne reste que {n} unités de {p}.'], ['Only {n} unit of {p} left.', 'Only {n} units of {p} left.']],
-  'new.noProducts': ['Aucun produit en stock pour l’instant. Ajoutez vos produits dans l’onglet Stock pour suivre leurs quantités.', 'No products yet. Add products in the Stock tab to track quantities.'],
   'new.creating': ['Création…', 'Creating…'],
-
   'cp.title': ['Client', 'Customer'], 'cp.search': ['Rechercher un client', 'Search customers'], 'cp.new': ['Nouveau client', 'New customer'],
   'cp.name': ['Nom', 'Name'], 'cp.phone': ['Numéro WhatsApp (facultatif)', 'WhatsApp number (optional)'], 'cp.add': ['Ajouter ce client', 'Add this customer'],
   'cp.none': ['Aucun client trouvé.', 'No customer found.'], 'cp.remove': ['Retirer', 'Remove'],
   'cp.err.phone': ['Numéro invalide. Exemple : 0550 12 34 56.', 'Invalid number. Example: 0550 12 34 56.'], 'cp.err.name': ['Indiquez le nom du client.', 'Enter the customer’s name.'],
   'cp.err.dup': ['Ce numéro existe déjà dans votre fichier clients.', 'This number is already in your customer file.'],
-
-  'qr.title': ['Demande de paiement', 'Payment request'],
   'qr.wait': ['En attente de paiement', 'Waiting for payment'], 'qr.notOpened': ['Le client n’a pas encore ouvert le lien.', 'The customer hasn’t opened the link yet.'],
   'qr.opened': ['Le client a ouvert le lien {t}.', 'The customer opened the link {t}.'],
   'qr.paid': ['Paiement reçu (simulation)', 'Payment received (simulation)'], 'qr.paidBy': ['Payé par {name}.', 'Paid by {name}.'],
   'qr.failed': ['Paiement refusé par la banque (simulation)', 'Payment declined by the bank (simulation)'],
   'qr.canceled': ['Commande annulée', 'Order canceled'], 'qr.expired': ['Lien expiré', 'Link expired'],
   'qr.expiresIn': ['Expire dans {t}', 'Expires in {t}'], 'qr.noLimit': ['Sans limite de durée', 'No time limit'],
-  'qr.share': ['Envoyer par WhatsApp', 'Send via WhatsApp'], 'qr.copy': ['Copier le lien', 'Copy link'], 'qr.copied': ['Lien copié', 'Link copied'],
-  'qr.open': ['Ouvrir la page client', 'Open customer page'], 'qr.cancel': ['Annuler ce lien', 'Cancel this link'], 'qr.newOne': ['Nouvel encaissement', 'New charge'],
+  'qr.share': ['Envoyer par WhatsApp', 'Send via WhatsApp'], 'qr.copied': ['Lien copié', 'Link copied'],
+  'qr.cancel': ['Annuler ce lien', 'Cancel this link'],
   'qr.demoNote': ['QR de démonstration : il ouvre la page de paiement simulée. Aucune banque n’est connectée.', 'Demo QR: it opens the simulated payment page. No bank is connected.'],
   'qr.cancelConfirm': ['Annuler ce lien ? Le client ne pourra plus payer et l’unité revient en stock.', 'Cancel this link? The customer won’t be able to pay and the unit goes back to stock.'],
-  'qr.cancelYes': ['Oui, annuler le lien', 'Yes, cancel the link'], 'qr.keep': ['Garder le lien', 'Keep the link'],
+  'qr.cancelYes': ['Oui, annuler le lien', 'Yes, cancel the link'],
   'qr.canceledToast': ['Lien annulé', 'Link canceled'], 'qr.thankS': ['Remercier', 'Say thanks'], 'qr.details': ['Détails', 'Details'],
-  'qr.viewOrder': ['Voir la commande', 'View order'], 'qr.when': ['Heure', 'Time'], 'qr.copyFail': ['Copie impossible : sélectionnez le lien à la main.', 'Couldn’t copy: select the link by hand.'],
-
+  'qr.copyFail': ['Copie impossible : sélectionnez le lien à la main.', 'Couldn’t copy: select the link by hand.'],
   'wa.title': ['Message WhatsApp', 'WhatsApp message'],
   'wa.hint': ['Modifiez le message si besoin, puis ouvrez WhatsApp pour l’envoyer.', 'Edit the message if needed, then open WhatsApp to send it.'],
   'wa.open': ['Ouvrir WhatsApp', 'Open WhatsApp'], 'wa.to': ['À : {who}', 'To: {who}'],
@@ -1288,36 +1201,32 @@ const DICT = {
   'wa.inactive': ['Bonjour{name}, c’est {shop}. Cela fait un moment ! Nous avons de nouveaux articles qui pourraient vous plaire. Voulez-vous que je vous les envoie ?', 'Hello{name}, it’s {shop}. It’s been a while! We have new items you might like. Shall I send them to you?'],
   'wa.thanks': ['Bonjour{name}, c’est {shop}. Merci pour votre fidélité ! Nous aimerions vous offrir une remise sur votre prochaine commande.', 'Hello{name}, it’s {shop}. Thank you for your loyalty! We’d like to offer you a discount on your next order.'],
   'wa.hello': ['Bonjour{name}, c’est {shop}.', 'Hello{name}, it’s {shop}.'],
-
-  'sales.title': ['Ventes', 'Sales'], 'sales.search': ['Client, produit ou référence', 'Customer, product or reference'],
+  'sales.search': ['Client, produit ou référence', 'Customer, product or reference'],
   'sales.export': ['Télécharger', 'Download'], 'sales.none': ['Aucune vente ne correspond.', 'No sales match.'],
-  'sales.today': ['Aujourd’hui', 'Today'], 'sales.yesterday': ['Hier', 'Yesterday'], 'sales.unknown': ['Client pas encore connu', 'Customer not known yet'],
-  'sales.noneT': ['Rien à afficher', 'Nothing to show'], 'sales.showAll': ['Tout afficher', 'Show all'],
+  'sales.today': ['Aujourd’hui', 'Today'], 'sales.yesterday': ['Hier', 'Yesterday'],
+  'sales.noneT': ['Rien à afficher', 'Nothing to show'], 'sales.more': ['Voir les paiements plus anciens', 'See older payments'], 'sales.showAll': ['Tout afficher', 'Show all'],
   'sales.dayTotal': ['{a} reçus', '{a} received'],
   'sales.exported': ['Liste téléchargée (s’ouvre avec Excel)', 'List downloaded (opens in Excel)'], 'sales.lines': [['{n} ligne', '{n} lignes'], ['{n} line', '{n} lines']],
   'sales.empty.t': ['Aucune vente pour l’instant', 'No sales yet'], 'sales.empty.p': ['Vos demandes de paiement apparaîtront ici, avec leur statut en direct.', 'Your payment requests will appear here, with their live status.'],
-
-  'od.title': ['Commande {ref}', 'Order {ref}'],
   'od.created': ['Lien créé', 'Link created'], 'od.opened': ['Lien ouvert par le client', 'Link opened by the customer'],
   'od.openedN': [['{n} ouverture', '{n} ouvertures'], ['{n} open', '{n} opens']],
   'od.paid': ['Paiement accepté (simulation)', 'Payment accepted (simulation)'], 'od.failed': ['Paiement refusé par la banque (simulation)', 'Payment declined by the bank (simulation)'],
   'od.canceledC': ['Annulé par le client', 'Canceled by the customer'], 'od.canceledM': ['Annulé par vous', 'Canceled by you'],
   'od.expired': ['Lien expiré', 'Link expired'], 'od.expiredSeen': ['Le client a ouvert le lien après expiration', 'The customer opened the link after it expired'],
   'od.waiting': ['En attente du client', 'Waiting for the customer'],
-  'od.product': ['Article', 'Item'], 'od.qty': ['Quantité', 'Quantity'], 'od.amount': ['Montant', 'Amount'], 'od.customer': ['Client', 'Customer'],
-  'od.phone': ['Téléphone', 'Phone'], 'od.reason': ['Motif', 'Reason'], 'od.validity': ['Valable jusqu’au', 'Valid until'], 'od.details': ['Détail', 'Details'],
+  'od.product': ['Article', 'Item'], 'od.customer': ['Client', 'Customer'],
+  'od.phone': ['Téléphone', 'Phone'], 'od.validity': ['Valable jusqu’au', 'Valid until'], 'od.details': ['Détail', 'Details'],
   'od.noLimit': ['Sans limite', 'No limit'],
   'od.showQr': ['Afficher le QR', 'Show QR'], 'od.remind': ['Relancer sur WhatsApp', 'Follow up on WhatsApp'],
   'od.duplicate': ['Créer un nouveau lien', 'Create a new link'], 'od.contact': ['Contacter le client', 'Contact the customer'],
-  'od.openCustomer': ['Voir la fiche client', 'View customer file'], 'od.dupDone': ['Nouveau lien créé', 'New link created'],
+  'od.openCustomer': ['Voir la fiche client', 'View customer file'],
   'od.notFound': ['Commande introuvable.', 'Order not found.'],
-
-  'st.title': ['Stock', 'Stock'], 'st.sub': ['Chaque QR réserve une unité. À zéro, plus aucun QR n’est possible pour ce produit.', 'Each QR code reserves one unit. At zero, no more QR codes for that product.'],
+  'st.title': ['Produits', 'Products'], 'st.sub': ['Le stock baisse tout seul à chaque vente. À zéro, le produit n’est plus proposé.', 'Stock goes down by itself with each sale. At zero, the product is no longer offered.'],
   'st.add': ['Ajouter un produit', 'Add product'],
   'st.toRestock': [['{n} produit à renouveler', '{n} produits à renouveler'], ['{n} product to restock', '{n} products to restock']],
   'st.allGood': ['Tous vos stocks sont au-dessus du seuil d’alerte.', 'All your stock is above its alert level.'],
   'st.available': ['disponibles', 'available'], 'st.reservedL': ['Réservé par des liens en attente', 'Reserved by waiting links'], 'st.availableL': ['Disponible', 'Available'],
-  'st.line': ['{price}, {sold} vendus, seuil {a}', '{price}, {sold} sold, alert at {a}'],
+  'st.line': ['{price}, {sold} vendus', '{price}, {sold} sold'], 'st.lasts': [['Encore {n} jour environ', 'Encore {n} jours environ'], ['About {n} day left', 'About {n} days left']], 'st.reservedN': [['{n} réservé', '{n} réservés'], ['{n} reserved', '{n} reserved']],
   'st.low': ['Stock bas', 'Low stock'], 'st.out': ['Épuisé', 'Sold out'], 'st.restock': ['Renouveler', 'Restock'],
   'st.empty.t': ['Aucun produit', 'No products'], 'st.empty.p': ['Ajoutez vos produits et leurs quantités : NexaPay bloquera les QR quand le stock sera épuisé.', 'Add your products and quantities: NexaPay blocks QR codes when stock runs out.'],
   'pf.new': ['Nouveau produit', 'New product'], 'pf.edit': ['Modifier le produit', 'Edit product'], 'pf.name': ['Nom', 'Name'],
@@ -1332,7 +1241,6 @@ const DICT = {
   'rs.title': ['Renouveler : {p}', 'Restock: {p}'], 'rs.sub': ['Unités à ajouter au stock disponible ({n} aujourd’hui).', 'Units to add to available stock ({n} today).'],
   'rs.custom': ['Autre quantité', 'Other amount'], 'rs.add': [['Ajouter {n} unité', 'Ajouter {n} unités'], ['Add {n} unit', 'Add {n} units']],
   'rs.done': ['Stock mis à jour : {n} disponibles', 'Stock updated: {n} available'],
-
   'cl.title': ['Clients', 'Customers'], 'cl.sub': ['Votre fichier clients se remplit à chaque paiement ou annulation.', 'Your customer file fills up with every payment or cancellation.'],
   'cl.all': ['Tous', 'All'], 'cl.loyal': ['Fidèles', 'Loyal'], 'cl.new': ['Nouveaux', 'New'], 'cl.risk': ['À risque', 'At risk'], 'cl.inactive': ['Inactifs', 'Inactive'],
   'tag.loyal': ['Fidèle', 'Loyal'], 'tag.new': ['Nouveau', 'New'], 'tag.risk': ['À risque', 'At risk'], 'tag.inactive': ['Inactif', 'Inactive'],
@@ -1345,13 +1253,12 @@ const DICT = {
   'cd.insight.risk2': ['A annulé ou vu son paiement refusé {n} fois.', 'Canceled or had a payment declined {n} times.'],
   'cd.insight.inactive': ['Aucune commande depuis {n} jours, après {k} achats.', 'No order for {n} days, after {k} purchases.'],
   'cd.insight.loyal': ['Client régulier : {k} achats pour {sum}.', 'Regular customer: {k} purchases totaling {sum}.'],
-  'cd.whatsapp': ['Écrire sur WhatsApp', 'Message on WhatsApp'], 'cd.call': ['Appeler', 'Call'],
+  'cd.call': ['Appeler', 'Call'],
   'cd.noPhone': ['Pas de numéro : ce client ne l’a pas laissé au moment du paiement.', 'No number: this customer didn’t leave one when paying.'],
   'cd.notes': ['Notes', 'Notes'], 'cd.notesPh': ['Préférences, taille, adresse de livraison…', 'Preferences, size, delivery address…'],
   'cd.saveNotes': ['Enregistrer la note', 'Save note'], 'cd.notesSaved': ['Note enregistrée', 'Note saved'], 'cd.history': ['Historique', 'History'],
   'cd.byName': ['Ce client a payé sans laisser de numéro : il est reconnu par son nom, ce qui peut regrouper deux personnes du même nom.', 'This customer paid without leaving a number: they’re matched by name, which can merge two people with the same name.'],
   'cd.notFound': ['Client introuvable.', 'Customer not found.'],
-
   'nt.title': ['Notifications', 'Notifications'], 'nt.markAll': ['Tout marquer comme lu', 'Mark all as read'],
   'nt.emptyT': ['Aucune alerte', 'No alerts yet'],
   'nt.empty': ['Aucune notification pour l’instant. Vous serez prévenu quand un client ouvre un lien, paie ou annule.', 'No notifications yet. You’ll be told when a customer opens a link, pays or cancels.'],
@@ -1363,7 +1270,6 @@ const DICT = {
   'nt.low_stock.t': ['Stock bas', 'Low stock'], 'nt.low_stock.b': [['{product} : il reste {n} unité.', '{product} : il reste {n} unités.'], ['{product}: {n} unit left.', '{product}: {n} units left.']],
   'nt.out_of_stock.t': ['Rupture de stock', 'Out of stock'], 'nt.out_of_stock.b': ['{product} : plus aucune unité disponible pour un nouveau QR.', '{product}: no units left for a new QR code.'],
   'nt.someone': ['Un client', 'A customer'],
-
   'pr.title': ['Profil', 'Profile'], 'pr.shop': ['Boutique', 'Shop'], 'pr.name': ['Nom de la boutique', 'Shop name'], 'pr.city': ['Ville', 'City'],
   'pr.activity': ['Activité', 'Business type'], 'pr.activityPh': ['Vêtements, cosmétiques, traiteur…', 'Clothing, cosmetics, catering…'],
   'pr.install': ['Installer l’application', 'Install the app'],
@@ -1383,7 +1289,7 @@ const DICT = {
   'pr.wipeConfirm': ['Tout supprimer définitivement ? Cette action est irréversible.', 'Delete everything permanently? This can’t be undone.'],
   'pr.wipeYes': ['Oui, tout supprimer', 'Yes, delete everything'], 'pr.wiped': ['Données supprimées', 'Data deleted'],
   'pr.logout': ['Se déconnecter', 'Sign out'],
-  'pr.about': ['NexaPay v4, prototype de démonstration. Les paiements sont simulés : NexaPay ne détient, ne reçoit et ne transfère aucun fonds.', 'NexaPay v4, demo prototype. Payments are simulated: NexaPay doesn’t hold, receive or move any money.'],
+  'pr.about': ['NexaPay, prototype de démonstration. Les paiements sont simulés : NexaPay ne détient, ne reçoit et ne transfère aucun fonds.', 'NexaPay, demo prototype. Payments are simulated: NexaPay doesn’t hold, receive or move any money.'],
   'pr.fake': ['Les numéros de démonstration utilisent la plage britannique +44 7700 900xxx, réservée à la fiction.', 'Demo phone numbers use the UK +44 7700 900xxx range, reserved for fiction.'],
   /* ---------- v4: business types, catalogue, invoices, quick payments, declared payments ---------- */
   'type.freelance': ['Freelance', 'Freelancer'], 'type.freelance.s': ['Développement, design, rédaction, traduction…', 'Development, design, writing, translation…'],
@@ -1397,8 +1303,7 @@ const DICT = {
   'prS.seedP': ['Ajoute un catalogue de services, des clients et 12 mois de factures et de paiements fictifs pour présenter l’analyse et le dossier de revenus.', 'Adds a service catalogue, customers and 12 months of made-up invoices and payments to show the analysis and the income file.'],
   'prS.seedPD': ['Ajoute un catalogue de produits numériques, des clients et 12 mois de ventes fictives pour présenter l’analyse et le dossier de revenus.', 'Adds a catalogue of digital products, customers and 12 months of made-up sales to show the analysis and the income file.'],
   'pr.seededN': ['{n} ventes', '{n} sales'], 'prS.seededN': ['{n} paiements et factures', '{n} payments and invoices'],
-
-  'nav.payments': ['Paiements', 'Payments'], 'nav.catalog': ['Services', 'Services'], 'nav.products': ['Produits', 'Products'],
+  'nav.catalog': ['Services', 'Services'], 'nav.products': ['Produits', 'Products'],
   'kind.order': ['Vente', 'Sale'], 'kind.invoice': ['Facture', 'Invoice'], 'kind.quick': ['Paiement rapide', 'Quick payment'],
   'status.late': ['En retard', 'Late'], 'filter.late': ['En retard', 'Late'],
   'method.card_simulation': ['Lien NexaPay (carte, simulation)', 'NexaPay link (card, simulation)'], 'method.cash': ['Espèces', 'Cash'],
@@ -1411,32 +1316,19 @@ const DICT = {
   'per.fixed': ['', ''], 'per.item': ['', ''], 'per.package': [' · forfait', ' · package'], 'per.hour': [' / heure', ' / hour'], 'per.day': [' / jour', ' / day'], 'per.month': [' / mois', ' / month'],
   'q.hour': ['{n} h', '{n} h'], 'q.day': [['{n} jour', '{n} jours'], ['{n} day', '{n} days']], 'q.month': [['{n} mois', '{n} mois'], ['{n} month', '{n} months']],
   'qtyL.hour': ['Nombre d’heures', 'Hours'], 'qtyL.day': ['Nombre de jours', 'Days'], 'qtyL.month': ['Nombre de mois', 'Months'],
-
-  'new.kind': ['Type de demande', 'Request type'],
-  'new.title.order': ['Nouvelle vente', 'New sale'], 'new.title.invoice': ['Nouvelle facture', 'New invoice'], 'new.title.quick': ['Paiement rapide', 'Quick payment'],
-  'new.sub.order': ['Choisissez l’article, puis partagez le QR ou le lien de paiement.', 'Pick the item, then share the QR code or payment link.'],
-  'new.sub.invoice': ['Choisissez la prestation et le client : NexaPay crée la facture et son lien de paiement.', 'Pick the service and the customer: NexaPay creates the invoice and its payment link.'],
-  'new.sub.quick': ['Tapez le montant : le QR s’affiche aussitôt, le client le scanne et paie sur place.', 'Type the amount: the QR code shows at once, the customer scans it and pays on the spot.'],
-  'inv.item': ['Prestation', 'Service'], 'inv.noItems': ['Ajoutez vos prestations dans le catalogue pour les retrouver ici en un geste.', 'Add your services to the catalogue to pick them here in one tap.'],
-  'inv.other': ['Autre prestation', 'Other service'], 'inv.otherSub': ['Hors catalogue', 'Not in the catalogue'], 'inv.otherName': ['Nom de la prestation', 'Service name'],
   'inv.otherPh': ['Ex. retouche de 20 photos', 'E.g. editing 20 photos'],
   'inv.desc': ['Détail (facultatif)', 'Details (optional)'], 'inv.descPh': ['Ex. refonte de la page d’accueil', 'E.g. home page redesign'],
   'inv.customer': ['Client facturé', 'Billed customer'], 'inv.addCustomer': ['Choisir ou ajouter le client', 'Choose or add the customer'],
   'inv.due': ['Échéance', 'Due date'], 'inv.due0': ['À réception', 'On receipt'], 'inv.dueN': ['{n} jours', '{n} days'],
   'inv.dueHint': ['À régler au plus tard le {d}. Passé cette date, la facture reste payable et apparaît « en retard ».', 'To be paid by {d}. After that date the invoice can still be paid and shows as “late”.'],
-  'inv.create': ['Créer la facture', 'Create invoice'],
-  'inv.err.item': ['Choisissez une prestation.', 'Choose a service.'], 'inv.err.name': ['Indiquez le nom de la prestation.', 'Enter the service name.'],
+  'inv.err.name': ['Indiquez le nom de la prestation.', 'Enter the service name.'],
   'inv.err.customer': ['Choisissez le client à facturer.', 'Choose the customer to bill.'],
-  'quick.amount': ['Montant à encaisser', 'Amount to collect'], 'quick.label': ['Objet (facultatif)', 'What for (optional)'],
   'quick.labelPh': ['Ex. séance photo, réparation', 'E.g. photo session, repair'],
-  'quick.hint': ['Le QR reste valable 30 minutes. Si le client paie en espèces, touchez ensuite « Marquer comme payé ».', 'The QR code stays valid for 30 minutes. If the customer pays cash, then tap “Mark as paid”.'],
-  'quick.create': ['Afficher le QR', 'Show QR code'], 'quick.scan': ['Le client scanne ce QR avec l’appareil photo de son téléphone.', 'The customer scans this QR code with their phone camera.'],
-
   'qr.view.order': ['Voir la commande', 'View order'], 'qr.view.invoice': ['Voir la facture', 'View invoice'], 'qr.view.quick': ['Voir le détail', 'View details'],
   'qr.paidDecl': ['Paiement enregistré', 'Payment recorded'], 'qr.canceledInv': ['Facture annulée', 'Invoice canceled'],
   'qr.late': ['En retard : échéance du {d} dépassée', 'Late: due on {d}'], 'qr.billedTo': ['Facturé à {name}', 'Billed to {name}'],
   'qr.dueOn': ['À régler avant le {d}', 'Due by {d}'], 'qr.dueWas': ['Échéance dépassée le {d}', 'Was due on {d}'],
-  'qr.shareInv': ['Envoyer la facture par WhatsApp', 'Send invoice via WhatsApp'], 'qr.markCash': ['Payé en espèces ? Marquer comme payé', 'Paid in cash? Mark as paid'],
+  'qr.shareInv': ['Envoyer la facture par WhatsApp', 'Send invoice via WhatsApp'],
   'qr.markPaid': ['Marquer comme payé', 'Mark as paid'], 'qr.cancelInv': ['Annuler la facture', 'Cancel the invoice'],
   'qr.newOne.order': ['Nouvelle vente', 'New sale'], 'qr.newOne.invoice': ['Nouvelle facture', 'New invoice'], 'qr.newOne.quick': ['Nouveau paiement rapide', 'New quick payment'],
   'qr.cancelConfirm2': ['Annuler ce lien ? Le client ne pourra plus payer.', 'Cancel this link? The customer won’t be able to pay.'],
@@ -1446,25 +1338,15 @@ const DICT = {
   'mp.sub': ['Le client a payé {ref} ({a}) en dehors de NexaPay ? Indiquez comment.', 'Did the customer pay {ref} ({a}) outside NexaPay? Say how.'],
   'mp.note': ['Ce paiement sera « déclaré » : il compte dans vos revenus, mais NexaPay ne peut pas le vérifier. Les paiements reçus par le lien sont « vérifiés ».', 'This payment will be “declared”: it counts in your income, but NexaPay can’t verify it. Payments received through the link are “verified”.'],
   'mp.err': ['Choisissez le mode de paiement.', 'Choose how they paid.'], 'mp.confirm': ['Confirmer le paiement', 'Confirm payment'], 'mp.done': ['Paiement enregistré', 'Payment recorded'],
-
-  'salesS.title': ['Paiements', 'Payments'], 'sales.onSite': ['Client sur place', 'Walk-in customer'],
+  'sales.onSite': ['Client sur place', 'Walk-in customer'],
   'row.due': ['échéance {d}', 'due {d}'], 'row.lateSince': ['échue le {d}', 'was due {d}'],
   'od.kind': ['Type', 'Type'], 'od.service': ['Prestation', 'Service'], 'od.due': ['Échéance', 'Due date'], 'od.method': ['Mode de paiement', 'Payment method'],
   'od.createdInv': ['Facture créée', 'Invoice created'], 'od.dueMissed': ['Échéance dépassée', 'Due date passed'],
   'od.paidDecl': ['Payé, déclaré par vous ({m})', 'Paid, declared by you ({m})'], 'od.duplicateInv': ['Nouvelle facture pour ce client', 'New invoice for this customer'],
   'od.proofV': ['Paiement vérifié : il est passé par le lien NexaPay (simulation dans ce prototype).', 'Verified payment: it went through the NexaPay link (simulated in this prototype).'],
   'od.proofD': ['Paiement déclaré : vous l’avez marqué payé à la main. Il compte dans vos revenus, sans preuve NexaPay.', 'Declared payment: you marked it paid by hand. It counts in your income, without NexaPay proof.'],
-  'emptyS.home.p': ['Créez votre première facture ou un paiement rapide, ou chargez des données de démonstration pour voir l’analyse.', 'Create your first invoice or a quick payment, or load demo data to see the analysis.'],
-
-  'homeS.kicker': ['Le point du mois', 'Your month at a glance'], 'homeS.newInvoice': ['Nouvelle facture', 'New invoice'],
-  'homeS.say.up': ['Vous avez encaissé {rev} ces 30 derniers jours, {pct} de plus que les 30 jours précédents.', 'You collected {rev} in the last 30 days, {pct} more than the 30 days before.'],
-  'homeS.say.down': ['Vous avez encaissé {rev} ces 30 derniers jours, {pct} de moins que les 30 jours précédents.', 'You collected {rev} in the last 30 days, {pct} less than the 30 days before.'],
-  'homeS.say.flat': ['Vous avez encaissé {rev} ces 30 derniers jours, autant que les 30 jours précédents.', 'You collected {rev} in the last 30 days, about the same as the 30 days before.'],
-  'homeS.say.first': ['Vous avez encaissé {rev} ces 30 derniers jours.', 'You collected {rev} in the last 30 days.'],
-  'homeS.say.none': ['Aucun paiement reçu ces 30 derniers jours.', 'No payments received in the last 30 days.'],
   'kpiS.owed': ['À encaisser', 'Still to collect'], 'kpiS.late': ['En retard', 'Late'], 'kpiS.nInv': [['{n} facture', '{n} factures'], ['{n} invoice', '{n} invoices']],
   'kpiS.delay': ['Délai de paiement', 'Time to get paid'], 'kpiS.days': [['{n} jour', '{n} jours'], ['{n} day', '{n} days']], 'kpiS.delaySub': ['moyenne sur 90 jours', '90-day average'],
-  'recentS.title': ['Derniers paiements et factures', 'Latest payments and invoices'],
   'scoreS.title': ['Score de santé', 'Health score'], 'scoreS.sub': ['30 derniers jours, sur 100', 'Last 30 days, out of 100'], 'scoreS.delta': ['{d} pts vs le mois dernier', '{d} pts vs last month'],
   'scoreS.revenue': ['Revenus', 'Income'], 'scoreS.punctuality': ['Ponctualité', 'On time'], 'scoreS.clients': ['Clients', 'Customers'], 'scoreS.regularity': ['Régularité', 'Steadiness'],
   'scoreS.how1': ['Revenus (25 pts) : encaissements des 30 derniers jours comparés aux 30 jours précédents. Stable = 12,5 ; +25 % ou plus = 25 ; −25 % ou moins = 0.', 'Income (25 pts): payments in the last 30 days compared with the 30 days before. Flat = 12.5; +25% or more = 25; −25% or less = 0.'],
@@ -1472,8 +1354,6 @@ const DICT = {
   'scoreS.how3': ['Clients (25 pts) : part de vos revenus sur 90 jours venant de votre plus gros client. 30 % ou moins = 25 ; 80 % ou plus = 0 ; au plus 10 avec moins de 3 clients.', 'Customers (25 pts): share of your 90-day income from your biggest customer. 30% or less = 25; 80% or more = 0; at most 10 with fewer than 3 customers.'],
   'scoreS.how4': ['Régularité (25 pts) : écart de vos revenus d’un mois à l’autre sur les 6 derniers mois complets. Il faut au moins 3 mois avec des revenus.', 'Steadiness (25 pts): how much your income varies month to month over the last 6 full months. Needs at least 3 months with income.'],
   'scoreS.how5': ['Un critère sans données est retiré du calcul, et le score est ramené sur 100.', 'A criterion with no data is left out and the score is scaled back to 100.'],
-
-  'advS.title': ['Conseils pour votre activité', 'Advice for your business'],
   'advS.nodata.b': ['Les conseils apparaissent après quelques paiements. Créez une facture ou chargez les données de démonstration.', 'Advice appears after a few payments. Create an invoice or load the demo data.'],
   'advS.allgood.b': ['Vos indicateurs sont bons. Continuez à suivre vos échéances et vos clients réguliers.', 'Your numbers look healthy. Keep an eye on due dates and regular customers.'],
   'advS.late.t': [['{n} facture en retard : {sum}', '{n} factures en retard : {sum}'], ['{n} late invoice: {sum}', '{n} late invoices: {sum}']],
@@ -1499,8 +1379,6 @@ const DICT = {
   'advS.phone.b': ['Sans numéro, pas de rappel WhatsApp. Ajoutez-le quand vous créez la facture.', 'Without a number there’s no WhatsApp reminder. Add it when you create the invoice.'],
   'advS.repeat.t': ['Vos clients reviennent : {s} de vos revenus', 'Customers come back: {s} of your income'],
   'advS.repeat.b': ['Sur 90 jours, ces revenus viennent de clients qui ont payé au moins deux fois. Remerciez-les, par exemple avec un tarif fidélité.', 'Over 90 days, this income comes from customers who paid at least twice. Thank them, for example with a loyalty rate.'],
-
-  'anS.sub': ['Conseils, revenus, retards de paiement et clients.', 'Advice, income, late payments and customers.'],
   'anS.d30': ['30 jours', '30 days'], 'anS.d90': ['90 jours', '90 days'], 'anS.d365': ['12 mois', '12 months'],
   'anS.revenue': ['Revenus encaissés', 'Income collected'], 'anS.byWeek': ['Par semaine, vérifiés et déclarés', 'Per week, verified and declared'], 'anS.byMonth': ['Par mois, vérifiés et déclarés', 'Per month, verified and declared'],
   'anS.verifiedShare': ['Part vérifiée (payée par le lien NexaPay) : {s}', 'Verified share (paid through the NexaPay link): {s}'], 'anS.col.month': ['Mois', 'Month'],
@@ -1510,7 +1388,6 @@ const DICT = {
   'tm.ontime': ['Payées à temps', 'Paid on time'], 'tm.latepaid': ['Payées en retard', 'Paid late'], 'tm.unpaid': ['Impayées, en retard', 'Unpaid, late'],
   'anS.clients': ['Revenus par client', 'Income by customer'], 'anS.clientsSub': ['Sur la période choisie', 'In the chosen period'],
   'anS.services': ['Revenus par prestation', 'Income by service'], 'anS.productsD': ['Revenus par produit', 'Income by product'], 'anS.servicesSub': ['Sur la période choisie', 'In the chosen period'],
-
   'cat.add': ['Ajouter', 'Add'], 'cat.sub': ['Vos prestations et leurs tarifs, à choisir en un geste quand vous facturez.', 'Your services and rates, to pick in one tap when you bill.'],
   'cat.subD': ['Vos produits numériques et leurs prix, sans stock à gérer.', 'Your digital products and prices, with no stock to manage.'],
   'cat.empty.t': ['Aucune prestation', 'No services yet'], 'cat.empty.tD': ['Aucun produit', 'No products yet'],
@@ -1524,7 +1401,6 @@ const DICT = {
   'pf.track': ['Suivre le stock de ce produit', 'Track stock for this product'],
   'st.free': ['Sans suivi de stock', 'Without stock tracking'], 'st.freeSub': ['Ces articles ne bloquent jamais un QR.', 'These items never block a QR code.'],
   'st.soldN': ['{n} vendus', '{n} sold'],
-
   'clS.sub': ['Votre fichier clients : ce qu’ils ont payé et ce qu’ils vous doivent.', 'Your customer file: what they paid and what they owe you.'],
   'clS.empty.p': ['Les clients apparaissent ici dès votre première facture ou leur premier paiement.', 'Customers appear here after your first invoice or their first payment.'],
   'cl.late': ['En retard', 'Late'], 'tag.late': ['Retard de paiement', 'Late payer'],
@@ -1534,7 +1410,6 @@ const DICT = {
   'cdS.paid': ['Paiements', 'Payments'], 'cdS.owed': ['À encaisser', 'Still owed'], 'cdS.spent': ['Total payé', 'Total paid'],
   'cd.insight.late': [['{n} facture en retard ({sum}), échue depuis {d} jours.', '{n} factures en retard ({sum}), la plus ancienne échue depuis {d} jours.'], ['{n} late invoice ({sum}), due {d} days ago.', '{n} late invoices ({sum}), the oldest due {d} days ago.']],
   'cd.insight.owes': [['{n} facture en attente : {sum}, pas encore échue.', '{n} factures en attente : {sum}, pas encore échues.'], ['{n} unpaid invoice: {sum}, not due yet.', '{n} unpaid invoices: {sum}, not due yet.']],
-
   'wa.tpl.invoice': ['Envoi de la facture', 'Send invoice'], 'wa.tpl.remindInvoice': ['Rappel de paiement', 'Payment reminder'],
   'wa.tpl.thanksS': ['Remerciement', 'Thank you'], 'wa.tpl.inactiveS': ['Nouveau projet ?', 'New project?'],
   'wa.invoice': ['Bonjour{name}, voici la facture {ref} de {shop} : {product}, {amount}, à régler avant le {due}. Vous pouvez la payer ici : {link}', 'Hello{name}, here is invoice {ref} from {shop}: {product}, {amount}, due by {due}. You can pay it here: {link}'],
@@ -1542,11 +1417,8 @@ const DICT = {
   'wa.dueIs': ['arrive à échéance le {d}', 'is due on {d}'], 'wa.dueWas': ['était à régler le {d}', 'was due on {d}'],
   'wa.thanksS': ['Bonjour{name}, c’est {shop}. Merci pour votre confiance ! N’hésitez pas à revenir vers moi pour vos prochains projets.', 'Hello{name}, it’s {shop}. Thank you for your trust! Feel free to come back to me for your next projects.'],
   'wa.inactiveS': ['Bonjour{name}, c’est {shop}. Cela fait un moment ! Avez-vous un nouveau projet en tête ? Ce serait un plaisir de vous aider.', 'Hello{name}, it’s {shop}. It’s been a while! Do you have a new project in mind? I’d be glad to help.'],
-
   /* ---------- v4 step 2: income file for a credit request ---------- */
   'inc.title': ['Dossier de revenus', 'Income file'],
-  'inc.teaser': ['Un résumé de vos encaissements, à présenter à une banque si vous demandez un crédit.', 'A summary of your income, to show a bank if you apply for credit.'],
-  'inc.teaserScore': ['Score de fiabilité : {s}/100. Voir le dossier à présenter à une banque.', 'Reliability score: {s}/100. See the file to show a bank.'],
   'inc.lead': ['Un résumé de votre historique de paiements dans NexaPay, à présenter à une banque si vous demandez un crédit. NexaPay ne prête pas d’argent : c’est la banque qui étudie le dossier et décide.', 'A summary of your NexaPay payment history, to show a bank if you apply for credit. NexaPay doesn’t lend money: the bank studies the file and decides.'],
   'inc.period': ['Période', 'Period'], 'inc.m6': ['6 derniers mois', 'Last 6 months'], 'inc.m12': ['12 derniers mois', 'Last 12 months'],
   'inc.demo': ['Prototype : les paiements sont simulés et les données fictives. Ce dossier n’a aucune valeur auprès d’une banque.', 'Prototype: payments are simulated and the data is made up. This file has no value for a bank.'],
@@ -1691,6 +1563,12 @@ function countdown(ms) {
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const avatar = (name, lg) => `<span class="avatar a${[...String(name || '')].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 9973, 7) % 6}${lg ? ' lg' : ''}" aria-hidden="true">${esc(initials(name))}</span>`;
 
+const pics = new Map();
+const prodIc = p => {
+  if (!pics.has(p.name)) pics.set(p.name, Calc.picture(p.name));
+  return pics.get(p.name) || (isShop() ? 'box' : S.profile.type === 'digital' ? 'layers' : 'briefcase');
+};
+
 /* phone numbers: stored as international digits (213550123456) */
 function normPhone(p) {
   if (p == null) return null;
@@ -1710,10 +1588,41 @@ function fmtPhone(p) {
 
 /* icons (24px grid, stroke) */
 const ICONS = {
+  // products and services (Calc.picture finds the drawing from the name)
+  shirt: '<path d="M8.500 4 4 6.500 5.500 11H8v9h8v-9h2.500L20 6.500 15.500 4a3.500 3.500 0 0 1-7 0z"/>',
+  dress: '<path d="M9 3.500v3L7.500 10l1 2L5 20.500h14L15.500 12l1-2L15 6.500v-3M9 6.500c1 1.200 5 1.200 6 0M8.500 12h7"/>',
+  shoe: '<path d="M3 8.500v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2c0-2-1.500-2.800-4-3.300-2.500-.6-4-2.200-5-4.700-1.500 2-6 2.500-9 0zM3 15h18M11 12.600l1.600-1.300M13 14.200l1.500-1.400"/>',
+  scarf: '<path d="M4.500 6.500C4.500 4.800 7.800 3.500 12 3.500s7.500 1.300 7.500 3-3.300 3.500-7.500 3.500-7.500-1.800-7.500-3.500zM8 9.500 6.500 19H12l1-9M7 19v2M9.200 19v2M11.500 19v2M14.500 9.800l1.200 6.200h3.300l-1.800-7.200"/>',
+  belt: '<path d="M3 9.500h4.500M3 14.500h4.500M16.500 9.500H21M16.500 14.500H21M12 12h6.500M4.800 12h.01"/><rect x="7.500" y="7.500" width="9" height="9" rx="2"/>',
+  jewel: '<circle cx="12" cy="15" r="6"/><path d="M9 5.500 10.500 3h3L15 5.500 12 9zM9 5.500h6"/>',
+  watch: '<circle cx="12" cy="12" r="5.500"/><path d="M9 7.300 9.600 3h4.800l.6 4.300M9 16.700l.6 4.300h4.800l.6-4.300M12 9.500V12l1.500 1.200"/>',
+  bottle: '<path d="M10 3h4v4l2.500 3.500V19a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-8.500L10 7zM7.500 13h9M7.500 17h9"/>',
+  jar: '<path d="M7 4h10v3H7zM7.500 7c-1.500 1-2 2-2 3.500V18a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-7.500c0-1.500-.5-2.500-2-3.500M5.500 12.500h13M5.500 17h13"/>',
+  bread: '<path d="M5 11.500A3.500 3.500 0 0 1 6.500 5h11A3.500 3.500 0 0 1 19 11.500V19H5zM9.500 9v3M14.500 9v3"/>',
+  cake: '<path d="M4 20h16v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM4 16c1.300 1.200 2.700 1.200 4 0s2.700-1.200 4 0 2.700 1.200 4 0 2.700-1.200 4 0M12 12V8M12 5.300V4"/>',
+  meal: '<path d="M3 12h18a9 9 0 0 1-5.500 8.300V21h-7v-.7A9 9 0 0 1 3 12zM9.500 8.800c-1-1.300 1-2.500 0-3.800M14 8.800c-1-1.300 1-2.500 0-3.800"/>',
+  coffee: '<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8 6V3.500M12.500 6V3.500"/>',
+  basket: '<path d="M3 10h18l-1.800 8.500a2 2 0 0 1-2 1.500H6.800a2 2 0 0 1-2-1.500zM8 10l3-6M16 10l-3-6M9.500 13.500v3M14.500 13.500v3"/>',
+  soap: '<path d="M12 3.500c3.500 4 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-6 5.500-10zM9.500 14a2.500 2.500 0 0 0 2.500 2.500"/>',
+  openbook: '<path d="M12 6.500C10 5 7 4.500 3.500 4.500V18c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
+  camera: '<path d="M4 7.500h3.500L9 5h6l1.500 2.500H20A1.500 1.500 0 0 1 21.500 9v9a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.500"/>',
+  brush: '<path d="M12 3 7 12l2 7h6l2-7zM12 3v8.500M9 19v2h6v-2"/><circle cx="12" cy="13" r="1.500"/>',
+  wrench: '<path d="M20.500 7.500l-3 3-3-1-1-3 3-3a5.500 5.500 0 0 0-6.900 7.200l-5.800 5.800a2.600 2.600 0 0 0 3.700 3.700l5.800-5.800a5.500 5.500 0 0 0 7.200-6.900z"/>',
+  scissors: '<circle cx="6" cy="6.500" r="2.500"/><circle cx="6" cy="17.500" r="2.500"/><path d="M8.200 7.800 20 17M8.200 16.200 20 7"/>',
+  chat: '<path d="M4 4.500h11A1.500 1.500 0 0 1 16.500 6v6.500A1.500 1.500 0 0 1 15 14H9l-3.500 3v-3H4a1.500 1.500 0 0 1-1.500-1.500V6A1.500 1.500 0 0 1 4 4.500zM19.500 9h.5a1.500 1.500 0 0 1 1.500 1.500v6A1.500 1.500 0 0 1 20 18h-1v3l-3.500-3H12"/>',
+  car: '<path d="M5 11.500 6.700 7a2 2 0 0 1 1.900-1.500h6.800A2 2 0 0 1 17.300 7L19 11.500M3.500 17v-3.500a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V17zM5.500 17v2M18.500 17v2M7 14.300h.01M17 14.300h.01"/>',
+  flower: '<path d="M7 4.500c1.800.3 3.200 1.200 5-1.500 1.800 2.700 3.200 1.800 5 1.500V8A5 5 0 0 1 7 8zM12 13v8M12 19c-.5-2.800-2.500-4-5-4 0 2.800 2 4.300 5 4zM12 19c.5-2.800 2.500-4 5-4 0 2.800-2 4.300-5 4z"/>',
+  gift: '<path d="M4 10h16v3H4zM5.500 13v7.500h13V13M12 10v10.500M12 10C9 10 7 9 7 7a2 2 0 0 1 2-2c2 0 3 2.500 3 5zM12 10c3 0 5-1 5-3a2 2 0 0 0-2-2c-2 0-3 2.500-3 5z"/>',
+  lamp: '<path d="M8.500 4h7l3 8.500h-13zM12 12.500V20M8.500 20h7M15.500 12.500V15"/>',
+  toy: '<path d="M7.500 8h9a4.500 4.500 0 0 1 4.500 4.500c0 2.500-.6 5-2.500 5-1.600 0-2.200-2-3.500-2H9c-1.300 0-1.900 2-3.500 2-1.900 0-2.500-2.500-2.500-5A4.500 4.500 0 0 1 7.500 8zM8.500 10.300v3M7 11.800h3M15.500 10.800h.01M17 12.800h.01"/>',
+  heart: '<path d="M12 20c-6-4.500-8.500-7.500-8.500-11A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 3.500-2.500 6.500-8.500 11z"/>',
+  sport: '<path d="M3 12h1.500M19.500 12H21M4.500 9.500v5M7.500 7v10M16.500 7v10M19.500 9.500v5M7.500 12h9"/>',
+  ticket: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7.500V9M14 11.200v1.600M14 15v1.500"/>',
   book: '<path d="M6.500 3H18a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 18 21H6.500A2.500 2.500 0 0 1 4 18.500v-13A2.500 2.500 0 0 1 6.500 3zM8.500 3v18"/><path d="M12 8.500h4M12 12.500h4"/>',
   help: '<circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.300a2.800 2.800 0 1 1 4.200 2.500c-.9.5-1.500 1.100-1.500 2.200M12 17.300h.01"/>',
   share: '<path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12.500V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.500"/>',
   eyeOff: '<path d="M4 4l16 16M9.9 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4M6.1 6.9A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.300 10.300 0 0 0 4.400-1M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  cloudOff: '<path d="M4 4l16 16M8 6.300A6 6 0 0 1 17.500 10a4.500 4.500 0 0 1 3 7.200M17 19H7a4.500 4.500 0 0 1-1-8.900"/>',
   mobile: '<rect x="7" y="2.5" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
   play: '<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', voice: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M9 21h6"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
@@ -1727,7 +1636,7 @@ const ICONS = {
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
   users: '<circle cx="9.5" cy="7.5" r="3.5"/><path d="M3 20v-1.5A3.5 3.5 0 0 1 6.5 15h6a3.5 3.5 0 0 1 3.5 3.5V20M16 4.2a3.5 3.5 0 0 1 0 6.6M21 20v-1.5a3.5 3.5 0 0 0-2.5-3.4"/>',
   bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', del: '<path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m12 9 6 6m0-6-6 6"/>', chevR: '<path d="m9 6 6 6-6 6"/>', chevL: '<path d="m15 6-6 6 6 6"/>', chevD: '<path d="m6 9 6 6 6-6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', chevR: '<path d="m9 6 6 6-6 6"/>', chevL: '<path d="m15 6-6 6 6 6"/>', chevD: '<path d="m6 9 6 6 6-6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
@@ -1745,7 +1654,6 @@ const ICONS = {
   ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   hourglass: '<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/>',
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v1"/>',
   card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
   briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
@@ -1789,7 +1697,7 @@ const S = {
   user: null, profile: { name: '', city: '', activity: '', type: null }, products: [], customers: [], orders: [], notifs: [], reports: [],
   loaded: false, booting: true, ver: 0,
   draft: null, salesFilter: 'all', salesQ: '', clientFilter: 'all', clientQ: '', anPeriod: 30, tables: {},
-  stale: false, authMode: store.get('nx_known') ? 'login' : 'welcome', theme: 'auto', sound: true, heroShown: null,
+  hide: store.get('nx_hide') === '1', paidSeen: new Set(), stale: false, authMode: store.get('nx_known') ? 'login' : 'welcome', theme: 'auto', sound: true, heroShown: null,
 };
 /* ---------- theme: light, dark, or auto (follows the phone); the <head> script already applied it before the first paint ---------- */
 const THEMES = ['light', 'dark', 'auto'];
@@ -1813,6 +1721,42 @@ let sb = cloud; // every screen talks to "sb": the real database, or the copy in
 
 /* ---------- overlays ---------- */
 let sheetCloseHook = null;
+function dragSheet(m) {
+  let y0 = null, x0 = 0, dy = 0, at0 = 0, on = false;
+  const stop = () => { y0 = null; on = false; };
+  m.addEventListener('touchstart', e => {
+    stop(); dy = 0;
+    if (e.touches.length !== 1 || e.target.closest('input, textarea, select')) return;
+    // pulled from its top, or from anywhere while nothing under the finger is scrolled
+    for (let n = e.target; n && n !== m.parentNode; n = n.parentNode) if (n.scrollTop > 0 && !e.target.closest('.handle, .modal-head')) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; at0 = e.timeStamp;
+  }, { passive: true });
+  m.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const d = e.touches[0].clientY - y0, side = Math.abs(e.touches[0].clientX - x0);
+    if (!on) {
+      if (d < -6 || side > 12 && side > d) return stop(); // scrolling, or sliding a row of choices sideways
+      if (d < 10) return;
+      on = true; m.classList.remove('back'); m.classList.add('drag');
+    }
+    if (e.cancelable) e.preventDefault();
+    dy = Math.max(0, d - 10);
+    m.style.setProperty('--y', dy + 'px');
+  }, { passive: false });
+  const end = e => {
+    if (!on) return stop();
+    const fast = dy > 40 && dy / Math.max(1, e.timeStamp - at0) > 0.6;
+    stop();
+    if (e.type === 'touchend' && (dy > 120 || fast)) { m.classList.remove('drag'); return closeSheet(); }
+    m.classList.remove('drag'); m.classList.add('back'); m.style.removeProperty('--y');
+  };
+  m.addEventListener('touchend', end); m.addEventListener('touchcancel', end);
+}
+let backWatch = null;
+function watchBack() {
+  if (!window.CloseWatcher) return;
+  try { backWatch = new CloseWatcher(); backWatch.onclose = () => { backWatch = null; closeSheet(); }; } catch (_) { backWatch = null; }
+}
 function openSheet(html, { onClose, label } = {}) {
   closeSheet(true);
   $$('.overlay.closing').forEach(x => x.remove()); // a sheet still sliding away has the same field ids
@@ -1822,6 +1766,7 @@ function openSheet(html, { onClose, label } = {}) {
   ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(label || '')}"><div class="handle"></div>${html}</div>`;
   ov.addEventListener('click', e => { if (e.target === ov) closeSheet(); });
   document.body.appendChild(ov);
+  dragSheet(ov.firstElementChild); watchBack();
   sheetCloseHook = onClose || null;
   const f = ov.querySelector('[autofocus]') || ov.querySelector('button, input, textarea, select');
   // focus moves into the sheet, unless the person has already tapped one of its fields (slow phones)
@@ -1830,6 +1775,7 @@ function openSheet(html, { onClose, label } = {}) {
 }
 function closeSheet(silent) {
   const ov = $('#overlay');
+  if (backWatch) { const w = backWatch; backWatch = null; w.destroy(); }
   if (ov) {
     ov.removeAttribute('id'); // gone at once for the app; the drawing slides away
     if (silent || reduceMotion()) ov.remove();
@@ -2303,7 +2249,7 @@ function orderRow(o, mode) {
   return `<a class="row" href="#order/${o.id}">
     <span class="dot-ic st ${st}" style="padding:0">${ic(o.kind === 'quick' && st === 'paid' ? 'zap' : o.kind === 'invoice' && st === 'pending' ? 'file' : STATUS_IC[st], 18, 2)}</span>
     <span class="main"><span class="t" style="display:block">${esc(who || itemTxt(o))}</span><span class="s" style="display:block">${esc(bits.join(', '))}</span></span>
-    <span class="end"><span class="amt">${money(o.amount)}</span>${replacedBy(o) ? replacedSt() : stLabel(st)}</span></a>`;
+    <span class="end"><span class="amt">${mode === 'dated' && route().name === 'home' ? moneyH(o.amount) : money(o.amount)}</span>${replacedBy(o) ? replacedSt() : stLabel(st)}</span></a>`;
 }
 function adviceList(items) {
   return `<ul class="advice">${items.map(a => {
@@ -2327,7 +2273,7 @@ function scoreCard(sc, sp, prefix) {
     <h2>${T(prefix + '.title')}</h2><div class="cap">${T(prefix + '.sub')}</div>
     <div class="score-row g"><div class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sc.total}" aria-label="${T(prefix + '.title')}"><svg viewBox="0 0 132 76" aria-hidden="true"><path class="t" d="${arc}"/><path class="v" d="${arc}" style="stroke-dasharray:${((sc.total / 100) * len).toFixed(1)} 200"/></svg><b class="fig">${nf(sc.total)}</b></div>
       <div><p class="score-word">${esc(word)}</p>${sp.total != null ? `<span class="delta ${sc.total > sp.total ? 'up' : sc.total < sp.total ? 'down' : 'flat'}">${T(prefix + '.delta', { d: (sc.total > sp.total ? '+' : sc.total < sp.total ? '\u2212' : '') + nf(Math.abs(sc.total - sp.total)) })}</span>` : ''}</div></div>
-    <div class="meters">${sc.parts.map(p => `<div class="meter"><span>${lab(p.key)}</span>${p.v == null ? `<span class="fig na">${T('score.na')}</span>`
+    <div class="meters">${sc.parts.map(p => `<div class="meter"><span>${lab(p.key)}</span>${p.v == null ? `<span class="na">${T('score.na')}</span>`
       : `<span class="bar" role="meter" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${Math.round(p.v)}" aria-label="${lab(p.key)}"><i style="width:${(p.v / 25) * 100}%"></i></span><span class="fig">${nf(Math.round(p.v))}/25</span>`}</div>`).join('')}</div>
     <details class="how"><summary>${ic('info', 16, 2)}${T('score.how')}</summary><ul>${[1, 2, 3, 4, 5].map(i => `<li>${T(prefix + '.how' + i)}</li>`).join('')}</ul></details></section>`;
 }
@@ -2378,12 +2324,18 @@ function moneyParts(n) {
     .formatToParts(Math.round(Number(n) || 0)).map(p => (p.type === 'currency' ? `<small class="fcur">${esc(p.value)}</small>`
       : p.type === 'literal' && /^\s+$/.test(p.value) ? `<small class="fsp">${esc(p.value)}</small>` : esc(p.value))).join('');
 }
+/* the eye: totals can be hidden from people looking over the counter (Home, Mes chiffres, the credit book, the day totals) */
+const hidden = () => `<span class="dots" aria-hidden="true">•••••</span><span class="sr">${T('hide.sr')}</span>`;
+const figH = n => (S.hide ? hidden() : moneyParts(n));
+const moneyH = n => (S.hide ? hidden() : esc(money(n)));
+const eyeBtn = () => `<button type="button" class="eye" data-act="hide" aria-label="${T(S.hide ? 'hide.off' : 'hide.on')}">${ic(S.hide ? 'eyeOff' : 'eye', 22, 2)}</button>`;
 const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* the Home figure counts up to its value: from zero when Home opens, from what it showed when a payment arrives */
 function countUp(el, to) {
   cancelAnimationFrame(countUp.raf);
   const from = S.heroShown == null ? to : S.heroShown;
-  const done = () => { S.heroShown = to; el.innerHTML = moneyParts(to); fitFigure(el, 28); };
+  const done = () => { S.heroShown = to; el.innerHTML = figH(to); fitFigure(el, 28); };
+  if (S.hide) return done();
   if (from === to || reduceMotion()) return done();
   const t0 = performance.now(), ms = 750;
   const step = now => {
@@ -2405,22 +2357,23 @@ function lastWeekSoFar(now = Date.now()) {
 function moneyCard() {
   const now = Date.now(), bars = weekBars(now), today = bars.find(b => b.today).v, week = sum(bars, b => b.v);
   const max = Math.max(1, ...bars.map(b => b.v)), H = 58, base = 84, slot = 42, bw = 26;
+  const on = S.wkDay != null && bars[S.wkDay] && !bars[S.wkDay].future && !bars[S.wkDay].today ? S.wkDay : null;
   const cols = bars.map((b, i) => {
+    const pick = on == null ? b.today : on === i, day = cap1(fDate(b.day, { weekday: 'long', day: 'numeric', month: 'long' }));
     const h = b.future ? 0 : b.v ? Math.max(8, Math.round((b.v / max) * H)) : 4, x = i * slot + (slot - bw) / 2;
-    return `<g><title>${esc(fDate(b.day, { weekday: 'long' }))} : ${esc(money(b.v))}</title>`
+    return (b.future ? '<g>' : `<g role="button" tabindex="0" data-act="wk-day" data-i="${i}" aria-pressed="${on === i}" aria-label="${esc(day)}${S.hide ? '' : ' : ' + esc(money(b.v))}">`)
       + `<rect class="track" x="${x}" y="${base - H}" width="${bw}" height="${H}" rx="9"/>`
-      + `<rect class="bar${b.today ? ' today' : ''}" x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="${Math.min(9, h / 2)}"/>`
-      + (b.today ? `<text class="today-v" x="${x + bw / 2}" y="${base - Math.max(h, 4) - 9}">${esc(b.v >= 10000 ? moneyK(b.v) : nf(Math.round(b.v)))}</text>` : '')
-      + `<text class="day${b.today ? ' today' : ''}" x="${x + bw / 2}" y="${base + 22}">${esc(b.label)}</text></g>`;
+      + `<rect class="bar${b.today ? ' today' : ''}${on === i ? ' sel' : ''}" x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="${Math.min(9, h / 2)}"/>`
+      + (pick && !S.hide ? `<text class="today-v${on === i ? ' sel' : ''}" x="${x + bw / 2}" y="${base - Math.max(h, 4) - 9}">${esc(b.v >= 10000 ? moneyK(b.v) : nf(Math.round(b.v)))}</text>` : '')
+      + `<text class="day${pick ? ' today' : ''}" x="${x + bw / 2}" y="${base + 22}">${esc(b.label)}</text><rect class="hit" x="${i * slot}" y="0" width="${slot}" height="112"/></g>`;
   }).join('');
-  const desc = bars.map(b => `${fDate(b.day, { weekday: 'long' })} ${money(b.v)}`).join(', ');
   const goal = goalNow(), lw = lastWeekSoFar(now), d = lw > 0 ? (week - lw) / lw : null, flat = d != null && Math.abs(d) < 0.03;
   const delta = d == null ? '' : `<p class="week-delta ${flat ? 'flat' : d > 0 ? 'up' : 'down'}">${ic(flat ? 'check' : d > 0 ? 'up' : 'down', 16, 2.4)}${T(flat ? 'home.vsFlat' : d > 0 ? 'home.vsUp' : 'home.vsDown', { p: pct(Math.abs(d)) })}</p>`;
   return `<section class="money" aria-label="${T('home.moneyAria')}">
-    <div class="money-k">${ic('check', 18, 2.4)}${T('home.today')}</div>
-    <div class="money-v fig fit" data-min="28" data-v="${Math.round(today)}">${moneyParts(S.heroShown == null ? today : S.heroShown)}</div>
-    <svg class="week" viewBox="0 0 294 112" role="img" aria-labelledby="wk-t wk-d"><title id="wk-t">${T('home.byDay')}</title><desc id="wk-d">${esc(desc)}</desc>${cols}</svg>
-    <div class="money-week"><span>${T('home.weekL')}</span><b class="fig week-total">${moneyParts(week)}</b></div>
+    ${eyeBtn()}<div class="money-k">${ic('check', 18, 2.4)}${T('home.today')}</div>
+    <div class="money-v fig fit" data-min="28" data-v="${Math.round(today)}">${figH(S.heroShown == null ? today : S.heroShown)}</div>
+    <svg class="week" viewBox="0 0 294 112" role="group" aria-label="${T('home.byDay')}">${cols}</svg>
+    <div class="money-week"><span>${on == null ? T('home.weekL') : esc(cap1(fDate(bars[on].day, { weekday: 'long', day: 'numeric' })))}</span><b class="fig week-total">${figH(on == null ? week : bars[on].v)}</b></div>
     ${goal && isShop() ? `<a class="goal-mini" href="#analysis"><span class="goal-bar"><i style="width:${Math.min(100, (week / goal) * 100)}%"></i></span><span>${week >= goal ? T('goal.done') : T('goal.of', { p: pct(week / goal) })}</span></a>` : ''}
     ${delta}
   </section>`;
@@ -2429,7 +2382,7 @@ function waitCard() {
   const now = Date.now(), wait = S.orders.filter(o => o.status === 'pending'), late = wait.filter(o => isLate(o, now)).length;
   return `<a class="wait-card card${wait.length ? '' : ' none'}" href="#sales" data-act="go-sales" data-f="pending">
     <div class="wait-k">${ic('clock', 18, 2.2)}<span>${T('home.waiting')}</span><span class="grow"></span>${wait.length ? `<span class="wait-go">${T('home.waitSee')}${ic('chevR', 18, 2)}</span>` : ''}</div>
-    ${wait.length ? `<div class="wait-v fig fit">${moneyParts(sum(wait, amt))}</div>
+    ${wait.length ? `<div class="wait-v fig fit">${figH(sum(wait, amt))}</div>
     <div class="wait-s"><span>${T('home.waitN', { n: wait.length })}</span>${late ? `<span class="tag-late">${ic('alert', 15, 2.2)}${T('home.late', { n: late })}</span>` : ''}</div>`
     : `<div class="wait-s">${T('home.waitNone')}</div>`}
   </a>`;
@@ -2485,13 +2438,13 @@ function numCard() {
   const d = p.before > 0 ? (p.got - p.before) / p.before : null, flat = d != null && Math.abs(d) < 0.03, k = kind === 'week' ? ['home.vsUp', 'home.vsDown', 'home.vsFlat'] : ['num.up', 'num.down', 'num.flat'];
   const w = v => Math.min(100, (v / goal) * 100).toFixed(1), month = fDate(now, { month: 'long' });
   const fc = f ? t('fc.' + kind, { v: '\u0001', m: month }).split('\u0001') : null;
-  return `<section class="money nums" aria-label="${T('num.' + kind)}"><div class="money-k">${T('num.' + kind)}</div>
-    <div class="num-v fig fit" data-min="28">${moneyParts(p.got)}</div>
+  return `<section class="money nums" aria-label="${T('num.' + kind)}">${eyeBtn()}<div class="money-k">${T('num.' + kind)}</div>
+    <div class="num-v fig fit" data-min="28">${figH(p.got)}</div>
     ${d == null ? '' : `<p class="week-delta ${flat ? 'flat' : d > 0 ? 'up' : 'down'}">${ic(flat ? 'check' : d > 0 ? 'up' : 'down', 16, 2.4)}${T(k[flat ? 2 : d > 0 ? 0 : 1], { p: pct(Math.abs(d)) })}</p>`}
     ${goal ? `<button class="goal" data-act="goal"><span class="goal-bar">${f && f.total > p.got ? `<i class="fc" style="width:${w(f.total)}%"></i>` : ''}<i style="width:${w(p.got)}%"></i></span>
-      <span class="goal-row"><span><b>${p.got >= goal ? T('goal.done') : T('goal.of', { p: pct(p.got / goal) })}</b><br>${T('goal.is', { v: money(goal) })}</span><span class="e">${ic('edit', 16, 2)}${T('goal.edit')}</span></span></button>`
+      <span class="goal-row"><span><b>${p.got >= goal ? T('goal.done') : T('goal.of', { p: pct(p.got / goal) })}</b>${S.hide ? '' : `<br>${T('goal.is', { v: money(goal) })}`}</span><span class="e">${ic('edit', 16, 2)}${T('goal.edit')}</span></span></button>`
       : `<button class="goal set" data-act="goal">${ic('target', 22, 2)}<span class="grow">${T('goal.set')}</span>${ic('chevR', 18, 2)}</button>`}
-    <p class="num-fc">${ic('up', 18, 2)}<span>${fc ? `${esc(fc[0])}<b>${esc(money(f.total))}</b>${esc(fc[1] || '')}` : T('fc.none')}</span></p>
+    <p class="num-fc">${ic('up', 18, 2)}<span>${fc ? `${esc(fc[0])}<b>${moneyH(f.total)}</b>${esc(fc[1] || '')}` : T('fc.none')}</span></p>
   </section>`;
 }
 const numHead = charts => `<h1>${T('an.title')}</h1><div class="seg two" role="group" aria-label="${T('an.title')}">${[['#analysis', 'an.tips', 'bulb'], ['#analysis/charts', 'an.charts', 'chart']].map(([h, k, icon], i) =>
@@ -2501,6 +2454,21 @@ function todoCard(list) {
   return `<section class="sheet"><h2>${T('todo.t')}</h2>${adviceList(S.anMore ? list : list.slice(0, 3))}
     ${rest > 0 ? `<button class="btn ghost block" data-act="todo-more" aria-expanded="${!!S.anMore}">${S.anMore ? T('todo.less') : T('todo.more', { n: rest })}${ic('chevD', 18, 2)}</button>` : ''}
     <p class="note-auto">${ic('info', 14, 2)}<span>${T('advice.auto')}</span></p></section>`;
+}
+function goalCheck(o) {
+  const g = goalNow();
+  if (!g || S.paidSeen.has(o.id) || Math.abs(Date.now() - ts(o.resolved_at)) > 10 * MIN) return;
+  S.paidSeen.add(o.id);
+  const got = Calc.progress(S.orders, Date.now(), numKind()).got;
+  if (got < g || got - amt(o) >= g) return; // not there yet, or already reached before this payment
+  S.goalHit = o.id;
+  if (location.hash === '#qr/' + o.id) paintGoal();
+  else toast(t('goal.done'), t(numKind() === 'week' ? 'goal.hitW' : 'goal.hitM', { v: money(got) }), { icon: 'target', go: '#analysis' });
+}
+/* filled in after drawing, so the green screen is not drawn again (its animation would start over) */
+function paintGoal() {
+  const el = $('.paid-goal');
+  if (el && S.goalHit && location.hash === '#qr/' + S.goalHit) { el.innerHTML = ic('target', 18, 2.2) + T('goal.done'); el.hidden = false; }
 }
 function openGoal() {
   const week = numKind() === 'week', cur = goalNow(), sug = Calc.suggestGoal(S.orders, Date.now(), numKind());
@@ -2727,7 +2695,7 @@ function openProductPicker() {
     const L = prods.filter(p => !q || p.name.toLowerCase().includes(q.toLowerCase()));
     return L.length ? L.map(p => {
       const out = tracks(p) && p.stock === 0;
-      return `<button class="row" data-ppick="${p.id}"${out ? ' aria-disabled="true"' : ''}><span class="main"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${out ? T('new.soldout') : esc(priceTxt(p))}</span></span>${ic('chevR', 18)}</button>`;
+      return `<button class="row" data-ppick="${p.id}"${out ? ' aria-disabled="true"' : ''}><span class="dot-ic pic">${ic(prodIc(p), 20)}</span><span class="main"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${out ? T('new.soldout') : esc(priceTxt(p))}</span></span>${ic('chevR', 18)}</button>`;
     }).join('') : `<p class="cap">${T('get.none')}</p>`;
   };
   const m = openSheet(sheetHead(t('get.pickTitle')) + `
@@ -2744,7 +2712,7 @@ VIEWS.new = arg => {
   const G = gridProducts();
   const tile = p => {
     const out = tracks(p) && p.stock === 0, on = d.pid === p.id;
-    return `<button type="button" class="ptile" data-act="pick" data-id="${p.id}" aria-pressed="${on}"${out ? ' aria-disabled="true"' : ''}><b>${esc(p.name)}</b>`
+    return `<button type="button" class="ptile" data-act="pick" data-id="${p.id}" aria-pressed="${on}"${out ? ' aria-disabled="true"' : ''}><b>${esc(p.name)}</b>${ic(prodIc(p), 20)}`
       + `<span class="pp">${out ? T('new.soldout') : esc(priceTxt(p))}</span>${on ? `<i class="ptick" aria-hidden="true">${ic('check', 14, 3)}</i>` : ''}</button>`;
   };
   const grid = G.total ? `<div class="label pgrid-l" id="pg-l">${T(isShop() ? 'get.product' : 'get.service')}</div>
@@ -2835,6 +2803,7 @@ function paidScreen(o, celebrate) {
       <h1>${T(verified ? 'paid.title' : 'qr.paidDecl')}</h1>
       <div class="paid-amount fig fit">${esc(money(o.amount))}</div>
       <p class="paid-who">${who && verified ? T('qr.paidBy', { name: who }) : verified ? T('proof.verifiedLine') : T('proof.declaredLine', { m: methodTxt(o) })}</p>
+      <p class="paid-goal" hidden></p>
       <p class="paid-demo">${ic('info', 16, 2)}${T('paid.demo')}</p>
     </div>
     <div class="stack paid-acts">
@@ -2896,13 +2865,17 @@ VIEWS.sales = () => {
   const every = isShop() ? ['all', 'pending', 'paid', 'failed', 'canceled', 'expired'] : ['all', 'pending', 'late', 'paid', 'canceled', 'expired'];
   if (isShop() && counts.late) every.splice(2, 0, 'late');
   const filters = every.filter(k => k === 'all' || k === S.salesFilter || counts[k]); // no empty filters
-  const days = groupByDay(filteredOrders().sort((a, b) => eventTime(b) - eventTime(a)).slice(0, 150)).map(g => `<section class="day"><div class="day-head"><h2>${esc(g.label)}</h2>${g.paid ? `<span class="fig">${T('sales.dayTotal', { a: money(g.paid) })}</span>` : ''}</div>
+  const all = groupByDay(filteredOrders().sort((a, b) => eventTime(b) - eventTime(a))), max = S.salesMax || 60;
+  let n = 0;
+  const shown = all.filter(g => { const ok = n < max; if (ok) n += g.rows.length; return ok; });
+  const days = shown.map(g => `<section class="day"><div class="day-head"><h2>${esc(g.label)}</h2>${g.paid ? `<span class="fig">${S.hide ? hidden() : T('sales.dayTotal', { a: money(g.paid) })}</span>` : ''}</div>
     <div class="list card">${g.rows.map(o => orderRow(o)).join('')}</div></section>`).join('');
   return `${backMore()}<div class="flex-head"><h1>${title}</h1>
     <button class="btn sec small" data-act="csv">${ic('download', 16, 2)}${T('sales.export')}</button></div>
     <div class="search mt8">${ic('search', 18)}<input class="input" id="sales-q" type="search" placeholder="${T('sales.search')}" value="${esc(S.salesQ)}" aria-label="${T('sales.search')}"></div>
     <div class="chips mt12" role="group">${filters.map(k => `<button class="chip" data-act="sales-f" data-f="${k}" aria-pressed="${S.salesFilter === k}">${T('filter.' + k)}<b>${k === 'all' ? S.orders.length : counts[k] || 0}</b></button>`).join('')}</div>
-    <div id="sales-list">${days || `<div class="sheet">${emptyState('search', t('sales.noneT'), t('sales.none'), `<button class="btn sec" data-act="sales-f" data-f="all">${ic('sales', 18)}${T('sales.showAll')}</button>`)}</div>`}</div>`;
+    <div id="sales-list">${days || `<div class="sheet">${emptyState('search', t('sales.noneT'), t('sales.none'), `<button class="btn sec" data-act="sales-f" data-f="all">${ic('sales', 18)}${T('sales.showAll')}</button>`)}</div>`}</div>
+    ${shown.length < all.length ? `<button class="btn sec block mt16" data-act="sales-more">${ic('chevD', 18, 2)}${T('sales.more')}</button>` : ''}`;
 };
 
 /* ----- order detail ----- */
@@ -2949,28 +2922,27 @@ VIEWS.order = id => {
 
 /* ----- stock ----- */
 VIEWS.stock = () => {
-  const all = S.products.slice(), free = all.filter(p => !tracks(p)).sort((a, b) => a.name.localeCompare(b.name));
-  const prods = all.filter(tracks).sort((a, b) => (a.stock <= a.alert_level ? 0 : 1) - (b.stock <= b.alert_level ? 0 : 1) || a.name.localeCompare(b.name));
-  const alerts = prods.filter(p => p.active && p.stock <= p.alert_level).length;
+  const now = Date.now(), all = S.products.slice(), byName = (x, y) => x.name.localeCompare(y.name);
+  const free = all.filter(p => !tracks(p)).sort(byName), low = p => p.stock <= p.alert_level;
+  const prods = all.filter(tracks).sort((x, y) => low(y) - low(x) || byName(x, y));
+  const alerts = prods.filter(p => p.active && low(p)).length;
   const head = `<div class="flex-head"><h1>${T('st.title')}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('st.add')}</button></div><p class="lead">${T('st.sub')}</p>`;
   if (!all.length) return head + `<div class="sheet">${emptyState('stock', t('st.empty.t'), t('st.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('st.add')}</button>`)}</div>`;
-  const freeList = free.length ? `<section class="part"><h2>${T('st.free')}</h2><p class="cap">${T('st.freeSub')}</p><div class="list">${free.map(p => `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="main"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${esc(priceTxt(p))}</span></span><span class="end"><span class="cap">${T('st.soldN', { n: nf(p.sold) })}</span></span></button>`).join('')}</div></section>` : '';
+  const name = (p, sub, end) => `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="dot-ic pic">${ic(prodIc(p), 22)}</span><span class="main"><span class="t">${esc(p.name)}</span><span class="s">${sub}</span></span><span class="end">${end}</span></button>`;
+  const freeList = free.length ? `<section class="part"><h2>${T('st.free')}</h2><p class="cap">${T('st.freeSub')}</p><div class="list">${free.map(p => name(p, esc(priceTxt(p)), `<span class="cap">${T('st.soldN', { n: nf(p.sold) })}</span>`)).join('')}</div></section>` : '';
   if (!prods.length) return head + freeList;
   const rows = prods.map(p => {
-    const tot = Math.max(1, p.stock + p.reserved, p.alert_level * 2);
-    const flag = p.stock === 0 ? `<span class="st out">${ic('alert', 13, 2.4)}${T('st.out')}</span>` : p.stock <= p.alert_level ? `<span class="st low">${ic('alert', 13, 2.4)}${T('st.low')}</span>` : '';
-    return `<div class="row" style="align-items:flex-start;display:block">
-      <div style="display:flex;align-items:flex-start;gap:12px">
-        <button class="main" data-act="prod-edit" data-id="${p.id}" style="border:0;background:none;padding:0;text-align:left;min-width:0">
-          <span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${T('st.line', { price: money(p.price), sold: nf(p.sold), a: p.alert_level })}</span></button>
-        <div style="text-align:right"><div class="stock-n">${nf(p.stock)}</div><div class="cap">${T('st.available')}</div></div></div>
-      <div class="stock-bar" aria-hidden="true">${p.stock ? `<i class="av" style="width:${(p.stock / tot) * 100}%"></i>` : ''}${p.reserved ? `<i class="rs" style="width:${(p.reserved / tot) * 100}%"></i>` : ''}<span class="mark" style="left:calc(${(p.alert_level / tot) * 100}% - 1px)"></span></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${flag}${p.reserved ? `<span class="cap">${T('pf.reservedNote', { n: p.reserved })}</span>` : ''}</div>
-        <button class="btn sec small" data-act="restock" data-id="${p.id}">${ic('restock', 16, 2)}${T('st.restock')}</button></div></div>`;
+    const tot = Math.max(1, p.stock + p.reserved, p.alert_level * 2), left = p.stock ? Calc.daysLeft(p, S.orders, now) : null, w = n => (n / tot) * 100;
+    // one short note: out of stock, nearly out, or how long it should last at the pace of the last four weeks
+    const lasts = left && left.days <= 60 ? T('st.lasts', { n: Math.max(1, left.days) }) : '';
+    const note = p.stock === 0 ? `<span class="st out">${ic('alert', 13, 2.4)}${T('st.out')}</span>` : low(p) ? `<span class="st low">${ic('alert', 13, 2.4)}${T('st.low')}</span>` : '';
+    return `<article class="prod">${name(p, T('st.line', { price: money(p.price), sold: nf(p.sold) }), `<b class="stock-n">${nf(p.stock)}</b><span class="cap">${T('st.available')}</span>`)}
+      <div class="stock-bar" aria-hidden="true">${p.stock ? `<i class="av" style="width:${w(p.stock)}%"></i>` : ''}${p.reserved ? `<i class="rs" style="width:${w(p.reserved)}%"></i>` : ''}<span class="mark" style="inset-inline-start:calc(${w(p.alert_level)}% - 1px)"></span></div>
+      <div class="prod-foot"><div>${note}${lasts ? `<span class="cap">${lasts}</span>` : ''}${p.reserved ? `<span class="cap">${T('st.reservedN', { n: p.reserved })}</span>` : ''}</div>
+        <button class="btn ${low(p) ? '' : 'sec '}small" data-act="restock" data-id="${p.id}">${ic('restock', 16, 2)}${T('st.restock')}</button></div></article>`;
   }).join('');
   return head + `<div class="inline-alert ${alerts ? 'warn' : 'info'}">${ic(alerts ? 'alert' : 'check', 18, 2)}<span>${alerts ? T('st.toRestock', { n: alerts }) : T('st.allGood')}</span></div>
-    <div class="list">${rows}</div>
+    <div class="list card prods">${rows}</div>
     <div class="legend" style="margin-top:12px"><span><i style="background:var(--brand)"></i>${T('st.availableL')}</span><span><i style="background:var(--reserved)"></i>${T('st.reservedL')}</span><span><i style="background:var(--ink-2);width:3px"></i>${T('pf.alert')}</span></div>` + freeList;
 };
 
@@ -3047,9 +3019,9 @@ VIEWS.credits = () => {
   const add = cls => (shop ? `<button type="button" class="btn ${cls}" data-act="credit-new">${ic('plus', 20, 2.2)}${T('cred.add')}</button>` : `<a class="btn ${cls}" href="#new/invoice" data-act="new-charge">${ic('plus', 20, 2.2)}${T('credS.add')}</a>`);
   const done = S.orders.filter(o => o.status === 'paid' && (o.kind === 'invoice' || (o.kind === 'quick' && creditRef(o)))).sort((a, b) => ts(b.resolved_at) - ts(a.resolved_at)).slice(0, 5);
   return `<button class="back" data-act="go" data-href="#clients">${ic('chevL', 18)}${T('cl.title')}</button><h1>${T(shop ? 'cred.title' : 'credS.title')}</h1>` + (L.length ? `<p class="lead">${T(shop ? 'cred.lead' : 'credS.lead')}</p>
-    <section class="money nums"><div class="money-k">${T('cred.total')}</div><div class="num-v fig fit">${esc(money(all))}</div>
+    <section class="money nums">${eyeBtn()}<div class="money-k">${T('cred.total')}</div><div class="num-v fig fit">${figH(all)}</div>
       <div class="split" aria-hidden="true">${late ? `<i class="l" style="flex:${w(late)}"></i>` : ''}${all > late ? `<i style="flex:${w(all - late)}"></i>` : ''}</div>
-      <div class="split-l"><span><i class="l"></i>${T('cred.lateL')} <b>${money(late)}</b></span><span><i></i>${T('cred.soonL')} <b>${money(all - late)}</b></span></div></section>
+      <div class="split-l"><span><i class="l"></i>${T('cred.lateL')} <b>${moneyH(late)}</b></span><span><i></i>${T('cred.soonL')} <b>${moneyH(all - late)}</b></span></div></section>
     ${add('block mt16')}
     ${L.map(c => `<article class="card debt"><button type="button" class="row" data-act="debt" data-k="${esc(c.key)}">${avatar(c.name)}<span class="main"><span class="t">${esc(c.name)}</span><span class="st ${c.late ? 'late' : 'pending'}">${esc(debtWhen(c))}</span></span>
       <span class="end"><span class="amt">${money(c.v)}</span><span class="cap">${c.n > 1 ? T(shop ? 'cred.n' : 'credS.n', { n: c.n }) : T('cred.since', { d: dayMon(c.since) })}</span></span></button>${debtBtns(c)}</article>`).join('')}`
@@ -3256,10 +3228,10 @@ VIEWS.profile = () => {
     <div class="sheet"><div class="label" id="l-l">${T('pr.lang')}</div>
       ${langSwitch()}</div>
     <div class="sheet"><h2>${T('pr.install')}</h2>${installSheet()}</div>
-    <div class="sheet"><h2>${T('pr.data')}</h2><p class="cap">${T(isShop() ? 'pr.seedP' : S.profile.type === 'digital' ? 'prS.seedPD' : 'prS.seedP')}</p>
+    ${S.demo ? '' : `<div class="sheet"><h2>${T('pr.data')}</h2><p class="cap">${T(isShop() ? 'pr.seedP' : S.profile.type === 'digital' ? 'prS.seedPD' : 'prS.seedP')}</p>
       <button class="btn sec block mt8" data-act="seed">${T('pr.seed')}</button><p class="cap">${T('pr.fake')}</p>
       <hr style="border:0;border-top:1px solid var(--line-2);margin:16px 0">
-      <p class="cap" style="margin-top:0">${T('pr.wipeP')}</p><button class="btn danger block" data-act="wipe">${ic('trash', 18)}${T('pr.wipe')}</button></div>
+      <p class="cap" style="margin-top:0">${T('pr.wipeP')}</p><button class="btn danger block" data-act="wipe">${ic('trash', 18)}${T('pr.wipe')}</button></div>`}
     <button class="btn sec block mt16" data-act="logout">${ic('logout', 18)}${T(S.demo ? 'demo.quit' : 'pr.logout')}</button>
     <p class="foot-note">${T('pr.about')}</p>`;
 };
@@ -3483,7 +3455,7 @@ VIEWS.catalog = () => {
   S.orders.filter(o => o.status === 'paid' && o.product_id).forEach(o => { const s = stats[o.product_id] || (stats[o.product_id] = { n: 0, v: 0 }); s.n++; s.v += amt(o); });
   const rows = items.map(p => {
     const st = stats[p.id] || { n: 0, v: 0 };
-    return `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="dot-ic" style="background:var(--brand-tint);color:var(--brand)">${ic(p.unit === 'item' ? 'layers' : 'briefcase', 18)}</span>
+    return `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="dot-ic pic">${ic(prodIc(p), 22)}</span>
       <span class="main"><span class="t" style="display:block">${esc(p.name)}</span><span class="s" style="display:block">${esc(priceTxt(p))}${tracks(p) ? ' · ' + T('new.inStock', { n: p.stock }) : ''}</span></span>
       <span class="end"><span class="amt">${money(st.v)}</span><span class="cap">${T('cat.paidN', { n: st.n })}</span></span></button>`;
   }).join('');
@@ -3807,7 +3779,7 @@ async function loadAll() {
     await sb.from('profiles').upsert({ id: uid, name });
   }
   S.products = pd.data; S.customers = cu.data; S.orders = od.data; S.notifs = nt.data;
-  S.loaded = true;
+  S.loaded = true; S.loadedAt = Date.now();
 }
 function upsertLocal(arr, row, sortNewest) {
   const i = arr.findIndex(x => x.id === row.id);
@@ -3824,6 +3796,7 @@ function subscribe() {
         if (location.hash === '#qr/' + pl.new.id) { S.celebrate = pl.new.id; stepDone('pay'); }
       }
       upsertLocal(S[key], pl.new, newest);
+      if (key === 'orders' && pl.new.status === 'paid') goalCheck(pl.new);
       // the customer's page is open over the QR: leave its answer on screen a moment, then show the merchant's side
       if (key === 'orders' && pl.new.status !== 'pending' && $('#overlay [data-cv="' + pl.new.id + '"]')) setTimeout(() => { if ($('#overlay [data-cv="' + pl.new.id + '"]')) closeSheet(); }, 1800);
     }
@@ -4330,8 +4303,8 @@ function incomeBody(d, months) {
   const score = `<section class="sheet" aria-label="${T('inc.score')}"><h2>${T('inc.score')}</h2><div class="cap">${T('inc.scoreSub', { n: months })}</div>
     <div class="score-row"><div class="score-big">${sc.total}<small>/100</small></div><span class="delta ${lvl === 'good' ? 'up' : lvl === 'low' ? 'down' : 'flat'}">${T('inc.level.' + lvl)}</span></div>
     <div class="meters">${parts.map(p => `<div class="meter"><span>${T('inc.p.' + p.key)}</span>
-      <span class="bar${p.v == null ? ' na' : ''}" role="meter" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${p.v == null ? 0 : Math.round(p.v)}" aria-label="${T('inc.p.' + p.key)}">${p.v == null ? '' : `<i style="width:${(p.v / 25) * 100}%"></i>`}</span>
-      <span class="fig">${p.v == null ? T('score.na') : nf(Math.round(p.v)) + '/25'}</span></div>`).join('')}</div>
+      ${p.v == null ? `<span class="na">${T('score.na')}</span>` : `<span class="bar" role="meter" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${Math.round(p.v)}" aria-label="${T('inc.p.' + p.key)}"><i style="width:${(p.v / 25) * 100}%"></i></span>
+      <span class="fig">${nf(Math.round(p.v))}/25</span>`}</div>`).join('')}</div>
     <details class="how"><summary>${ic('info', 16, 2)}${T('score.how')}</summary><ul>${[1, 2, 3, 4, 5, 6].map(i => `<li>${T('inc.how' + i)}</li>`).join('')}</ul></details></section>`;
   const cell = (k, v, sub, cls) => `<div class="kpi"><div class="k">${k}</div><div class="v${cls ? ' ' + cls : ''}">${v}</div>${sub ? `<div class="d flat">${sub}</div>` : ''}</div>`;
   const figs = `<div class="kpis">
@@ -4627,6 +4600,20 @@ const TABS = () => [['home', 'home', 'nav.home'], ['clients', 'users', 'nav.clie
   ['analysis', 'chart', 'nav.numbers']];
 const TAB_OF = { home: 'home', clients: 'clients', client: 'clients', credits: 'clients', new: 'new', qr: 'new', stock: 'stock', catalog: 'catalog', analysis: 'analysis' };
 
+/* the demo lives in the browser: it needs no connection */
+function paintNet() {
+  const el = $('#net'); if (!el) return;
+  const off = !S.demo && S.loaded && navigator.onLine === false;
+  el.hidden = !off;
+  if (off) el.innerHTML = ic('cloudOff', 20, 2) + `<span>${T('net.off', { t: fTime(S.loadedAt) })}</span>`;
+}
+addEventListener('offline', paintNet);
+addEventListener('online', async () => {
+  paintNet();
+  if (!S.user || S.demo) return;
+  if (!S.loaded) return firstLoad();
+  try { await loadAll(); softRender(); } catch (_) { /* the next change or visit loads again */ }
+});
 function paintHeader() {
   const unread = S.notifs.filter(n => !n.read_at).length;
   const nb = $('#notif-btn');
@@ -4634,6 +4621,7 @@ function paintHeader() {
     nb.classList.remove('ring'); void nb.offsetWidth; nb.classList.add('ring');
     clearTimeout(paintHeader.t); paintHeader.t = setTimeout(() => nb.classList.remove('ring'), 900);
   }
+  if (unread !== S.lastUnread && navigator.setAppBadge && !S.demo) (unread ? navigator.setAppBadge(unread) : navigator.clearAppBadge()).catch(() => { /* not installed */ });
   S.lastUnread = unread;
   if (nb) {
     nb.setAttribute('aria-label', t('nt.title') + (unread ? ', ' + t('a11y.unread', { n: unread }) : ''));
@@ -4657,13 +4645,13 @@ function render() {
   if (!$('#view')) {
     app.innerHTML = `<header class="top"><a class="brand" href="#home" aria-label="NexaPay">${LOGO(28)}<span>NexaPay</span></a>${S.demo ? `<button type="button" class="demo-btn" data-act="demo-menu" aria-haspopup="dialog"><span class="demo-pill"></span></button>` : '<span class="demo-pill"></span>'}<span class="grow"></span>
       <button class="icon-btn bell" id="notif-btn" type="button" data-act="notifs"></button><a class="more-btn" id="more-btn" href="#more"></a></header>
-      <main class="view" id="view"></main><nav class="tabs" id="tabs" aria-label="Navigation"></nav>`;
+      <div class="net" id="net" role="status" hidden></div><main class="view" id="view"></main><nav class="tabs" id="tabs" aria-label="Navigation"></nav>`;
   }
   $('.demo-pill', app).innerHTML = T('app.demo') + (S.demo ? ic('chevD', 14, 2.4) : '');
   let r = route();
   // the catalogue tab follows the business type (stock for shops, services or products otherwise)
   if (S.loaded && S.profile.type && ((r.name === 'stock' && !isShop()) || (r.name === 'catalog' && isShop()))) { history.replaceState(null, '', isShop() ? '#stock' : '#catalog'); r = route(); }
-  if (!S.loaded) { $('#view').innerHTML = `<p class="lead mt24">${T('loading')}</p>`; $('#view')._html = null; }
+  if (!S.loaded) { $('#view').innerHTML = `<div aria-busy="true"><span class="sr">${T('loading')}</span><i class="sk" style="width:58%;height:28px"></i><i class="sk" style="height:300px;border-radius:var(--r-hero)"></i><i class="sk" style="height:112px"></i><i class="sk" style="height:210px"></i></div>`; $('#view')._html = null; }
   else if (!S.profile.type) { $('#view').className = 'view'; $('#view').innerHTML = typeView(); $('#view')._html = null; $('#tabs').innerHTML = ''; $('#tabs')._key = ''; paintHeader(); return; }
   else {
     const y = S.lastRoute === location.hash ? window.scrollY : 0;
@@ -4672,14 +4660,16 @@ function render() {
       clearTimeout(S.enterT); S.enterT = setTimeout(() => { const vw = $('#view'); if (vw) vw.classList.remove('enter'); }, 470);
     }
     $('#view').className = 'view ' + r.name + (Date.now() < (S.enterUntil || 0) ? ' enter' : '');
-    if (r.name === 'home' && S.lastRoute !== location.hash) S.heroShown = 0;
+    if (r.name === 'home' && S.lastRoute !== location.hash) { S.heroShown = 0; S.wkDay = null; }
+    if (S.lastRoute !== location.hash) S.salesMax = 0;
     if (r.name === 'home') demoVisitor();
     const shown = r.name === 'qr' && byId(S.orders, r.arg);
     keepAwake(!!shown && shown.status === 'pending');
     const v = $('#view'), html = VIEWS[r.name](r.arg);
     if (v._html !== html || v._hash !== location.hash) {
-      v.innerHTML = html; fitAll(v); $$('.chips, .pchips', v).forEach(railFade);
+      v.innerHTML = html; fitAll(v); $$('.chips', v).forEach(railFade);
       const mv = $('.money-v', v); if (mv) countUp(mv, Number(mv.dataset.v) || 0);
+      paintGoal();
     }
     v._html = html; v._hash = location.hash;
     if (S.lastRoute !== location.hash) window.scrollTo(0, 0); else window.scrollTo(0, y);
@@ -4698,11 +4688,13 @@ function render() {
         + `<span class="${main ? 'pill' : 'ico'}">${ic(icon, main ? 26 : 22, main ? 2.2 : 1.9)}</span><span class="lbl">${T(label)}</span></a>`;
     }).join('');
   }
-  paintHeader();
+  paintHeader(); paintNet();
 }
 
 /* ----- clicks ----- */
 document.addEventListener('click', async e => {
+  const here = e.target.closest('#tabs a');
+  if (here && here.getAttribute('href') === location.hash) window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
@@ -4710,6 +4702,9 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'go': e.preventDefault(); closeSheet(true); location.hash = el.getAttribute('data-href'); break;
     case 'close-sheet': closeSheet(); break;
+    case 'retry': firstLoad(); break;
+    case 'hide': S.hide = !S.hide; store.set('nx_hide', S.hide ? '1' : '0'); render(); { const b = $('.eye'); if (b) b.focus({ preventScroll: true }); } break;
+    case 'wk-day': { const i = Number(el.getAttribute('data-i')), kb = e.detail === 0; S.wkDay = S.wkDay === i ? null : i; render(); if (kb) { const g = $(`.week g[data-i="${i}"]`); if (g) g.focus(); } break; }
     case 'notifs': openNotifs(); break;
     case 'demo-start': startDemo('shop'); break;
     case 'demo-menu': openDemoMenu(); break;
@@ -4809,7 +4804,8 @@ document.addEventListener('click', async e => {
     case 'wa-cust': { const c = byId(S.customers, id); if (c) openWhatsApp({ tpl: el.getAttribute('data-tpl'), customer: c }); break; }
     case 'cancel-order': cancelOrder(id); break;
     case 'dup': duplicate(id); break;
-    case 'sales-f': S.salesFilter = el.getAttribute('data-f'); render(); break;
+    case 'sales-f': S.salesFilter = el.getAttribute('data-f'); S.salesMax = 0; render(); break;
+    case 'sales-more': S.salesMax = (S.salesMax || 60) + 60; render(); break;
     case 'clients-f': S.clientFilter = el.getAttribute('data-f'); render(); break;
     case 'csv': exportCsv(); break;
     case 'prod-new': openProductForm(null); break;
@@ -4899,7 +4895,7 @@ document.addEventListener('input', e => {
   }
   if (e.target.id === 'sales-q' || e.target.id === 'clients-q') {
     const sales = e.target.id === 'sales-q', pos = e.target.selectionStart;
-    if (sales) S.salesQ = e.target.value; else S.clientQ = e.target.value;
+    if (sales) { S.salesQ = e.target.value; S.salesMax = 0; } else S.clientQ = e.target.value;
     render();
     const box = $(sales ? '#sales-q' : '#clients-q');
     if (box) { box.focus(); try { box.setSelectionRange(pos, pos); } catch (_) { /* type=search */ } }
@@ -4907,6 +4903,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#overlay')) closeSheet();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g[role="button"]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
   if (e.key === 'Enter' && e.target.id === 'd-amount') { e.preventDefault(); e.target.blur(); createOrder(); }
 });
 document.addEventListener('focusout', () => { setTimeout(() => { if (S.stale && !$('#overlay')) { const a = document.activeElement; if (!a || !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) render(); } }, 0); });
@@ -4923,7 +4920,7 @@ addEventListener('hashchange', () => {
   if (r.name === 'new' && S.draft && window.matchMedia && matchMedia('(pointer: fine)').matches) { const a = $('#d-amount'); if (a && !a.value) a.focus(); }
 });
 
-const refit = () => { fitAll(); $$('.chips, .pchips').forEach(railFade); };
+const refit = () => { fitAll(); $$('.chips').forEach(railFade); };
 if (document.fonts) document.fonts.ready.then(refit);
 addEventListener('resize', refit);
 
@@ -4963,9 +4960,19 @@ async function start(session) {
   S.booting = false;
   $('#app').innerHTML = '';
   render();
-  if (!S.user) return;
-  try { await loadAll(); subscribe(); sweepExpired(); }
-  catch (e) { $('#view').innerHTML = `<div class="inline-alert bad mt24">${ic('alert', 18, 2)}<span>${esc(errMsg(e))}</span></div>`; $('#view')._html = null; return; }
+  if (S.user) await firstLoad(); else if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => { /* not installed */ });
+}
+async function firstLoad() {
+  const me = S.user.id;
+  if (S.starting === me) return;
+  S.starting = me; render();
+  try { await loadAll(); if (!S.user || S.user.id !== me) return; subscribe(); sweepExpired(); }
+  catch (e) {
+    if (!S.user || S.user.id !== me) return;
+    S.loaded = false; $('#view')._html = null;
+    $('#view').innerHTML = `<div class="inline-alert bad mt24">${ic('alert', 18, 2)}<span>${esc(errMsg(e))}</span></div><button class="btn block mt16" data-act="retry">${ic('restock', 18, 2)}${T('net.retry')}</button>`;
+    return;
+  } finally { if (S.starting === me) S.starting = null; }
   render();
 }
 let startedFor; // the user id the app was last started for; undefined before the first start

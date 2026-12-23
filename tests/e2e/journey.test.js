@@ -16,10 +16,10 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'new:fr', 'services:en', 'admin:fr', 'demo:fr'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
+const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'demo:fr'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
 
 async function run({ scenario, lang }) {
-  const db = makeDb(['admin', 'look', 'numbers', 'credit'].includes(scenario) ? 'shop' : scenario);
+  const db = makeDb(['admin', 'look', 'numbers', 'credit', 'comfort'].includes(scenario) ? 'shop' : scenario);
   const browser = await chromium.launch();
   const noVibrate = scenario === 'shop' && lang === 'en';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -297,6 +297,106 @@ async function run({ scenario, lang }) {
     await page.click(`[data-act="${shop ? 'period' : 'periodS'}"][data-d="90"]`);
     await check('charts: another period', async () => { await page.waitForSelector(`[data-d="90"][aria-pressed="true"]`); await digitsAre('.kpis .kpi .v', digits(add(paid.filter(o => paidAt(o) >= Date.now() - 90 * 864e5)))); });
     await page.click('[data-href="#analysis"]'); await page.waitForSelector('.nums');
+  };
+
+  // Phone comforts: hidden amounts, a day's amount on tap, sheets pulled down, no connection, a first load that fails, older payments, the goal reached
+  const comfortBody = async () => {
+    const digits = v => String(v).replace(/\D/g, ''), day = 864e5, when = o => Date.parse(o.resolved_at) || Date.parse(o.created_at);
+    const paidOn = (a, b) => db.orders.filter(o => o.status === 'paid' && when(o) >= a && when(o) < b).reduce((n, o) => n + Number(o.amount), 0);
+    const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+    // six weeks of sales, three a day
+    const base = db.orders.find(o => o.status === 'paid' && o.kind === 'quick');
+    for (let i = 0; i < 126; i++) {
+      const at = new Date(); at.setHours(9 + (i % 3) * 3, 10, 0, 0); at.setDate(at.getDate() - 1 - Math.floor(i / 3));
+      db.orders.push(Object.assign({}, base, { id: crypto.randomUUID(), seq: 1000 + i, ref_no: 'PR-' + (1000 + i), code: crypto.randomBytes(16).toString('hex'), amount: 900 + i * 10, created_at: at.toISOString(), resolved_at: at.toISOString() }));
+    }
+    await page.reload(); await page.waitForSelector('.money');
+    const seen = sel => page.$$eval(sel, l => l.map(e => e.innerText).join('|')), week = () => String(paidOn(+mon, Infinity));
+    await check('eye: every total on Home is hidden, also after a reload', async () => {
+      await digitsAre('.week-total', week()); await page.click('.eye');
+      const all = '.money-v, .week-total, .wait-v, .recent .amt, .week text.today-v', a = await seen(all); if (/\d/.test(a)) throw new Error(a);
+      await page.reload(); await page.waitForSelector('.money'); await page.waitForTimeout(900); const b = await seen(all); if (/\d/.test(b)) throw new Error('after reload: ' + b);
+      const bad = (await lowContrast()).concat(await smallTargets()); if (bad.length) throw new Error(bad.join(' | ')); await noOverflow();
+    });
+    await shot('hidden');
+    await check('eye: Mes chiffres, the credit book and the day totals follow', async () => {
+      for (const [h, sel] of [['#analysis', '.num-v, .num-fc b'], ['#credits', '.num-v, .split-l b'], ['#sales', '.day-head .fig']]) {
+        await page.evaluate(x => { location.hash = x; }, h); await page.waitForSelector(sel.split(',')[0]); const v = await seen(sel); if (/\d/.test(v)) throw new Error(h + ' ' + v);
+      }
+    });
+    await check('eye: the amounts come back', async () => { await page.evaluate(() => { location.hash = '#home'; }); await page.click('.eye'); await digitsAre('.week-total', week()); await digitsAre('.money-v', String(paidOn(new Date().setHours(0, 0, 0, 0), Infinity))); });
+    await check('week: a tapped day shows its amount instead of the week, a second tap brings the week back', async () => {
+      const today = (new Date().getDay() + 6) % 7; await page.click('.week g[data-i="0"]');
+      await digitsAre('.week-total', today ? String(paidOn(+mon, +mon + day)) : week()); if (today) await expectText('.money-week span', /^Lundi \d/);
+      await page.click('.week g[data-i="0"]'); await digitsAre('.week-total', week()); await expectText('.money-week span', /Cette semaine/);
+      if (today < 6 && await page.locator('.week g[data-i="6"]').count()) throw new Error('a day to come can be tapped');
+    });
+    await check('tab already open: back to the top', async () => {
+      await page.evaluate(() => window.scrollTo(0, 300)); await page.waitForFunction(() => window.scrollY > 100); await page.click('#tabs a[href="#home"]'); await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 3000 });
+    });
+    // a sheet follows the finger
+    const pull = (sel, dist, ms) => page.evaluate(async ([sel, dist, ms]) => {
+      const el = document.querySelector(sel), r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 3;
+      const fire = (type, at) => { const f = new Touch({ identifier: 1, target: el, clientX: x, clientY: at }); el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [f], changedTouches: [f] })); };
+      fire('touchstart', y); for (let i = 1; i <= 8; i++) { await new Promise(ok => setTimeout(ok, ms / 8)); fire('touchmove', y + dist * i / 8); } fire('touchend', y + dist);
+    }, [sel, dist, ms]);
+    await check('sheet: a short pull springs back, a long one closes it', async () => {
+      await page.click('#notif-btn'); await page.waitForSelector('.modal .handle'); await pull('.modal .handle', 60, 640); await page.waitForTimeout(350);
+      if (!(await page.locator('#overlay').count())) throw new Error('closed by a short pull');
+      const top = await page.evaluate(() => getComputedStyle(document.querySelector('.modal')).transform); if (top !== 'none' && !/, 0\)$/.test(top)) throw new Error('left at ' + top);
+      await pull('.modal .handle', 220, 400); await page.waitForSelector('#overlay', { state: 'detached', timeout: 2000 });
+      await page.waitForSelector('.modal', { state: 'detached', timeout: 2000 });
+    });
+    await check('sheet: a list scrolled down is scrolled, not closed', async () => {
+      await page.evaluate(() => { location.hash = '#sales'; }); await page.waitForSelector('#sales-list'); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForSelector('.money');
+      await page.click('#notif-btn'); await page.waitForSelector('.modal .handle');
+      const ok = await page.evaluate(() => { const m = document.querySelector('.modal'); m.style.maxHeight = '160px'; m.scrollTop = 60; return m.scrollTop > 0; });
+      if (ok) { await pull('.modal > :last-child', 220, 400); await page.waitForTimeout(300); if (!(await page.locator('#overlay').count())) throw new Error('closed while scrolling'); }
+      await page.keyboard.press('Escape'); await page.waitForSelector('#overlay', { state: 'detached' });
+    });
+    // older payments
+    await go('#more-btn', '#more'); await page.click('.tile[href="#sales"]'); await page.waitForSelector('#sales-list .day');
+    await check('history: sixty at a time, whole days, older ones on request', async () => {
+      const n = () => page.locator('#sales-list a.row').count(), a = await n(); if (a < 60 || a > 75) throw new Error('first ' + a);
+      const days = await page.$$eval('.day', l => l.map(d => { const num = e => Number(e.textContent.replace(/\D/g, '')), h = d.querySelector('.day-head .fig');
+        return [d.querySelector('h2').textContent, h ? num(h) : 0, [...d.querySelectorAll('a.row')].filter(r => r.querySelector('.end .st.paid')).reduce((t, r) => t + num(r.querySelector('.amt')), 0)]; }));
+      const off = days.filter(d => d[1] !== d[2]); if (off.length || days.length < 15) throw new Error(JSON.stringify(off));
+      await page.click('[data-act="sales-more"]'); const b = await n(); if (b < a + 40) throw new Error('then ' + b);
+      while (await page.locator('[data-act="sales-more"]').count()) await page.click('[data-act="sales-more"]');
+      if (await n() !== db.orders.length) throw new Error(`${await n()} of ${db.orders.length}`);
+    });
+    // products
+    await go('#tabs a[href="#stock"]', '#stock');
+    await check('products: named like the tab, a drawing each, readable, nothing cut', async () => {
+      await expectText('#view h1', /^Produits$/); const r = await page.$$eval('.prod', l => l.map(x => [x.querySelectorAll('.dot-ic.pic svg').length, x.querySelectorAll('[data-act="restock"]').length].join()));
+      if (!r.length || r.some(x => x !== '1,1')) throw new Error(JSON.stringify(r));
+      const bad = (await lowContrast()).concat(await smallTargets(), await iconless()); if (bad.length) throw new Error(bad.join(' | ')); await noOverflow(); await hiddenScroll();
+    });
+    await shot('products');
+    // the goal
+    const sell = async v => {
+      await page.evaluate(() => { location.hash = '#new'; }); await page.waitForSelector('#d-amount'); await page.fill('#d-amount', String(v)); await page.click('[data-act="create"]'); await page.waitForSelector('.qr-box');
+      await page.click('[data-act="mark-paid"]'); await page.click('#mp-go'); await page.waitForSelector('.paid-screen'); await page.waitForTimeout(400);
+    };
+    await page.evaluate(v => { const k = Object.keys(localStorage).find(x => /^sb-.*auth-token$/.test(x)), id = JSON.parse(localStorage.getItem(k)).user.id; localStorage.setItem(`nx_goal_${id}_week`, String(v)); }, Number(week()) + 1000);
+    await check('goal: the payment that reaches it says so, the next one does not', async () => {
+      await sell(500); if (await page.locator('.paid-goal:not([hidden])').count()) throw new Error('too early');
+      await sell(700); await expectText('.paid-goal', /Objectif atteint/); await page.waitForTimeout(700); const bad = await lowContrast(page, '.paid-screen *'); if (bad.length) throw new Error(bad.join(' | ')); await shot('goal');
+      await sell(300); if (await page.locator('.paid-goal:not([hidden])').count()) throw new Error('twice');
+    });
+    // the connection
+    const quiet = async (fn, re) => { const n = errors.length; await fn(); errors.splice(n).filter(e => !re.test(e)).forEach(e => errors.push(e)); };
+    await page.evaluate(() => { location.hash = '#home'; }); await page.waitForSelector('.money');
+    await check('no connection: a line says how old the figures are, then goes away', async () => quiet(async () => {
+      await ctx.setOffline(true); await page.waitForSelector('#net:not([hidden])', { timeout: 3000 }); await expectText('#net', /Chiffres de \d\d:\d\d/);
+      const bad = await lowContrast(page, '#net *'); if (bad.length) throw new Error(bad.join(' | ')); await shot('offline');
+      await ctx.setOffline(false); await page.waitForFunction(() => document.querySelector('#net').hidden, null, { timeout: 3000 }); await page.waitForTimeout(400);
+    }, /ERR_INTERNET_DISCONNECTED|WebSocket/));
+    await check('first load without connection: says so, then tries again', async () => quiet(async () => {
+      await page.route('**/rest/v1/orders**', r => r.abort()); await page.reload(); await page.waitForSelector('[data-act="retry"]', { timeout: 6000 }); await expectText('#view', /Connexion impossible/);
+      const bad = (await lowContrast()).concat(await iconless()); if (bad.length) throw new Error(bad.join(' | '));
+      await page.unroute('**/rest/v1/orders**'); await page.click('[data-act="retry"]'); await page.waitForSelector('.money', { timeout: 6000 });
+    }, /Failed to load resource|ERR_FAILED/));
   };
 
   // Credit book: who owes what, a payment in parts, a new credit, reminders, receipts, the customer's card. Every write is checked in the data.
@@ -645,6 +745,7 @@ async function run({ scenario, lang }) {
   if (scenario === 'numbers') return numbersBody(true);
   if (scenario === 'look') return lookBody();
   if (scenario === 'credit') return creditBody();
+  if (scenario === 'comfort') return comfortBody();
 
   // ---- home: 3 things
   await page.waitForSelector('.money', { timeout: 6000 });
@@ -652,7 +753,7 @@ async function run({ scenario, lang }) {
   await check('home: today bar mint with its amount', async () => {
     const r = await page.evaluate(() => { const t = document.querySelector('.money svg.week rect.bar.today'), v = document.querySelector('.money svg.week text.today-v');
       return { n: document.querySelectorAll('.money svg.week rect.bar').length, today: document.querySelectorAll('.money svg.week rect.bar.today').length, fill: t && getComputedStyle(t).fill,
-        v: v && v.textContent.replace(/\D/g, ''), title: (document.querySelector('.money svg.week title') || {}).textContent }; });
+        v: v && v.textContent.replace(/\D/g, ''), title: document.querySelector('.money svg.week').getAttribute('aria-label') }; });
     if (r.n !== 7 || r.today !== 1 || r.fill !== 'rgb(111, 211, 255)' || r.v !== '2000' || r.title !== (FR ? 'Encaissé chaque jour cette semaine' : 'Received each day this week')) throw new Error(JSON.stringify(r));
   });
   await check('home: week total', async () => {

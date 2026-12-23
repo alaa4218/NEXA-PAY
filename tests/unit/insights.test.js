@@ -177,3 +177,17 @@ test('the rest of a credit keeps the date of the first one and stays with its pr
   const loop = inv('FAC-0011', 1, { status: 'pending', description: 'Reste de FAC-0011', amount: 500 });
   assert.equal(I.origin(loop, [loop]).ref_no, 'FAC-0011'); // a note that names itself does not hang
 });
+
+test('a product name gives its drawing, in French, English and Arabic', () => {
+  const say = (pic, ...names) => names.forEach(n => assert.equal(I.picture(n), pic, n));
+  say('shirt', 'Veste en cuir', 'Leather jacket', 'سترة جلدية', 'T-shirt blanc', 'Chemises'); say('dress', 'Robe d’été', 'Summer dress', 'فستان صيفي', 'Karakou');
+  say('bag', 'Sac à main', 'Handbag', 'حقيبة يد', 'Sacs', 'Valise'); say('scarf', 'Foulard en soie', 'Silk scarf', 'وشاح حريري', 'Hijab');
+  say('shoe', 'Baskets blanches', 'White sneakers', 'حذاء رياضي أبيض', 'Chaussures'); say('belt', 'Ceinture en cuir', 'Leather belt', 'حزام جلدي');
+  say('bottle', 'Huile d’olive 1 L', 'Olive oil', 'زيت الزيتون', 'Parfum'); say('jar', 'Miel de jujubier', 'Honey', 'العسل الحر'); say('coffee', 'Café moulu', 'Thé vert', 'قهوة');
+  say('basket', 'Panier garni', 'Courses', 'خضر وفواكه', 'Dattes Deglet Nour'); say('mobile', 'Chargeur USB', 'Tablette 10 pouces', 'هاتف'); say('jewel', 'Bague argent', 'Bracelet'); say('watch', 'Montre homme', 'Watch');
+  say('brush', 'Création de logo', 'Logo design', 'تصميم شعار', 'Tableau peint'); say('camera', 'Séance photo produits', 'Product photo shoot', 'تصوير منتجات'); say('laptop', 'Site vitrine', 'Showcase website', 'موقع تعريفي');
+  say('play', 'Formation Canva', 'Canva training', 'تكوين Canva', 'Formation vidéo Excel', 'Cours de maths', 'Online course'); say('chat', 'Gestion des réseaux sociaux', 'Coaching en visio', 'Groupe privé (abonnement)', 'استشارة');
+  say('wrench', 'Maintenance de site', 'صيانة موقع', 'Réparation'); say('file', 'Pack de modèles de CV', 'CV template pack', 'نماذج سيرة ذاتية', 'Traduction'); say('openbook', 'E-book « Vendre en ligne »', 'Livre', 'كتاب'); say('car', 'Livraison Alger', 'توصيل');
+  // nothing known, nothing drawn: the app then shows the sign of the activity
+  [null, '', 'Zorglub 3000', 'Article', 'The blue one'].forEach(n => assert.equal(I.picture(n), null, String(n)));
+});
