@@ -16,13 +16,13 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'demo:fr'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
+const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'demo:fr', 'arabic:ar'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
 
 async function run({ scenario, lang }) {
-  const db = makeDb(['admin', 'look', 'numbers', 'credit', 'comfort'].includes(scenario) ? 'shop' : scenario);
+  const db = makeDb(['admin', 'look', 'numbers', 'credit', 'comfort', 'arabic'].includes(scenario) ? 'shop' : scenario);
   const browser = await chromium.launch();
   const noVibrate = scenario === 'shop' && lang === 'en';
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: { fr: 'fr-FR', en: 'en-GB', ar: 'ar-DZ' }[lang],
     reducedMotion: noVibrate ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(noVibrate
     ? () => { delete Navigator.prototype.vibrate; }
@@ -301,6 +301,7 @@ async function run({ scenario, lang }) {
 
   // Phone comforts: hidden amounts, a day's amount on tap, sheets pulled down, no connection, a first load that fails, older payments, the goal reached
   const comfortBody = async () => {
+    await check('small phones: the main button is always there, tiles stay tidy', async () => { await page.waitForSelector('.money'); await smallPhone(360, 640); await smallPhone(320, 568); await page.setViewportSize({ width: 390, height: 844 }); await go('#tabs a[href="#home"]', '#home'); });
     const digits = v => String(v).replace(/\D/g, ''), day = 864e5, when = o => Date.parse(o.resolved_at) || Date.parse(o.created_at);
     const paidOn = (a, b) => db.orders.filter(o => o.status === 'paid' && when(o) >= a && when(o) < b).reduce((n, o) => n + Number(o.amount), 0);
     const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
@@ -632,6 +633,123 @@ async function run({ scenario, lang }) {
     });
   };
 
+  // a small phone: getting paid needs no scrolling, and nothing touches in the product tiles
+  const smallPhone = async (width, height) => {
+    await page.setViewportSize({ width, height }); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(150);
+    await page.evaluate(() => { location.hash = '#new'; }); await page.waitForSelector('.ptile'); await page.waitForTimeout(400);
+    const seen = () => page.evaluate(() => {
+      const r = e => e.getBoundingClientRect(), go = r(document.querySelector('.go-btn')), top = document.elementFromPoint(go.x + go.width / 2, go.y + go.height / 2), out = [];
+      if (go.bottom > r(document.querySelector('.tab .pill')).top || !top || !top.closest('.go-btn')) out.push('main button hidden: ' + Math.round(go.bottom));
+      if (document.documentElement.scrollWidth > innerWidth) out.push('wider than the screen');
+      document.querySelectorAll('.ptile').forEach(t => {
+        const box = r(t), row = t.querySelector('.pend'), pic = row && row.querySelector('svg');
+        t.querySelectorAll('.pp').forEach(p => { if (r(p).right > box.right - 3 || r(p).left < box.left + 3) out.push('price out of its tile: ' + p.textContent); });
+        if (pic && r(pic).top < r(row).bottom - 1) { const a = r(row.querySelector('.pp')), b = r(pic); if (Math.min(a.right, b.right) > Math.max(a.left, b.left)) out.push('icon on the price: ' + t.textContent); }
+      });
+      return out;
+    });
+    const bad = await seen(); await page.locator('.ptile').first().click(); await page.waitForTimeout(200); bad.push(...(await seen()).map(x => 'chosen: ' + x)); await page.locator('.ptile').first().click();
+    if (bad.length) throw new Error(width + 'x' + height + ' ' + bad.join(' | '));
+  };
+
+  // the whole app from right to left, in the demo: no French left, nothing cut, and a payment from start to end
+  const arabicBody = async () => {
+    const root = `http://localhost:${PORT}/`;
+    // Latin words on the screen that are not names, references or languages
+    const foreign = (p = page, sel = 'body') => p.evaluate(sel => {
+      const fine = /^(NexaPay|Maison|Lina|PDF|CMD|FAC|CCP|CVV|TEST|Safari|iPhone|English|Français)$/, out = [];
+      const w = document.createTreeWalker(document.querySelector(sel), NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) {
+        const e = n.parentElement; if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(e.tagName) || !e.getClientRects().length) continue;
+        (n.data.match(/[A-Za-zÀ-ÿ]{3,}/g) || []).forEach(x => { if (!fine.test(x)) out.push(x + ' in "' + n.data.trim().slice(0, 40) + '"'); });
+      }
+      return [...new Set(out)].slice(0, 6);
+    }, sel);
+    // Arabic letters go lower than Latin ones: where a text can be cut, its lines must be tall
+    const cut = () => page.evaluate(() => [...document.querySelectorAll('#app *, .modal *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /[\u0600-\u06ff]/.test(n.data)) && e.getClientRects().length && !e.closest('.sr')
+      && getComputedStyle(e).overflowY === 'hidden' && parseFloat(getComputedStyle(e).lineHeight) < 1.55 * parseFloat(getComputedStyle(e).fontSize)).map(e => e.className + ' "' + e.textContent.trim().slice(0, 24) + '"').slice(0, 5));
+    const good = async sel => { const bad = (await lowContrast(page, sel)).concat(await smallTargets(), await iconless(), await foreign(page, sel && '.modal'), await cut()); if (bad.length) throw new Error(bad.join(' | ')); };
+    const to = async h => { await page.evaluate(x => { location.hash = '#' + x; }, h); await page.waitForTimeout(420); };
+
+    await check('arabic: a phone in Arabic opens the app in Arabic, from right to left', async () => {
+      await page.evaluate(() => localStorage.clear()); await page.goto(root + 'index.html'); await page.waitForSelector('.wel');
+      const d = await page.evaluate(() => document.documentElement.lang + ' ' + document.documentElement.dir); if (d !== 'ar rtl') throw new Error(d);
+      await expectText('.wel h1', /اقبض أموالك/); await good();
+    });
+    await shot('welcome');
+    await page.click('[data-act="demo-start"]'); await page.waitForSelector('.money', { timeout: 6000 }); await page.waitForTimeout(900);
+    await check('arabic: Home greets, and the week runs from right to left', async () => {
+      await expectText('.hello, #view h1', /مرحبا/);
+      const x = await page.evaluate(() => [...document.querySelectorAll('.week text.day')].map(e => e.getBoundingClientRect().x)); if (x.length !== 7 || !(x[0] > x[6])) throw new Error(x.join());
+    });
+    for (const h of ['home', 'new', 'stock', 'clients', 'analysis', 'analysis/charts', 'more', 'sales', 'credits', 'income', 'profile', 'help']) {
+      await check('arabic #' + h + ': no French, nothing cut, readable, targets, icons, no overflow', async () => { await to(h); await good(); await noOverflow(); await hiddenScroll(); });
+      if (['home', 'analysis', 'credits'].includes(h)) await shot(h);
+    }
+    await check('arabic: the customers have Arabic names, and dates read day first', async () => {
+      await to('clients'); await expectText('#view', /أمين بلقاسم/);
+      await to('analysis/charts'); await page.click('[data-act="period"][data-d="90"]'); await page.waitForTimeout(200);
+      const x = await page.evaluate(() => [...document.querySelectorAll('.chart .axis')].map(e => e.textContent).filter(t => /\//.test(t))); if (!x.length || x.some(t => !/^\d+\/\d+$/.test(t))) throw new Error(JSON.stringify(x));
+      const seen = await page.evaluate(() => { const r = [...document.querySelectorAll('.chart svg')].flatMap(v => [...v.querySelectorAll('text.axis')].filter(t => t.getAttribute('text-anchor') === 'middle').map(t => t.getBoundingClientRect()).sort((a, b) => a.x - b.x).map((b, i, l) => (i && b.x < l[i - 1].right ? 1 : 0))); return r.reduce((a, b) => a + b, 0); });
+      if (seen) throw new Error(seen + ' chart labels touch');
+    });
+
+    // a payment, typed with Arabic digits
+    const newLink = async (amount, later) => {
+      await to('new'); await page.fill('#d-amount', amount);
+      if (later) {
+        await page.click('[data-act="more-opts"]'); await page.click('[data-act="kind"][data-k="order"]'); await page.click('[data-act="create"]');
+        const at = await page.evaluate(() => { const e = document.querySelector('#d-err'); return e && e.previousElementSibling.id + ' ' + document.activeElement.id + ' ' + document.activeElement.getAttribute('aria-invalid'); });
+        if (at !== 'd-label d-label true') throw new Error('the missing name is not pointed at: ' + at);
+        await page.fill('#d-label', 'توصيل'); if (await page.locator('#d-err').count()) throw new Error('message still there while typing');
+      }
+      await page.click('[data-act="create"]'); await page.waitForFunction(() => location.hash.startsWith('#qr/')); await page.waitForSelector('.qr-box svg');
+      return (await page.locator('[data-act="copy"]').first().getAttribute('data-url')).replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`);
+    };
+    await check('arabic: an amount typed ٢٥٠٠ is 2 500', async () => { await to('new'); await page.fill('#d-amount', '٢٥٠٠'); const v = await page.inputValue('#d-amount'); if (v.replace(/\D/g, '') !== '2500') throw new Error(v); });
+    const url = await newLink('٢٥٠٠');
+    await check('arabic: QR screen', async () => { await good(); await noOverflow(); }); await shot('qr');
+    await page.click('[data-act="client-view"]'); const frame = page.frameLocator('.cv iframe');
+    await check('arabic: the customer page speaks Arabic too, and pays', async () => {
+      await frame.locator('#b-pay').waitFor({ timeout: 6000 }); if (!/عرض تجريبي/.test(await frame.locator('#demo').innerText())) throw new Error('no banner');
+      await frame.locator('#b-pay').click(); await page.waitForSelector('.paid-screen.celebrate', { timeout: 8000 }); await expectText('.paid-screen', /دفعها/); await good();
+    });
+    await shot('paid');
+    const url2 = await newLink('900', true), cust = await ctx.newPage(); watch(cust, 'customer');
+    await check('arabic: giving up asks for the name in its own sheet, then tells the merchant', async () => {
+      await cust.goto(url2); await cust.waitForSelector('#b-cancel'); const left = await foreign(cust); if (left.length) throw new Error(left.join(' | '));
+      await cust.fill('#f-phone', '05'); await cust.click('#b-cancel'); await cust.waitForSelector('#c-name'); await cust.click('#c-yes');
+      if (!(await cust.locator('#e-cname').innerText()).trim()) throw new Error('no word about the missing name');
+      await cust.fill('#c-name', 'كريم لعيب'); await cust.click('.reason >> nth=0'); await cust.click('#c-yes');
+      await cust.waitForSelector('.result h1', { timeout: 6000 }); if (!/أُلغي/.test(await cust.locator('.result h1').innerText())) throw new Error(await cust.locator('.result h1').innerText());
+      await page.waitForFunction(() => { const o = JSON.parse(localStorage.getItem('nx_demo')).tables.orders; return o.some(x => x.amount === 900 && x.status === 'canceled' && x.cancel_reason === 'price'); }, null, { timeout: 5000 });
+    });
+    await cust.close();
+
+    // the bank file: in French, with the Arabic names; its check page opens in this browser
+    await to('income'); await page.click('[data-act="inc-share"]'); await page.check('#inc-ok'); await page.click('#inc-go'); await page.waitForSelector('.modal [data-act="inc-pdf"]');
+    await check('arabic: the bank PDF carries the Arabic names', async () => {
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.modal [data-act="inc-pdf"]')]), pdf = fs.readFileSync(await dl.path(), 'latin1');
+      const hex = x => [...x].map(c => c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+      if (!pdf.startsWith('%PDF-1.4') || !pdf.includes('/ImageMask true') || !pdf.includes(hex('وهران')) || !pdf.includes('Dossier de revenus')) throw new Error('missing');
+      const at = Number(pdf.match(/startxref\n(\d+)/)[1]); if (!pdf.slice(at).startsWith('xref')) throw new Error('broken table of contents');
+    });
+    await check('arabic: the file can be checked in this browser', async () => {
+      await page.waitForTimeout(350); const [bank] = await Promise.all([ctx.waitForEvent('page'), page.locator('.modal a[target="_blank"]').click()]); watch(bank, 'bank');
+      await bank.waitForSelector('.result h1, .result h2', { timeout: 6000 }); if (!/ملف صالح/.test(await bank.locator('#main').innerText())) throw new Error((await bank.locator('#main').innerText()).slice(0, 80)); await bank.close();
+    });
+    await page.click('.modal [data-act="close-sheet"]'); await page.waitForTimeout(300);
+
+    await check('arabic: back to French, the names come back in Latin letters; and to Arabic again', async () => {
+      await to('more'); await page.click('[data-act="lang"][data-l="fr"]'); await page.waitForFunction(() => document.documentElement.dir === 'ltr'); await to('clients'); await expectText('#view', /Amine Belkacem/);
+      const ar = await page.evaluate(() => /[\u0600-\u06ff]{2,}/.test(document.querySelector('#view').innerText.replace('كريم لعيب', ''))); if (ar) throw new Error('Arabic left');
+      await to('more'); await page.click('[data-act="lang"][data-l="ar"]'); await page.waitForFunction(() => document.documentElement.dir === 'rtl'); await to('clients'); await expectText('#view', /أمين بلقاسم/);
+    });
+    await check('arabic: dark theme stays readable', async () => { await to('more'); await page.click('[data-act="theme"][data-v="dark"]'); await page.waitForTimeout(500); for (const h of ['home', 'new', 'analysis', 'credits']) { await to(h); await good(); } });
+    await shot('dark');
+    await check('arabic: small phones', async () => { await smallPhone(360, 640); await smallPhone(320, 568); await page.setViewportSize({ width: 390, height: 844 }); });
+  };
+
   const body = async () => {
   if (scenario === 'admin') return adminBody();
   await page.goto(`http://localhost:${PORT}/index.html`);
@@ -640,6 +758,7 @@ async function run({ scenario, lang }) {
   const FR = lang === 'fr';
 
   if (scenario === 'demo') return demoBody();
+  if (scenario === 'arabic') return arabicBody();
 
   // ---- welcome screen, then sign in
   await page.waitForSelector('.wel [data-act="demo-start"]');
@@ -1252,7 +1371,7 @@ async function run({ scenario, lang }) {
     const r = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('nav.tiles .tile')].map(t => t.getAttribute('href') || t.dataset.act),
       theme: document.querySelectorAll('#view [data-act="theme"]').length, sound: document.querySelectorAll('#view [data-act="sound"]').length,
       lang: document.querySelectorAll('#view [data-act="lang"]').length, text: document.querySelector('#view').innerText }));
-    if (r.tiles.join() !== '#sales,#credits,notifs,wa-tool,#income,#help' || r.theme !== 3 || r.sound !== 1 || r.lang !== 2) throw new Error(JSON.stringify(Object.assign(r, { text: undefined })));
+    if (r.tiles.join() !== '#sales,#credits,notifs,wa-tool,#income,#help' || r.theme !== 3 || r.sound !== 1 || r.lang !== 3) throw new Error(JSON.stringify(Object.assign(r, { text: undefined })));
     for (const re of FR ? [/Historique/, /Carnet de crédit/, /Notifications/, /WhatsApp/, /revenus/i, /Aide/, /Mon profil/, /Apparence/, /Sons/] : [/History/, /Credit book/, /Notifications/, /WhatsApp/, /income/i, /Help/, /My profile/, /Appearance/, /Sounds/]) if (!re.test(r.text)) throw new Error('missing ' + re);
   });
   await check('theme switch from Plus', async () => {

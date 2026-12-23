@@ -225,7 +225,7 @@ const D = {
   'err.consent': ['Cochez la case pour enregistrer votre numéro, ou laissez le champ vide.', 'Tick the box to save your number, or leave the field empty.', 'ضع علامة في الخانة لحفظ رقمك، أو اترك الحقل فارغًا.'],
   'err.reason': ['Choisissez un motif.', 'Choose a reason.', 'اختر سببًا.'],
   'err.net': ['Connexion impossible. Vérifiez votre accès à internet, puis réessayez.', 'Can’t connect. Check your internet connection and try again.', 'تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.'],
-  'r.paid.t': ['Paiement reçu', 'Payment received', 'تم الدفع'], 'r.paid.p': ['{shop} a été informé. Cette page sert de reçu de démonstration : aucun montant n’a été débité.', '{shop} has been notified. This page is a demo receipt: no money was taken.', 'تم إعلام {shop}. هذه الصفحة إيصال تجريبي: لم يُخصم أي مبلغ.'],
+  'r.paid.t': ['Paiement reçu', 'Payment received', 'تم الدفع'], 'r.paid.p': ['{shop} a été informé. Cette page sert de reçu de démonstration : aucun montant n’a été débité.', '{shop} has been notified. This page is a demo receipt: no money was taken.', 'تم إعلام {shop}. هذه الصفحة وصل تجريبي: لم يُخصم أي مبلغ.'],
   'r.failed.t': ['Paiement refusé', 'Payment declined', 'رُفض الدفع'], 'r.failed.p': ['Le paiement n’est pas passé (simulation). Demandez un nouveau lien à {shop}.', 'The payment did not go through (simulation). Ask {shop} for a new link.', 'لم تنجح عملية الدفع (محاكاة). اطلب رابطًا جديدًا من {shop}.'],
   'r.canceled.t': ['Commande annulée', 'Order canceled', 'أُلغي الطلب'], 'r.canceled.p': ['{shop} a été informé de votre annulation.', '{shop} has been told you canceled.', 'تم إعلام {shop} بالإلغاء.'],
   'r.expired.t': ['Ce lien a expiré', 'This link has expired', 'انتهت صلاحية هذا الرابط'], 'r.expired.p': ['Demandez un nouveau lien de paiement à {shop}.', 'Ask {shop} for a new payment link.', 'اطلب رابط دفع جديدًا من {shop}.'],
@@ -237,16 +237,16 @@ const D = {
   'dl.ok': ['{shop} a été prévenu.', '{shop} has been told.', 'تم إعلام {shop}.'], 'dl.inbox': ['{shop} le verra en rouvrant NexaPay sur cet appareil.', '{shop} will see it when NexaPay is opened on this device.', 'سيراه {shop} عند فتح NexaPay على هذا الجهاز.'],
   'dl.alone': ['L’écran de {shop} ne répond pas. Laissez son QR affiché, puis réessayez.', '{shop}’s screen isn’t answering. Keep its QR code open, then try again.', 'شاشة {shop} لا تستجيب. اترك رمز QR ظاهرًا عليها ثم أعد المحاولة.'],
   'dl.again': ['Réessayer', 'Try again', 'إعادة المحاولة'],
-  'rc.kind': ['Reçu de démonstration', 'Demo receipt', 'إيصال تجريبي'], 'rc.stamp': ['DÉMONSTRATION', 'DEMO RECEIPT', 'عرض تجريبي'],
-  'rc.note': ['Démonstration : aucun montant n’a été débité. Ce reçu n’a aucune valeur.', 'Demo: no money was taken. This receipt has no value.', 'عرض تجريبي: لم يُخصم أي مبلغ. لا قيمة لهذا الإيصال.'],
-  'rc.share': ['Partager le reçu', 'Share receipt', 'مشاركة الإيصال'], 'rc.save': ['Enregistrer le reçu', 'Save receipt', 'حفظ الإيصال'],
+  'rc.kind': ['Reçu de démonstration', 'Demo receipt', 'وصل تجريبي'], 'rc.stamp': ['DÉMONSTRATION', 'DEMO RECEIPT', 'عرض تجريبي'],
+  'rc.note': ['Démonstration : aucun montant n’a été débité. Ce reçu n’a aucune valeur.', 'Demo: no money was taken. This receipt has no value.', 'عرض تجريبي: لم يُخصم أي مبلغ. لا قيمة لهذا الوصل.'],
+  'rc.share': ['Partager le reçu', 'Share receipt', 'مشاركة الوصل'], 'rc.save': ['Enregistrer le reçu', 'Save receipt', 'حفظ الوصل'],
   'rc.fail': ['Image impossible à créer sur cet appareil.', 'This device couldn’t create the picture.', 'تعذر إنشاء الصورة على هذا الجهاز.'],
   merchant: ['Marchand', 'Merchant', 'التاجر'], amount: ['Montant', 'Amount', 'المبلغ'], date: ['Date', 'Date', 'التاريخ'], paidBy: ['Payé par', 'Paid by', 'الدافع'], item: ['Article', 'Item', 'المنتج'],
   'reason.price': ['Le prix est trop élevé', 'The price is too high', 'السعر مرتفع جدًا'], 'reason.changed_mind': ['J’ai changé d’avis', 'I changed my mind', 'غيّرت رأيي'],
   'reason.delivery': ['Le délai de livraison est trop long', 'Delivery takes too long', 'مدة التوصيل طويلة'], 'reason.not_as_described': ['Le produit ne correspond pas à la description', 'The item isn’t as described', 'المنتج لا يطابق الوصف'],
   'reason.found_elsewhere': ['J’ai trouvé ailleurs', 'I found it elsewhere', 'وجدته في مكان آخر'], 'reason.other': ['Autre raison', 'Another reason', 'سبب آخر'],
   'v.banner': ['Démonstration : données fictives, ce dossier n’a aucune valeur.', 'Demo: made-up data, this file has no value.', 'عرض تجريبي: بيانات خيالية، لا قيمة لهذا الملف.'],
-  'v.badge': ['Vérification', 'Verification', 'تحقق'], 'v.title': ['Vérification d’un dossier de revenus', 'Income file verification', 'التحقق من ملف الدخل'],
+  'v.badge': ['Vérification', 'Verification', 'تحقق'], 'v.title': ['Vérification d’un dossier de revenus', 'Income file verification', 'التحقق من ملف مداخيل'],
   'v.valid': ['Dossier valide', 'Valid file', 'ملف صالح'], 'v.validP': ['Chiffres calculés par NexaPay le {d}, au moment où le titulaire a partagé son dossier. Comparez-les avec le PDF reçu.', 'Figures computed by NexaPay on {d}, when the holder shared the file. Compare them with the PDF you received.', 'أرقام حسبتها NexaPay يوم {d} عندما شارك صاحب الملف ملفه. قارنها بملف PDF الذي وصلك.'],
   'v.revoked': ['Dossier révoqué', 'File revoked', 'ملف ملغى'], 'v.revokedP': ['Le titulaire a retiré son accord : les chiffres ne sont plus consultables.', 'The holder withdrew consent: the figures can no longer be viewed.', 'سحب صاحب الملف موافقته: لم يعد ممكنًا الاطلاع على الأرقام.'],
   'v.expired': ['Lien expiré', 'Link expired', 'انتهت صلاحية الرابط'], 'v.expiredP': ['Ce lien de vérification a expiré le {d}. Demandez un nouveau dossier au titulaire.', 'This verification link expired on {d}. Ask the holder for a new file.', 'انتهت صلاحية رابط التحقق هذا يوم {d}. اطلب ملفًا جديدًا من صاحبه.'],
@@ -254,12 +254,12 @@ const D = {
   'v.elsewhere': ['Dossier de la démo', 'Demo file', 'ملف من العرض التجريبي'], 'v.elsewhereP': ['Ce dossier vient d’une démo ouverte sur un autre appareil : on ne peut le vérifier que là-bas.', 'This file comes from a demo open on another device: it can only be checked there.', 'هذا الملف من عرض تجريبي مفتوح على جهاز آخر، ولا يمكن التحقق منه إلا هناك.'],
   'v.holder': ['Titulaire', 'Holder', 'صاحب الملف'], 'v.activity': ['Activité', 'Business', 'النشاط'], 'v.issued': ['Établi le', 'Issued on', 'تاريخ الإصدار'], 'v.until': ['Vérifiable jusqu’au', 'Can be checked until', 'قابل للتحقق حتى'],
   'v.period': ['Période', 'Period', 'الفترة'], 'v.periodV': ['{a} – {b} ({n} mois complets)', '{a} – {b} ({n} full months)', ['{a} – {b} (شهر كامل)', '{a} – {b} (شهران كاملان)', '{a} – {b} ({n} أشهر كاملة)', '{a} – {b} ({n} شهرًا كاملًا)']], 'v.score': ['Score de fiabilité', 'Reliability score', 'مؤشر الموثوقية'],
-  'v.avg': ['Revenu moyen par mois', 'Average monthly income', 'متوسط الدخل الشهري'], 'v.total': ['Total sur la période', 'Total for the period', 'مجموع الفترة'], 'v.verified': ['Part vérifiée', 'Verified share', 'النسبة المتحقق منها'],
-  'v.active': ['Mois avec revenus', 'Months with income', 'أشهر فيها دخل'], 'v.of': ['{a} sur {n}', '{a} of {n}', '{a} من {n}'], 'v.collect': ['Factures payées', 'Invoices paid', 'الفواتير المدفوعة'],
+  'v.avg': ['Revenu moyen par mois', 'Average monthly income', 'متوسط الدخل الشهري'], 'v.total': ['Total sur la période', 'Total for the period', 'مجموع الفترة'], 'v.verified': ['Part vérifiée', 'Verified share', 'الحصة الموثقة'],
+  'v.active': ['Mois avec revenus', 'Months with income', 'أشهر بمداخيل'], 'v.of': ['{a} sur {n}', '{a} of {n}', '{a} من {n}'], 'v.collect': ['Factures payées', 'Invoices paid', 'الفواتير المدفوعة'],
   'v.overdue': ['Factures impayées en retard', 'Unpaid late invoices', 'فواتير متأخرة غير مدفوعة'], 'v.delay': ['Délai moyen de paiement', 'Average time to get paid', 'متوسط مدة الدفع'], 'v.days': ['{n} jours', '{n} days', ['يوم واحد', 'يومان', '{n} أيام', '{n} يومًا']],
   'v.clients': ['Clients payants', 'Paying customers', 'زبائن دفعوا'], 'v.top': ['Part du principal client', 'Share of the biggest customer', 'حصة أكبر زبون'],
-  'v.month': ['Mois', 'Month', 'الشهر'], 'v.ver': ['Vérifiés', 'Verified', 'متحقق منه'], 'v.dec': ['Déclarés', 'Declared', 'مصرَّح به'], 'v.monthly': ['Revenus par mois', 'Income per month', 'الدخل حسب الشهر'],
-  'v.def': ['Vérifié : payé par un lien NexaPay. Déclaré : marqué payé à la main par le titulaire ; NexaPay ne peut pas le vérifier.', 'Verified: paid through a NexaPay link. Declared: marked paid by hand by the holder; NexaPay cannot verify it.', 'متحقق منه: دُفع عبر رابط NexaPay. مصرَّح به: سجّله صاحب الملف بيده، ولا تستطيع NexaPay التحقق منه.'],
+  'v.month': ['Mois', 'Month', 'الشهر'], 'v.ver': ['Vérifiés', 'Verified', 'موثقة'], 'v.dec': ['Déclarés', 'Declared', 'مصرح بها'], 'v.monthly': ['Revenus par mois', 'Income per month', 'المداخيل حسب الشهر'],
+  'v.def': ['Vérifié : payé par un lien NexaPay. Déclaré : marqué payé à la main par le titulaire ; NexaPay ne peut pas le vérifier.', 'Verified: paid through a NexaPay link. Declared: marked paid by hand by the holder; NexaPay cannot verify it.', 'موثقة: دُفعت عبر رابط NexaPay. مصرح بها: سجّلها صاحب الملف بيده، ولا تستطيع NexaPay التحقق منها.'],
   'v.role': ['NexaPay résume l’historique de paiements enregistré dans l’application. NexaPay ne prête pas d’argent et ne décide pas d’un crédit.', 'NexaPay summarises the payment history recorded in the app. NexaPay doesn’t lend money and doesn’t decide on credit.', 'تلخّص NexaPay سجل المدفوعات المسجَّل في التطبيق. لا تُقرض NexaPay المال ولا تقرر منح القروض.'],
   'v.demo': ['Prototype : paiements simulés, données fictives. Ce dossier n’a aucune valeur.', 'Prototype: simulated payments, made-up data. This file has no value.', 'نموذج تجريبي: مدفوعات محاكاة وبيانات خيالية. لا قيمة لهذا الملف.'],
   'v.type.freelance': ['Freelance', 'Freelancer', 'عمل حر'], 'v.type.services': ['Prestataire de services', 'Service provider', 'مقدم خدمات'], 'v.type.digital': ['Produits numériques', 'Digital products', 'منتجات رقمية'], 'v.type.shop': ['Commerce', 'Shop', 'تجارة'],
@@ -401,13 +401,15 @@ function processing() {
   return { step(n) { li.forEach((x, i) => { x.className = i < n ? 'ok' : i === n ? 'on' : ''; }); }, close() { el.remove(); } };
 }
 async function submit(action, reason) {
-  if (busy || !validate()) return;
+  const off = action === 'cancel'; // someone who gives up is never stopped by a half-typed phone number
+  if (busy || (!off && !validate())) return;
+  const phone = !off || (normPhone(form.phone) && form.consent) ? form.phone.trim() : '';
   busy = true;
   $('#e-global').textContent = ''; $('#b-pay').disabled = true;
-  const p = action === 'cancel' ? null : processing();
+  const p = off ? null : processing();
   if (p) { p.step(0); await rest(480); p.step(1); await rest(520); p.step(2); await rest(240); }
   const { data, error } = await sb.rpc('submit_payment', {
-    p_code: code, p_action: action, p_name: form.name.trim(), p_phone: form.phone.trim() || null, p_consent: form.consent, p_reason: reason || null,
+    p_code: code, p_action: action, p_name: form.name.trim(), p_phone: phone || null, p_consent: form.consent, p_reason: reason || null,
   });
   if (p && data && data.ok) { p.step(3); await rest(260); }
   busy = false;
@@ -447,11 +449,12 @@ function sentLine() {
 }
 function wireSent() { const b = $('#b-again'); if (b) b.addEventListener('click', () => { const sent = link.again(); told = 'wait'; $('#sent').outerHTML = sentLine(); tell(sent); }); }
 function openCancel() {
-  if (form.name.trim().length < 2 || (form.phone.trim() && (!normPhone(form.phone) || !form.consent))) { validate(); return; }
+  const ask = form.name.trim().length < 2; // the merchant is told who gave up
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="c-t"><h2 id="c-t" style="font-size:19px">${T('cancelTitle')}</h2>
     <p class="hint" style="margin-top:2px">${T('cancelSub', { shop: R.merchant_name })}</p>
+    ${ask ? `<div class="field"><label for="c-name">${T('name')}</label><input class="input" id="c-name" maxlength="80" autocomplete="name"><div class="err" id="e-cname" role="alert"></div></div>` : ''}
     <div class="reasons" role="radiogroup">${['price', 'delivery', 'not_as_described', 'found_elsewhere', 'changed_mind', 'other'].map(k =>
       `<label class="reason"><input type="radio" name="reason" value="${k}">${T('reason.' + k)}</label>`).join('')}</div>
     <div class="err" id="e-reason" role="alert"></div>
@@ -463,6 +466,12 @@ function openCancel() {
   ov.querySelector('#c-no').addEventListener('click', close);
   ov.querySelector('#c-yes').addEventListener('click', () => {
     const r = ov.querySelector('input[name="reason"]:checked');
+    if (ask) {
+      const f = ov.querySelector('#c-name'), name = f.value.trim();
+      ov.querySelector('#e-cname').textContent = name.length < 2 ? t('err.name') : '';
+      if (name.length < 2) { f.focus(); return; }
+      form.name = $('#f-name').value = name;
+    }
     if (!r) { ov.querySelector('#e-reason').textContent = t('err.reason'); return; }
     ov.remove();
     submit('cancel', r.value);

@@ -131,6 +131,19 @@ test('income summary: whole months only, verified and declared apart, score out 
   assert.deepEqual([s.score.activity, s.score.regularity, s.score.collection, s.score.diversity, s.score.total], [12.5, 0, 25, 12, 50]);
 });
 
+test('every write is reported, so the page can save the demo; reading is not', async () => {
+  let n = 0;
+  const be = Demo.createBackend({ now: () => T0, onChange: () => { n++; } }), sb = be.client;
+  const writes = async f => { const a = n; ok(await f()); return n - a; };
+  assert.equal(await writes(() => sb.from('profiles').upsert({ id: 'demo', name: 'Maison Lina' })), 1);
+  assert.equal(await writes(() => sb.from('products').insert({ name: 'Sac', price: 500, stock: 3 })), 1);
+  assert.equal(await writes(() => sb.rpc('create_income_report', { p_months: 6, p_consent: true })), 1); // its page is opened right after, in another tab
+  assert.equal(await writes(() => sb.rpc('revoke_income_report', { p_id: be.db.income_reports[0].id })), 1);
+  assert.equal(await writes(() => sb.from('products').select('*')), 0);
+  assert.equal(await writes(() => sb.rpc('income_preview', { p_months: 6 })), 0);
+  assert.equal(await writes(() => sb.rpc('wipe_my_data')), 1);
+});
+
 test('income report: needs consent, can be checked, then revoked', async () => {
   const { sb } = shop();
   assert.equal((await sb.rpc('create_income_report', { p_months: 12, p_consent: false })).error.message, 'ACCORD_REQUIS');

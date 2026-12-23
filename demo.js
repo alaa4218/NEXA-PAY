@@ -198,12 +198,12 @@ function createBackend(opts = {}) {
   }
 
   /* ----- running a statement: all or nothing, then tell the listeners ----- */
-  function attempt(fn) {
+  function attempt(fn, writes) {
     const before = {};
     TABLES.forEach(k => { before[k] = db[k].map(r => Object.assign({}, r)); });
     const rows = {}; // keep the same row objects, so callers that hold the tables still see them
     TABLES.forEach(k => { rows[k] = db[k].slice(); });
-    try { const out = fn(); const ev = pending; pending = []; if (ev.length) setTimeout(() => tell(ev), 0); if (opts.onChange && ev.length) opts.onChange(ev); return { data: clone(out === undefined ? null : out), error: null }; }
+    try { const out = fn(); const ev = pending; pending = []; if (ev.length) setTimeout(() => tell(ev), 0); if (opts.onChange && (writes || ev.length)) opts.onChange(ev); return { data: clone(out === undefined ? null : out), error: null }; }
     catch (e) {
       if (!(e instanceof DbError)) throw e;
       pending = [];
@@ -227,7 +227,7 @@ function createBackend(opts = {}) {
       const list = match();
       q.sorts.slice().reverse().forEach(([c, up]) => list.sort((a, b) => (a[c] === b[c] ? 0 : a[c] == null ? 1 : b[c] == null ? -1 : a[c] < b[c] ? -1 : 1) * (up ? 1 : -1)));
       return q.max == null ? list : list.slice(0, q.max);
-    });
+    }, q.op !== 'select');
     if (res.error || (q.op !== 'select' && !q.back)) return { data: null, error: res.error };
     let data = res.data;
     if (q.cols !== '*') { const cols = q.cols.split(',').map(c => c.trim()); data = data.map(r => Object.fromEntries(cols.map(c => [c, r[c]]))); }
@@ -365,7 +365,7 @@ function createBackend(opts = {}) {
       has_demo: db.orders.some(o => o.demo && at(o.resolved_at || o.created_at) >= from), simulation: true };
   }
 
-  const rpc = (name, args) => (RPC[name] ? attempt(() => RPC[name](args || {})) : { data: null, error: { message: 'Could not find the function public.' + name, code: 'PGRST202' } });
+  const rpc = (name, args) => (RPC[name] ? attempt(() => RPC[name](args || {}), !/^(get|income_preview|expire)/.test(name)) : { data: null, error: { message: 'Could not find the function public.' + name, code: 'PGRST202' } });
   const later = f => new Promise((ok, ko) => { try { ok(f()); } catch (e) { ko(e); } });
 
   /* what the pages use in place of supabase.createClient(…) */
