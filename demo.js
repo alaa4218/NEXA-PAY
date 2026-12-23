@@ -443,12 +443,12 @@ function serveLink(backend, code, cloud) {
   } });
 }
 
-/* customer side: a client for pay.html made from the link alone. delivered() tells whether the merchant's screen answered. */
+/* customer side: a client for pay.html made from the link alone. delivered() tells whether the merchant's screen answered, again() asks once more. */
 function openLink(x, { cloud, onChange, wait = 5000 } = {}) {
   const d = decodeLink(x);
   if (!d) return null;
   const own = createBackend({ tables: { profiles: [d.profile], orders: [d.order] } }), code = d.order.code;
-  let answer = null, sent = null;
+  let answer = null, sent = null, last = null;
   const line = talk({ code, cloud, onMessage(m) {
     if (m.type === 'result' && answer) answer(true);
     // the merchant closed it meanwhile (paid in cash, canceled, already paid on another screen): show that instead
@@ -459,15 +459,16 @@ function openLink(x, { cloud, onChange, wait = 5000 } = {}) {
     }
   } });
   line.send('open');
+  const tell = () => { sent = new Promise(ok => { answer = ok; setTimeout(() => ok(false), wait); }); line.send('submit', last); return sent; };
   const client = Object.assign({}, own.client, { rpc: async (name, args) => {
     const res = await own.client.rpc(name, args);
     if (name === 'submit_payment' && res.data && res.data.ok) {
-      sent = new Promise(ok => { answer = ok; setTimeout(() => ok(false), wait); });
-      line.send('submit', { action: args.p_action, name: args.p_name, reason: args.p_reason });
+      last = { action: args.p_action, name: args.p_name, reason: args.p_reason };
+      tell();
     }
     return res;
   } });
-  return { code, client, delivered: () => sent || Promise.resolve(false), close: line.close };
+  return { code, client, delivered: () => sent || Promise.resolve(false), again: () => (last ? tell() : Promise.resolve(false)), last: () => last, close: line.close };
 }
 
 return { createBackend, encodeLink, decodeLink, talk, serveLink, openLink, normPhone };

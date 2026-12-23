@@ -29,53 +29,63 @@
   --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--overlay:rgba(2,6,14,.62);
   --sh-card:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.3);color-scheme:dark}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body.paying{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1:focus{outline:none}
 .demo{position:sticky;top:0;z-index:20;background:var(--warn-bg);color:var(--warn-ink);font-size:14px;line-height:1.4;text-align:center;padding:8px 14px;display:flex;gap:8px;align-items:center;justify-content:center;border-bottom:1px solid var(--warn-line)}
+@media (prefers-color-scheme:dark){.demo{background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--paper)}}
 .demo b{font-weight:700}
 .demo svg{flex:none}
-.bar{background:var(--surface);border-bottom:1px solid var(--line)}
-.bar-in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-.01em}
-.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--warn-ink);background:var(--warn-bg);border-radius:999px;padding:4px 10px;margin-inline-start:auto}
-.pill.ok{color:var(--brand-ink);background:var(--brand-tint)}
-.lang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-inline-start:8px}
-.lang button{border:0;background:none;font-size:14px;font-weight:600;padding:5px 12px;color:var(--ink-2);min-height:48px;min-width:48px}
-.lang button[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-ink)}
-main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+.bar-in{max-width:480px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px 4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em;line-height:1.2}
+.brand small{display:block;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:0;margin-top:1px}
+.lang{display:flex;gap:2px;padding:3px;background:var(--surface-2);border-radius:14px;margin-inline-start:auto}
+.lang button{border:0;background:none;font-size:14px;font-weight:600;padding:0 10px;color:var(--ink-2);min-height:44px;min-width:46px;border-radius:11px}
+.lang button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(11,27,51,.14)}
+main{max-width:480px;margin:0 auto;padding:8px 16px 32px}
 .fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em}
 .fit{white-space:nowrap}
 .card{background:var(--surface);border-radius:20px;padding:18px;margin-top:12px;box-shadow:var(--sh-card)}
+
+/* who is asking, how much, for what, until when */
+.slab{position:relative;overflow:hidden;border-radius:28px;padding:16px 18px 14px;color:#fff;box-shadow:0 18px 40px rgba(13,40,90,.26);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='white' stroke-opacity='.055' stroke-width='1'%3E%3Crect x='11' y='11' width='14' height='14'/%3E%3Crect x='11' y='11' width='14' height='14' transform='rotate%2845 18 18%29'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(130% 90% at 100% 0%,#1D4FA8 0%,rgba(29,79,168,0) 62%),linear-gradient(180deg,#13305F,#081430)}
 .merchant{display:flex;align-items:center;gap:12px}
-.mav{width:48px;height:48px;border-radius:50%;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-weight:600;flex:none}
-.merchant b{display:block;font-size:16px}
-.merchant span{font-size:14px;color:var(--ink-2)}
-.lines{margin:16px 0 0;border-top:1px solid var(--line-2);padding-top:12px;display:grid;gap:8px;font-size:15px}
+.mav{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.merchant>div{min-width:0;flex:1}
+.merchant b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.merchant div span{font-size:14px;color:#C9D8F2}
+.doc-tag{flex:none;font-size:13px;font-weight:600;line-height:1.3;color:#DCE7FA;background:rgba(255,255,255,.1);border-radius:12px;padding:5px 10px;text-align:center}
+.total{margin-top:16px}
+.total span{display:block;color:#C9D8F2;font-size:15px}
+.total b{display:block;font-size:48px;line-height:1.12;margin-top:2px;letter-spacing:-.02em}
+.slab .lines{margin:12px 0 0;border-top:1px solid rgba(255,255,255,.13);padding-top:12px;display:grid;gap:6px;font-size:15px}
+.slab .line dt{color:#C9D8F2}
+.slab .line.item dt{color:#fff;font-weight:500}
 .line{display:flex;justify-content:space-between;gap:12px}
 .line dt{color:var(--ink-2)}.line dd{margin:0;text-align:end;font-weight:500;overflow-wrap:anywhere}
-.line.item dt{color:var(--ink);font-weight:500}
-.total{border-top:1px solid var(--line-2);margin-top:14px;padding-top:12px}
-.total span{display:block;color:var(--ink-2);font-size:15px}
-.total b{display:block;font-size:44px;line-height:1.1;margin-top:2px}
-.timer{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--warn-ink);background:var(--warn-bg);border-radius:12px;padding:8px 12px}
-.timer.calm{background:var(--line-2);color:var(--ink-2)}
-h2{font-size:17px;font-weight:600;margin:0 0 4px}
-.field{margin-top:14px}
+.timer{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#FFE0A3;background:rgba(247,185,85,.14);border-radius:12px;padding:8px 12px}
+.timer.calm{color:#DCE7FA;background:rgba(255,255,255,.08)}
+.timer svg{flex:none}
+h2{font-size:17px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+h2 svg{color:var(--link)}
+.field{margin-top:12px}
 label,.lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
 .req{color:var(--bad)}
 .input{width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-size:16px}
 .input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
 .input::placeholder{color:var(--ink-3)}
 /* the test card is a drawing, not a form: there is nothing to type into */
-.test-card{position:relative;overflow:hidden;aspect-ratio:1.586;max-width:360px;border-radius:18px;padding:16px 18px;margin-top:12px;display:flex;flex-direction:column;justify-content:space-between;
-  background:linear-gradient(135deg,#13305F 0%,#081430 100%);border:0;color:#fff;box-shadow:0 14px 30px rgba(13,40,90,.28)}
+.test-card{position:relative;overflow:hidden;aspect-ratio:1.8;max-width:360px;border-radius:18px;padding:14px 18px;margin:12px auto 0;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(135deg,#2358D8 0%,#0E2A66 60%,#081430 100%);color:#fff;box-shadow:0 14px 30px rgba(13,40,90,.28)}
 .test-card .wm{position:absolute;inset:-45% -25%;transform:rotate(-24deg);font:700 30px/1.6 var(--font);letter-spacing:.14em;word-spacing:20px;color:rgba(255,255,255,.08);text-align:center;pointer-events:none}
 .tc-top,.tc-num,.tc-bottom{position:relative}
 .tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tc-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-.tc-kind{font-size:13px;font-weight:600;background:var(--warn-bg);color:var(--warn-ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tc-kind{font-size:13px;font-weight:600;background:#FFF3DC;color:#5E3D00;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .tc-num{font-size:21px;font-weight:600;font-variation-settings:"HEXP" 40;letter-spacing:.04em;white-space:nowrap}
 .tc-bottom{display:flex;gap:16px}
 .tc-bottom div{display:flex;flex-direction:column;min-width:0}
@@ -87,150 +97,202 @@ label,.lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margi
 .err:empty{display:none}
 .check{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;font-size:15px;min-height:48px;font-weight:400;line-height:1.45;color:var(--ink-2);cursor:pointer}
 .check input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--brand);flex:none}
-.note{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink-2);margin-top:12px}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:16px;border:0;background:var(--brand);color:#fff;font-weight:600;font-size:17px}
-.btn:active{background:var(--brand-press)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink-2);margin:12px 0 0}
+.note svg{flex:none;margin-top:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:16px;border:0;background:var(--brand);color:#fff;font-weight:600;font-size:17px;transition:transform .12s}
+.btn:active{background:var(--brand-press);transform:scale(.985)}
 .btn[disabled]{opacity:.7;cursor:progress}
 .btn.ghost{background:transparent;color:var(--ink-2);font-weight:500;min-height:48px;font-size:16px}
 .btn.danger{background:var(--bad)}
+@media (prefers-color-scheme:dark){.btn.danger{color:#2A0705}}
 .btn.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.actions{margin-top:16px;display:grid;gap:6px}
-.spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.foot{margin-top:22px;text-align:center;font-size:13px;color:var(--ink-2)}
+.actions{margin-top:16px;display:grid;gap:8px}
+/* paying never needs a scroll */
+.paybar{position:fixed;inset:auto 0 0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.paybar .btn{max-width:448px;margin:0 auto;box-shadow:0 10px 24px rgba(21,70,200,.28)}
+.foot{margin-top:20px;text-align:center;font-size:13px;color:var(--ink-2)}
 .foot .mk{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
-details.demo-opts{margin-top:12px;font-size:14px}
+details.demo-opts{margin-top:8px;font-size:14px}
 details.demo-opts summary{cursor:pointer;color:var(--ink-2);list-style:none;display:inline-flex;gap:6px;align-items:center;min-height:48px;padding:0 8px}
 details.demo-opts summary::-webkit-details-marker{display:none}
 details.demo-opts .btn{margin-top:6px;min-height:48px;font-size:15px}
-.result{text-align:center;padding:26px 18px}
+
+/* the payment in three short steps */
+.proc{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;background:var(--paper);animation:fade .18s ease-out both}
+.ring{position:relative;width:104px;height:104px;margin-bottom:14px;display:grid;place-items:center;color:var(--link)}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:6px solid var(--surface-2);border-top-color:var(--brand);animation:spin .9s linear infinite}
+.proc h2{font-size:20px;margin:0;justify-content:center}
+.proc .r-amount{margin:0 0 14px}
+.proc ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:start}
+.proc li{display:flex;align-items:center;gap:10px;color:var(--ink-2);transition:color .2s}
+.proc li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--line);color:transparent;transition:background .2s,border-color .2s}
+.proc li.on{color:var(--ink)}.proc li.on i{border-color:var(--brand)}
+.proc li.ok{color:var(--ink)}.proc li.ok i{background:var(--ok-strong);border-color:var(--ok-strong);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fade{from{opacity:0}}
+.result{text-align:center;padding:26px 18px 18px;border-radius:24px}
+.result.ticket{position:relative;animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
 .badge{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;margin:0 auto 14px}
-.badge.ok{width:96px;height:96px;border-radius:50%;background:var(--ok-strong);color:#fff;box-shadow:0 10px 24px rgba(8,127,91,.3)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.muted{background:var(--muted-bg);color:var(--muted)}
-.result h1{font-size:26px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
-.r-amount{font-size:40px;line-height:1.1;margin:0 0 10px}
-.result p{color:var(--ink-2);margin:0 auto;max-width:34ch}
-.result .lines{text-align:start;margin-top:20px}
-.draw path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s ease-out forwards}
+.badge.ok{width:96px;height:96px;border-radius:50%;background:var(--ok-strong);color:#fff;box-shadow:0 0 0 12px var(--ok-bg),0 14px 30px rgba(8,127,91,.3);margin:10px auto 24px}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.muted{background:var(--muted-bg);color:var(--muted)}
+.result h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.r-amount{font-size:42px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.result p{color:var(--ink-2);margin:0 auto;max-width:36ch}
+.result .lines,.lines.plain{text-align:start;margin:18px 0 0;display:grid;gap:10px;font-size:15px}
+.ticket .lines{position:relative;padding-top:22px;border-top:2px dashed var(--line)}
+.ticket .lines::before,.ticket .lines::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--paper)}
+.ticket .lines::before{inset-inline-start:-30px}.ticket .lines::after{inset-inline-end:-30px}
+.sent{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;border-radius:14px;padding:10px 14px;margin-top:14px!important;max-width:none!important;background:var(--surface-2);color:var(--ink)!important}
+.sent svg{flex:none}
+.sent.ok{background:var(--ok-bg);color:var(--ok)!important}
+.sent.no{background:var(--warn-bg);color:var(--warn-ink)!important;text-align:start}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:blink 1s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.draw path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .2s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.overlay{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;animation:up .22s cubic-bezier(.2,.7,.2,1) both}
-@keyframes up{from{transform:translateY(24px);opacity:.4}}
+.overlay{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .18s both}
+.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto;animation:up .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:translateY(60px)}}
 .reasons{display:grid;gap:8px;margin-top:12px}
 .reason{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;cursor:pointer;font-size:16px;font-weight:400;color:var(--ink);margin:0}
 .reason input{width:20px;height:20px;margin:0;accent-color:var(--brand)}
 .reason:has(input:checked){border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
-.skel{height:220px;border-radius:20px;background:linear-gradient(90deg,var(--line-2),var(--surface),var(--line-2));background-size:200% 100%;animation:sh 1.2s linear infinite;margin-top:12px}
+.skel{height:220px;border-radius:28px;background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:sh 1.2s linear infinite;margin-top:4px}
+.skel+.skel{border-radius:20px;margin-top:12px}
 @keyframes sh{to{background-position:-200% 0}}
-.ltr{direction:ltr;unicode-bidi:isolate}
 .result h1.ok{color:var(--ok)}.result h1.bad{color:var(--bad)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path{stroke-dashoffset:0}}
-
-.nobr{white-space:nowrap}
-.doc-kind{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--link);letter-spacing:.01em}
+.doc-kind{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--link)}
 .vt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .vt th,.vt td{padding:6px 2px;border-top:1px solid var(--line-2);text-align:start}
 .vt th{font-weight:600;color:var(--ink-2);font-size:13px}
 .vt .n{text-align:end;font-variant-numeric:tabular-nums}
-.result .lines{text-align:start;margin-top:16px}
-
+[dir="rtl"] *:not(.tc-num):not(.wm){letter-spacing:0!important} /* spaced letters would break the joined Arabic script */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <div class="demo" id="demo" role="note"></div>
-<header class="bar"><div class="bar-in"><span class="brand"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#nxh)"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg>NexaPay</span><span class="pill" id="pill"></span>
-  <span class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></span></div></header>
+<header class="bar"><div class="bar-in"><span class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="nxh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#nxh)"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg><span>NexaPay<small id="pill"></small></span></span>
+  <span class="lang" role="group" aria-label="Langue / Language / اللغة"><button type="button" data-lang="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="ar" lang="ar" aria-label="العربية">ع</button></span></div></header>
 <main id="main"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true" style="height:300px"></div></main>
+<div class="paybar" id="paybar" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
 'use strict';
-/* ---------- NexaPay v6 · public payment page (simulation) ---------- */
+/* ---------- NexaPay · public payment page (simulation) ----------
+   ?c=code      an order of a NexaPay account
+   ?x=order     an order of the demo without an account: it travels inside the link (see demo.js)
+   ?r=code      an income file to check (&d=1: made in the demo, it only exists in the browser that made it)
+   &l=ar        language wanted by the page that opens it; &p=1: shown inside the merchant app */
 const SUPABASE_URL = 'https://dolcwgdhmbnnulxfvxkd.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbGN3Z2RobWJubnVseGZ2eGtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzg1NDgsImV4cCI6MjExMDk1NDU0OH0.qIvDMDd5E0PWH6PMx6nXOJp6hzbx-4T_fnmrMrT917M';
-const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
-const code = new URLSearchParams(location.search).get('c') || '';
-const rcode = new URLSearchParams(location.search).get('r') || '';
+// a customer is never signed in: this page must not touch the merchant's session when both share a phone
+const cloud = window.supabase && window.supabase.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
+const params = new URLSearchParams(location.search);
+const xcode = params.get('x') || '', rcode = params.get('r') || '';
+let sb = cloud, code = params.get('c') || '', link = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } } };
-/* To add a language (e.g. Arabic): add  ar: { i: 2, loc: 'ar-DZ', dir: 'rtl' }  here, a third entry to each text
-   below (missing ones fall back to French), and an <button data-lang="ar">ع</button> in the header. The CSS uses
-   start/end (logical) properties, so the page mirrors itself; numbers and the test card stay left-to-right. */
-const LANGS = { fr: { i: 0, loc: 'fr-FR', dir: 'ltr' }, en: { i: 1, loc: 'en-GB', dir: 'ltr' } };
-let LANG = LANGS[store.get('nx_pay_lang')] ? store.get('nx_pay_lang') : (/^en/i.test(navigator.language || '') ? 'en' : 'fr');
+/* The CSS uses start/end (logical) properties, so the page mirrors itself in Arabic; the test card stays left-to-right. */
+const LANGS = { fr: { i: 0, loc: 'fr-FR', dir: 'ltr' }, en: { i: 1, loc: 'en-GB', dir: 'ltr' }, ar: { i: 2, loc: 'ar-DZ', dir: 'rtl' } };
+let LANG = [params.get('l'), store.get('nx_pay_lang'), (navigator.language || '').slice(0, 2).toLowerCase()].find(l => Object.prototype.hasOwnProperty.call(LANGS, l)) || 'fr';
 
+/* key: [français, english, العربية]; an Arabic text that depends on a number: [1, 2, 3–10, 11+] */
 const D = {
-  demo: ['<b>Démonstration</b> : aucun vrai paiement. N’utilisez jamais une vraie carte.', '<b>Demo</b>: no real payment. Never use a real card.'],
-  pill: ['Démonstration', 'Demo'], ref: ['Référence', 'Reference'], total: ['Total à payer', 'Total to pay'],
-  expiresIn: ['Ce lien expire dans {t}', 'This link expires in {t}'], noLimit: ['Lien sans limite de durée', 'This link has no time limit'],
-  you: ['Qui paie ?', 'Who is paying?'], name: ['Nom et prénom', 'Full name'], namePh: ['Ex. Amine Belkacem', 'E.g. Amine Belkacem'],
-  phone: ['Téléphone (facultatif)', 'Phone (optional)'], phoneHint: ['Pour que {shop} puisse vous recontacter au sujet de votre commande.', 'So {shop} can contact you about your order.'],
-  consent: ['J’accepte que {shop} conserve mon numéro pour me contacter au sujet de mes commandes.', 'I agree that {shop} may keep my number to contact me about my orders.'],
-  card: ['Carte de test', 'Test card'], cardNum: ['Numéro de carte', 'Card number'], exp: ['Expiration', 'Expiry'], cvv: ['Code (CVV)', 'Code (CVV)'], holder: ['Nom sur la carte', 'Name on card'],
-  cardNote: ['Carte de test déjà remplie et bloquée : on ne peut pas taper une vraie carte ici.', 'Test card, already filled in and locked: a real card can’t be typed here.'],
-  pay: ['Payer {amount}', 'Pay {amount}'], processing: ['Paiement en cours…', 'Paying…'], cancel: ['Je ne veux plus payer', 'I don’t want to pay'],
-  cancelTitle: ['Pourquoi annulez-vous ?', 'Why are you canceling?'], cancelSub: ['{shop} sera informé de votre choix.', '{shop} will be told your reason.'],
-  cancelConfirm: ['Confirmer l’annulation', 'Confirm cancellation'], back: ['Revenir au paiement', 'Back to payment'],
-  foot: ['Paiement simulé par NexaPay pour une démonstration. NexaPay ne détient aucun fonds.', 'Simulated payment by NexaPay for a demo. NexaPay holds no money.'],
-  demoOpts: ['Options de démonstration', 'Demo options'], decline: ['Tester un paiement refusé', 'Try a declined payment'],
-  'err.name': ['Indiquez votre nom et prénom.', 'Enter your full name.'], 'err.phone': ['Numéro invalide. Exemple : 0550 12 34 56.', 'Invalid number. Example: 0550 12 34 56.'],
-  'err.consent': ['Cochez la case pour enregistrer votre numéro, ou laissez le champ vide.', 'Tick the box to save your number, or leave the field empty.'],
-  'err.reason': ['Choisissez un motif.', 'Choose a reason.'], 'err.net': ['Connexion impossible. Vérifiez votre accès à internet, puis réessayez.', 'Can’t connect. Check your internet connection and try again.'],
-  'r.paid.t': ['Paiement reçu', 'Payment received'], 'r.paid.p': ['{shop} a été informé. Cette page sert de reçu de démonstration : aucun montant n’a été débité.', '{shop} has been notified. This page is a demo receipt: no money was taken.'],
-  'r.failed.t': ['Paiement refusé', 'Payment declined'], 'r.failed.p': ['Le paiement n’est pas passé (simulation). Demandez un nouveau lien à {shop}.', 'The payment did not go through (simulation). Ask {shop} for a new link.'],
-  'r.canceled.t': ['Commande annulée', 'Order canceled'], 'r.canceled.p': ['{shop} a été informé de votre annulation.', '{shop} has been told you canceled.'],
-  'r.expired.t': ['Ce lien a expiré', 'This link has expired'], 'r.expired.p': ['Demandez un nouveau lien de paiement à {shop}.', 'Ask {shop} for a new payment link.'],
-  'r.notfound.t': ['Lien introuvable', 'Link not found'], 'r.notfound.p': ['Vérifiez le lien reçu, ou demandez-en un nouveau au marchand.', 'Check the link you received, or ask the merchant for a new one.'],
-  merchant: ['Marchand', 'Merchant'], amount: ['Montant', 'Amount'], date: ['Date', 'Date'], paidBy: ['Payé par', 'Paid by'], item: ['Article', 'Item'],
-  'reason.price': ['Le prix est trop élevé', 'The price is too high'], 'reason.changed_mind': ['J’ai changé d’avis', 'I changed my mind'],
-  'reason.delivery': ['Le délai de livraison est trop long', 'Delivery takes too long'], 'reason.not_as_described': ['Le produit ne correspond pas à la description', 'The item isn’t as described'],
-  'reason.found_elsewhere': ['J’ai trouvé ailleurs', 'I found it elsewhere'], 'reason.other': ['Autre raison', 'Another reason'],
-  'v.banner': ['Démonstration : données fictives, ce dossier n’a aucune valeur.', 'Demo: made-up data, this file has no value.'],
-  'v.badge': ['Vérification NexaPay', 'NexaPay verification'], 'v.title': ['Vérification d’un dossier de revenus', 'Income file verification'],
-  'v.valid': ['Dossier valide', 'Valid file'], 'v.validP': ['Chiffres calculés par NexaPay le {d}, au moment où le titulaire a partagé son dossier. Comparez-les avec le PDF reçu.', 'Figures computed by NexaPay on {d}, when the holder shared the file. Compare them with the PDF you received.'],
-  'v.revoked': ['Dossier révoqué', 'File revoked'], 'v.revokedP': ['Le titulaire a retiré son accord : les chiffres ne sont plus consultables.', 'The holder withdrew consent: the figures can no longer be viewed.'],
-  'v.expired': ['Lien expiré', 'Link expired'], 'v.expiredP': ['Ce lien de vérification a expiré le {d}. Demandez un nouveau dossier au titulaire.', 'This verification link expired on {d}. Ask the holder for a new file.'],
-  'v.notfound': ['Dossier introuvable', 'File not found'], 'v.notfoundP': ['Vérifiez le lien ou le QR reçu.', 'Check the link or QR code you received.'],
-  'v.holder': ['Titulaire', 'Holder'], 'v.activity': ['Activité', 'Business'], 'v.issued': ['Établi le', 'Issued on'], 'v.until': ['Vérifiable jusqu’au', 'Can be checked until'],
-  'v.period': ['Période', 'Period'], 'v.periodV': ['{a} – {b} ({n} mois complets)', '{a} – {b} ({n} full months)'], 'v.score': ['Score de fiabilité', 'Reliability score'],
-  'v.avg': ['Revenu moyen par mois', 'Average monthly income'], 'v.total': ['Total sur la période', 'Total for the period'], 'v.verified': ['Part vérifiée', 'Verified share'],
-  'v.active': ['Mois avec revenus', 'Months with income'], 'v.of': ['{a} sur {n}', '{a} of {n}'], 'v.collect': ['Factures payées', 'Invoices paid'],
-  'v.overdue': ['Factures impayées en retard', 'Unpaid late invoices'], 'v.delay': ['Délai moyen de paiement', 'Average time to get paid'], 'v.days': ['{n} jours', '{n} days'],
-  'v.clients': ['Clients payants', 'Paying customers'], 'v.top': ['Part du principal client', 'Share of the biggest customer'],
-  'v.month': ['Mois', 'Month'], 'v.ver': ['Vérifiés', 'Verified'], 'v.dec': ['Déclarés', 'Declared'], 'v.monthly': ['Revenus par mois', 'Income per month'],
-  'v.def': ['Vérifié : payé par un lien NexaPay. Déclaré : marqué payé à la main par le titulaire ; NexaPay ne peut pas le vérifier.', 'Verified: paid through a NexaPay link. Declared: marked paid by hand by the holder; NexaPay cannot verify it.'],
-  'v.role': ['NexaPay résume l’historique de paiements enregistré dans l’application. NexaPay ne prête pas d’argent et ne décide pas d’un crédit.', 'NexaPay summarises the payment history recorded in the app. NexaPay doesn’t lend money and doesn’t decide on credit.'],
-  'v.demo': ['Prototype : paiements simulés, données fictives. Ce dossier n’a aucune valeur.', 'Prototype: simulated payments, made-up data. This file has no value.'],
-  'v.type.freelance': ['Freelance', 'Freelancer'], 'v.type.services': ['Prestataire de services', 'Service provider'], 'v.type.digital': ['Produits numériques', 'Digital products'], 'v.type.shop': ['Commerce', 'Shop'],
-  phoneHintInv: ['Pour que {shop} puisse vous recontacter au sujet de cette facture.', 'So {shop} can contact you about this invoice.'],
-  invoice: ['Facture', 'Invoice'], billed: ['Facturé à', 'Billed to'], service: ['Prestation', 'Service'],
-  dueOn: ['À régler avant le {d}', 'Due by {d}'], dueLate: ['Échéance dépassée le {d}. Vous pouvez toujours régler cette facture.', 'Due date passed on {d}. You can still pay this invoice.'],
-  quickT: ['Paiement sur place', 'On-the-spot payment'],
-  'r.canceledM.t': ['Demande annulée', 'Request canceled'], 'r.canceledM.p': ['{shop} a annulé cette demande de paiement. Contactez-le si besoin.', '{shop} canceled this payment request. Contact them if needed.'],
-  'r.settled.t': ['Déjà réglé', 'Already settled'], 'r.settled.p': ['{shop} a enregistré ce règlement. Aucun paiement n’est demandé sur cette page.', '{shop} has recorded this payment. Nothing to pay on this page.'],
-  'u.hour': ['{n} h', '{n} h'], 'u.day': ['{n} j', '{n} d'], 'u.month': ['{n} mois', '{n} mo'],
+  title: ['NexaPay · Paiement (démonstration)', 'NexaPay · Payment (demo)', 'NexaPay · دفع (عرض تجريبي)'],
+  demo: ['<b>Démonstration</b> : aucun vrai paiement. N’utilisez jamais une vraie carte.', '<b>Demo</b>: no real payment. Never use a real card.', '<b>عرض تجريبي</b>: لا يوجد دفع حقيقي. لا تستعمل بطاقة حقيقية أبدًا.'],
+  pill: ['Démonstration', 'Demo', 'عرض تجريبي'], ref: ['Référence', 'Reference', 'المرجع'], total: ['Total à payer', 'Total to pay', 'المبلغ المطلوب'],
+  expiresIn: ['Ce lien expire dans {t}', 'This link expires in {t}', 'تنتهي صلاحية الرابط بعد {t}'], noLimit: ['Lien sans limite de durée', 'This link has no time limit', 'رابط بلا مدة محددة'],
+  you: ['Qui paie ?', 'Who is paying?', 'من يدفع؟'], name: ['Nom et prénom', 'Full name', 'الاسم واللقب'], eg: ['Ex. {n}', 'E.g. {n}', 'مثال: {n}'], sample: ['Amine Belkacem', 'Amine Belkacem', 'أمين بلقاسم'],
+  phone: ['Téléphone (facultatif)', 'Phone (optional)', 'الهاتف (اختياري)'],
+  phoneHint: ['Pour que {shop} puisse vous recontacter au sujet de votre commande.', 'So {shop} can contact you about your order.', 'حتى يتمكن {shop} من الاتصال بك بخصوص طلبك.'],
+  phoneHintInv: ['Pour que {shop} puisse vous recontacter au sujet de cette facture.', 'So {shop} can contact you about this invoice.', 'حتى يتمكن {shop} من الاتصال بك بخصوص هذه الفاتورة.'],
+  consent: ['J’accepte que {shop} conserve mon numéro pour me contacter au sujet de mes commandes.', 'I agree that {shop} may keep my number to contact me about my orders.', 'أوافق على أن يحتفظ {shop} برقمي للاتصال بي بخصوص طلباتي.'],
+  card: ['Carte de test', 'Test card', 'بطاقة تجريبية'], exp: ['Expiration', 'Expiry', 'تنتهي في'], cvv: ['Code (CVV)', 'Code (CVV)', 'الرمز (CVV)'], holder: ['Nom sur la carte', 'Name on card', 'الاسم على البطاقة'],
+  cardNote: ['Déjà remplie et bloquée : on ne peut pas taper une vraie carte ici.', 'Already filled in and locked: a real card can’t be typed here.', 'مملوءة مسبقًا ومقفلة: لا يمكن كتابة بطاقة حقيقية هنا.'],
+  pay: ['Payer {amount}', 'Pay {amount}', 'ادفع {amount}'], cancel: ['Je ne veux plus payer', 'I don’t want to pay', 'لم أعد أريد الدفع'],
+  'p.t': ['Paiement en cours…', 'Paying…', 'جارٍ الدفع…'], 'p.1': ['Carte de test vérifiée', 'Test card checked', 'تم التحقق من البطاقة التجريبية'],
+  'p.2': ['Paiement simulé', 'Payment simulated', 'تمت محاكاة الدفع'], 'p.3': ['{shop} est prévenu', '{shop} is told', 'إعلام {shop}'],
+  cancelTitle: ['Pourquoi annulez-vous ?', 'Why are you canceling?', 'لماذا تلغي الدفع؟'], cancelSub: ['{shop} sera informé de votre choix.', '{shop} will be told your reason.', 'سيصل اختيارك إلى {shop}.'],
+  cancelConfirm: ['Confirmer l’annulation', 'Confirm cancellation', 'تأكيد الإلغاء'], back: ['Revenir au paiement', 'Back to payment', 'العودة إلى الدفع'],
+  foot: ['Paiement simulé par NexaPay pour une démonstration. NexaPay ne détient aucun fonds.', 'Simulated payment by NexaPay for a demo. NexaPay holds no money.', 'دفع تجريبي من NexaPay لغرض العرض فقط. لا تحتفظ NexaPay بأي أموال.'],
+  demoOpts: ['Options de démonstration', 'Demo options', 'خيارات العرض التجريبي'], decline: ['Tester un paiement refusé', 'Try a declined payment', 'تجربة دفع مرفوض'],
+  'err.name': ['Indiquez votre nom et prénom.', 'Enter your full name.', 'اكتب اسمك ولقبك.'],
+  'err.phone': ['Numéro invalide. Exemple : 0550 12 34 56.', 'Invalid number. Example: 0550 12 34 56.', 'رقم غير صحيح. مثال: \u20660550 12 34 56\u2069.'],
+  'err.consent': ['Cochez la case pour enregistrer votre numéro, ou laissez le champ vide.', 'Tick the box to save your number, or leave the field empty.', 'ضع علامة في الخانة لحفظ رقمك، أو اترك الحقل فارغًا.'],
+  'err.reason': ['Choisissez un motif.', 'Choose a reason.', 'اختر سببًا.'],
+  'err.net': ['Connexion impossible. Vérifiez votre accès à internet, puis réessayez.', 'Can’t connect. Check your internet connection and try again.', 'تعذر الاتصال. تحقق من الإنترنت ثم أعد المحاولة.'],
+  'r.paid.t': ['Paiement reçu', 'Payment received', 'تم الدفع'], 'r.paid.p': ['{shop} a été informé. Cette page sert de reçu de démonstration : aucun montant n’a été débité.', '{shop} has been notified. This page is a demo receipt: no money was taken.', 'تم إعلام {shop}. هذه الصفحة إيصال تجريبي: لم يُخصم أي مبلغ.'],
+  'r.failed.t': ['Paiement refusé', 'Payment declined', 'رُفض الدفع'], 'r.failed.p': ['Le paiement n’est pas passé (simulation). Demandez un nouveau lien à {shop}.', 'The payment did not go through (simulation). Ask {shop} for a new link.', 'لم تنجح عملية الدفع (محاكاة). اطلب رابطًا جديدًا من {shop}.'],
+  'r.canceled.t': ['Commande annulée', 'Order canceled', 'أُلغي الطلب'], 'r.canceled.p': ['{shop} a été informé de votre annulation.', '{shop} has been told you canceled.', 'تم إعلام {shop} بالإلغاء.'],
+  'r.expired.t': ['Ce lien a expiré', 'This link has expired', 'انتهت صلاحية هذا الرابط'], 'r.expired.p': ['Demandez un nouveau lien de paiement à {shop}.', 'Ask {shop} for a new payment link.', 'اطلب رابط دفع جديدًا من {shop}.'],
+  'r.notfound.t': ['Lien introuvable', 'Link not found', 'الرابط غير موجود'], 'r.notfound.p': ['Vérifiez le lien reçu, ou demandez-en un nouveau au marchand.', 'Check the link you received, or ask the merchant for a new one.', 'تحقق من الرابط الذي وصلك، أو اطلب رابطًا جديدًا من التاجر.'],
+  'r.canceledM.t': ['Demande annulée', 'Request canceled', 'أُلغي طلب الدفع'], 'r.canceledM.p': ['{shop} a annulé cette demande de paiement. Contactez-le si besoin.', '{shop} canceled this payment request. Contact them if needed.', 'ألغى {shop} طلب الدفع هذا. اتصل به عند الحاجة.'],
+  'r.settled.t': ['Déjà réglé', 'Already settled', 'مدفوع من قبل'], 'r.settled.p': ['{shop} a enregistré ce règlement. Aucun paiement n’est demandé sur cette page.', '{shop} has recorded this payment. Nothing to pay on this page.', 'سجّل {shop} هذا الدفع. لا شيء لتدفعه في هذه الصفحة.'],
+  'dl.note': ['Démonstration : aucun montant n’a été débité.', 'Demo: no money was taken.', 'عرض تجريبي: لم يُخصم أي مبلغ.'],
+  'dl.wait': ['On prévient {shop}…', 'Telling {shop}…', 'جارٍ إعلام {shop}…'], 'dl.paid': ['L’écran de {shop} vient de passer au vert.', '{shop}’s screen just turned green.', 'تحوّلت شاشة {shop} إلى اللون الأخضر.'],
+  'dl.ok': ['{shop} a été prévenu.', '{shop} has been told.', 'تم إعلام {shop}.'], 'dl.inbox': ['{shop} le verra en rouvrant NexaPay sur cet appareil.', '{shop} will see it when NexaPay is opened on this device.', 'سيراه {shop} عند فتح NexaPay على هذا الجهاز.'],
+  'dl.alone': ['L’écran de {shop} ne répond pas. Laissez son QR affiché, puis réessayez.', '{shop}’s screen isn’t answering. Keep its QR code open, then try again.', 'شاشة {shop} لا تستجيب. اترك رمز QR ظاهرًا عليها ثم أعد المحاولة.'],
+  'dl.again': ['Réessayer', 'Try again', 'إعادة المحاولة'],
+  'rc.kind': ['Reçu de démonstration', 'Demo receipt', 'إيصال تجريبي'], 'rc.stamp': ['DÉMONSTRATION', 'DEMO RECEIPT', 'عرض تجريبي'],
+  'rc.note': ['Démonstration : aucun montant n’a été débité. Ce reçu n’a aucune valeur.', 'Demo: no money was taken. This receipt has no value.', 'عرض تجريبي: لم يُخصم أي مبلغ. لا قيمة لهذا الإيصال.'],
+  'rc.share': ['Partager le reçu', 'Share receipt', 'مشاركة الإيصال'], 'rc.save': ['Enregistrer le reçu', 'Save receipt', 'حفظ الإيصال'],
+  'rc.fail': ['Image impossible à créer sur cet appareil.', 'This device couldn’t create the picture.', 'تعذر إنشاء الصورة على هذا الجهاز.'],
+  merchant: ['Marchand', 'Merchant', 'التاجر'], amount: ['Montant', 'Amount', 'المبلغ'], date: ['Date', 'Date', 'التاريخ'], paidBy: ['Payé par', 'Paid by', 'الدافع'], item: ['Article', 'Item', 'المنتج'],
+  'reason.price': ['Le prix est trop élevé', 'The price is too high', 'السعر مرتفع جدًا'], 'reason.changed_mind': ['J’ai changé d’avis', 'I changed my mind', 'غيّرت رأيي'],
+  'reason.delivery': ['Le délai de livraison est trop long', 'Delivery takes too long', 'مدة التوصيل طويلة'], 'reason.not_as_described': ['Le produit ne correspond pas à la description', 'The item isn’t as described', 'المنتج لا يطابق الوصف'],
+  'reason.found_elsewhere': ['J’ai trouvé ailleurs', 'I found it elsewhere', 'وجدته في مكان آخر'], 'reason.other': ['Autre raison', 'Another reason', 'سبب آخر'],
+  'v.banner': ['Démonstration : données fictives, ce dossier n’a aucune valeur.', 'Demo: made-up data, this file has no value.', 'عرض تجريبي: بيانات خيالية، لا قيمة لهذا الملف.'],
+  'v.badge': ['Vérification', 'Verification', 'تحقق'], 'v.title': ['Vérification d’un dossier de revenus', 'Income file verification', 'التحقق من ملف الدخل'],
+  'v.valid': ['Dossier valide', 'Valid file', 'ملف صالح'], 'v.validP': ['Chiffres calculés par NexaPay le {d}, au moment où le titulaire a partagé son dossier. Comparez-les avec le PDF reçu.', 'Figures computed by NexaPay on {d}, when the holder shared the file. Compare them with the PDF you received.', 'أرقام حسبتها NexaPay يوم {d} عندما شارك صاحب الملف ملفه. قارنها بملف PDF الذي وصلك.'],
+  'v.revoked': ['Dossier révoqué', 'File revoked', 'ملف ملغى'], 'v.revokedP': ['Le titulaire a retiré son accord : les chiffres ne sont plus consultables.', 'The holder withdrew consent: the figures can no longer be viewed.', 'سحب صاحب الملف موافقته: لم يعد ممكنًا الاطلاع على الأرقام.'],
+  'v.expired': ['Lien expiré', 'Link expired', 'انتهت صلاحية الرابط'], 'v.expiredP': ['Ce lien de vérification a expiré le {d}. Demandez un nouveau dossier au titulaire.', 'This verification link expired on {d}. Ask the holder for a new file.', 'انتهت صلاحية رابط التحقق هذا يوم {d}. اطلب ملفًا جديدًا من صاحبه.'],
+  'v.notfound': ['Dossier introuvable', 'File not found', 'الملف غير موجود'], 'v.notfoundP': ['Vérifiez le lien ou le QR reçu.', 'Check the link or QR code you received.', 'تحقق من الرابط أو رمز QR الذي وصلك.'],
+  'v.elsewhere': ['Dossier de la démo', 'Demo file', 'ملف من العرض التجريبي'], 'v.elsewhereP': ['Ce dossier vient d’une démo ouverte sur un autre appareil : on ne peut le vérifier que là-bas.', 'This file comes from a demo open on another device: it can only be checked there.', 'هذا الملف من عرض تجريبي مفتوح على جهاز آخر، ولا يمكن التحقق منه إلا هناك.'],
+  'v.holder': ['Titulaire', 'Holder', 'صاحب الملف'], 'v.activity': ['Activité', 'Business', 'النشاط'], 'v.issued': ['Établi le', 'Issued on', 'تاريخ الإصدار'], 'v.until': ['Vérifiable jusqu’au', 'Can be checked until', 'قابل للتحقق حتى'],
+  'v.period': ['Période', 'Period', 'الفترة'], 'v.periodV': ['{a} – {b} ({n} mois complets)', '{a} – {b} ({n} full months)', ['{a} – {b} (شهر كامل)', '{a} – {b} (شهران كاملان)', '{a} – {b} ({n} أشهر كاملة)', '{a} – {b} ({n} شهرًا كاملًا)']], 'v.score': ['Score de fiabilité', 'Reliability score', 'مؤشر الموثوقية'],
+  'v.avg': ['Revenu moyen par mois', 'Average monthly income', 'متوسط الدخل الشهري'], 'v.total': ['Total sur la période', 'Total for the period', 'مجموع الفترة'], 'v.verified': ['Part vérifiée', 'Verified share', 'النسبة المتحقق منها'],
+  'v.active': ['Mois avec revenus', 'Months with income', 'أشهر فيها دخل'], 'v.of': ['{a} sur {n}', '{a} of {n}', '{a} من {n}'], 'v.collect': ['Factures payées', 'Invoices paid', 'الفواتير المدفوعة'],
+  'v.overdue': ['Factures impayées en retard', 'Unpaid late invoices', 'فواتير متأخرة غير مدفوعة'], 'v.delay': ['Délai moyen de paiement', 'Average time to get paid', 'متوسط مدة الدفع'], 'v.days': ['{n} jours', '{n} days', ['يوم واحد', 'يومان', '{n} أيام', '{n} يومًا']],
+  'v.clients': ['Clients payants', 'Paying customers', 'زبائن دفعوا'], 'v.top': ['Part du principal client', 'Share of the biggest customer', 'حصة أكبر زبون'],
+  'v.month': ['Mois', 'Month', 'الشهر'], 'v.ver': ['Vérifiés', 'Verified', 'متحقق منه'], 'v.dec': ['Déclarés', 'Declared', 'مصرَّح به'], 'v.monthly': ['Revenus par mois', 'Income per month', 'الدخل حسب الشهر'],
+  'v.def': ['Vérifié : payé par un lien NexaPay. Déclaré : marqué payé à la main par le titulaire ; NexaPay ne peut pas le vérifier.', 'Verified: paid through a NexaPay link. Declared: marked paid by hand by the holder; NexaPay cannot verify it.', 'متحقق منه: دُفع عبر رابط NexaPay. مصرَّح به: سجّله صاحب الملف بيده، ولا تستطيع NexaPay التحقق منه.'],
+  'v.role': ['NexaPay résume l’historique de paiements enregistré dans l’application. NexaPay ne prête pas d’argent et ne décide pas d’un crédit.', 'NexaPay summarises the payment history recorded in the app. NexaPay doesn’t lend money and doesn’t decide on credit.', 'تلخّص NexaPay سجل المدفوعات المسجَّل في التطبيق. لا تُقرض NexaPay المال ولا تقرر منح القروض.'],
+  'v.demo': ['Prototype : paiements simulés, données fictives. Ce dossier n’a aucune valeur.', 'Prototype: simulated payments, made-up data. This file has no value.', 'نموذج تجريبي: مدفوعات محاكاة وبيانات خيالية. لا قيمة لهذا الملف.'],
+  'v.type.freelance': ['Freelance', 'Freelancer', 'عمل حر'], 'v.type.services': ['Prestataire de services', 'Service provider', 'مقدم خدمات'], 'v.type.digital': ['Produits numériques', 'Digital products', 'منتجات رقمية'], 'v.type.shop': ['Commerce', 'Shop', 'تجارة'],
+  invoice: ['Facture', 'Invoice', 'فاتورة'], billed: ['Facturé à', 'Billed to', 'الفاتورة باسم'], service: ['Prestation', 'Service', 'الخدمة'],
+  dueOn: ['À régler avant le {d}', 'Due by {d}', 'تُدفع قبل {d}'], dueLate: ['Échéance dépassée le {d}. Vous pouvez toujours régler cette facture.', 'Due date passed on {d}. You can still pay this invoice.', 'انقضى الأجل يوم {d}. ما زال بإمكانك دفع هذه الفاتورة.'],
+  quickT: ['Sur place', 'On the spot', 'في المحل'],
+  'u.hour': ['{n} h', '{n} h', '{n} سا'], 'u.day': ['{n} j', '{n} d', '{n} ي'], 'u.month': ['{n} mois', '{n} mo', '{n} ش'],
 };
 const t = (k, v) => {
   const e = D[k] || [k];
   let s = e[LANGS[LANG].i] || e[0];
+  if (Array.isArray(s)) s = s[v.n === 1 ? 0 : v.n === 2 ? 1 : v.n <= 10 ? 2 : 3];
   if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (v[n] == null ? '' : v[n]));
   if (LANG === 'fr') s = s.replace(/ ([:?!;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   return s;
 };
 const T = (k, v) => esc(t(k, v));
 const LOC = () => LANGS[LANG].loc;
-const money = n => new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'DZD', maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(Math.round(Number(n) || 0));
-const when = v => new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(v));
+const money = n => { n = Math.round(Number(n) || 0); return LANG === 'ar' ? new Intl.NumberFormat('fr-FR').format(n) + '\u00a0دج' : new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'DZD', maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n); };
+const when = v => new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(v));
 const ic = (p, s = 20, w = 1.9) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I = {
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   hourglass: '<path d="M6 2h12M6 22h12M7 2c0 5 5 6 5 10s-5 5-5 10M17 2c0 5-5 6-5 10s5 5 5 10"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', chev: '<path d="m6 9 6 6 6-6"/>',
-  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', back: '<path d="m15 18-6-6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', chev: '<path d="m6 9 6 6 6-6"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', again: '<path d="M21 12a9 9 0 1 1-2.600-6.400M21 3v6h-6"/>',
+  share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', save: '<path d="M12 3v12M8 11l4 4 4-4M5 21h14"/>',
 };
 let logoN = 0; // each drawing of the logo gets its own gradient id
 const LOGO = s => { const id = 'nxl' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg>`; };
+const scripts = {};
+const loadScript = src => scripts[src] || (scripts[src] = new Promise((ok, ko) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => { delete scripts[src]; ko(new Error(src)); }; document.head.appendChild(el); }));
 function normPhone(p) {
   let d = String(p || '').replace(/[^0-9+]/g, '');
   if (!d) return null;
@@ -239,34 +301,35 @@ function normPhone(p) {
   return /^[1-9][0-9]{7,14}$/.test(d) ? d : null;
 }
 
-let R = null, offset = 0, form = { name: '', phone: '', consent: false }, busy = false, timer = null;
+let R = null, offset = 0, form = { name: '', phone: '', consent: false }, busy = false, timer = null, told = null; // told: did the demo merchant's screen answer?
 
 function chrome() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANGS[LANG].dir;
+  document.title = t('title');
   // the demo text is ours (no user data): <b> is the only markup in it
   $('#demo').innerHTML = ic(I.info, 16, 2) + '<span>' + (rcode ? T('v.banner') : t('demo').split(/<\/?b>/).map((x, i) => (i % 2 ? '<b>' + esc(x) + '</b>' : esc(x))).join('')) + '</span>';
-  const pill = $('#pill');
-  pill.className = rcode ? 'pill ok' : 'pill';
-  pill.innerHTML = rcode ? ic(I.check, 14, 2) + T('v.badge') : ic(I.info, 14, 2) + T('pill');
+  $('#pill').textContent = t(rcode ? 'v.badge' : 'pill');
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === LANG)));
 }
+const payBar = html => { const b = $('#paybar'); b.innerHTML = html || ''; b.hidden = !html; document.body.classList.toggle('paying', !!html); };
 const dateOnly = v => new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(v));
 const qtyTxt = r => (['hour', 'day', 'month'].includes(r.unit) ? t('u.' + r.unit, { n: r.quantity }) : '× ' + r.quantity);
+const initials = s => s.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 function summary(r) {
   const shop = r.merchant_name, inv = r.kind === 'invoice';
   const late = inv && r.due_at && Date.parse(r.due_at) < Date.now() + offset;
-  const head = inv ? `<p class="doc-kind">${T('invoice')} ${esc(r.ref_no)}</p>` : r.kind === 'quick' ? `<p class="doc-kind">${T('quickT')}</p>` : '';
-  const when = r.status !== 'pending' ? '' : inv ? `<div class="timer${late ? '' : ' calm'}">${ic(I.clock, 16, 2)}<span>${T(late ? 'dueLate' : 'dueOn', { d: dateOnly(r.due_at) })}</span></div>`
+  const tag = inv ? t('invoice') : r.kind === 'quick' ? t('quickT') : '';
+  const until = inv ? `<div class="timer${late ? '' : ' calm'}">${ic(I.clock, 16, 2)}<span>${T(late ? 'dueLate' : 'dueOn', { d: dateOnly(r.due_at) })}</span></div>`
     : r.expires_at ? `<div class="timer" id="timer">${ic(I.clock, 16, 2)}<span id="cd"></span></div>` : `<div class="timer calm">${ic(I.clock, 16, 2)}${T('noLimit')}</div>`;
-  return `<section class="card" aria-label="${esc(shop)}">${head}<div class="merchant"><span class="mav">${esc(shop.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>
-    <div><b>${esc(shop)}</b>${r.merchant_city ? `<span>${esc(r.merchant_city)}</span>` : ''}</div></div>
+  return `<section class="slab" aria-label="${esc(shop)}"><div class="merchant"><span class="mav" aria-hidden="true">${esc(initials(shop))}</span>
+      <div><b>${esc(shop)}</b>${r.merchant_city ? `<span>${esc(r.merchant_city)}</span>` : ''}</div>${tag ? `<span class="doc-tag">${esc(tag)}</span>` : ''}</div>
+    <div class="total"><span>${T('total')}</span><b class="fig fit">${esc(money(r.amount))}</b></div>
     <dl class="lines"><div class="line item"><dt>${esc(r.product_name)}</dt><dd>${r.kind === 'quick' && r.quantity === 1 ? '' : esc(qtyTxt(r))}</dd></div>
       ${r.description ? `<div class="line"><dt>${esc(r.description)}</dt><dd></dd></div>` : ''}
       ${inv && r.billed_to ? `<div class="line"><dt>${T('billed')}</dt><dd>${esc(r.billed_to)}</dd></div>` : ''}
       <div class="line"><dt>${T('ref')}</dt><dd>${esc(r.ref_no)}</dd></div></dl>
-    <div class="total"><span>${T('total')}</span><b class="fig fit">${money(r.amount)}</b></div>
-    ${when}</section>`;
+    ${until}</section>`;
 }
 /* a drawn NexaPay test card (no chip, no card network): shows the locked test numbers and the payer's name */
 function testCard(holder) {
@@ -285,28 +348,27 @@ function fitFigure(el, min = 24) {
 const fitAll = () => document.querySelectorAll('.fit').forEach(el => fitFigure(el));
 if (document.fonts) document.fonts.ready.then(fitAll);
 addEventListener('resize', fitAll);
+const footer = more => `<div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div>${more || ''}</div>`;
 function checkout(r) {
   const shop = r.merchant_name;
-  if (!form.name && r.billed_to) form.name = r.billed_to;
+  if (!form.name) form.name = r.billed_to || (params.get('p') && link ? t('sample') : '');
   $('#main').innerHTML = summary(r) + `
-  <section class="card"><h2>${T('you')}</h2>
+  <section class="card"><h2>${ic(I.user, 18, 2)}${T('you')}</h2>
     <div class="field"><label for="f-name">${T('name')} <span class="req" aria-hidden="true">*</span></label>
-      <input class="input" id="f-name" maxlength="80" autocomplete="name" placeholder="${T('namePh')}" value="${esc(form.name)}" aria-required="true"><div class="err" id="e-name" role="alert"></div></div>
+      <input class="input" id="f-name" maxlength="80" autocomplete="name" placeholder="${T('eg', { n: t('sample') })}" value="${esc(form.name)}" aria-required="true"><div class="err" id="e-name" role="alert"></div></div>
     <div class="field"><label for="f-phone">${T('phone')}</label>
       <input class="input" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0550 12 34 56" dir="ltr" value="${esc(form.phone)}"><div class="hint">${T(r.kind === 'invoice' ? 'phoneHintInv' : 'phoneHint', { shop })}</div><div class="err" id="e-phone" role="alert"></div></div>
-    <label class="check"><input type="checkbox" id="f-consent" ${form.consent ? 'checked' : ''}><span>${T('consent', { shop })}</span></label><div class="err" id="e-consent" role="alert"></div>
+    <div id="w-consent"${form.phone.trim() ? '' : ' hidden'}><label class="check"><input type="checkbox" id="f-consent" ${form.consent ? 'checked' : ''}><span>${T('consent', { shop })}</span></label><div class="err" id="e-consent" role="alert"></div></div>
   </section>
-  <section class="card"><h2>${ic(I.card, 18, 2)} ${T('card')}</h2>
+  <section class="card"><h2>${ic(I.card, 18, 2)}${T('card')}</h2>
     ${testCard(form.name)}
-    <p class="note">${ic(I.info, 16, 2)}<span>${T('cardNote')}</span></p>
+    <p class="note">${ic(I.lock, 16, 2)}<span>${T('cardNote')}</span></p>
   </section>
-  <div class="err" id="e-global" role="alert" style="text-align:center;margin-top:12px"></div>
-  <div class="actions"><button class="btn" id="b-pay" type="button">${ic(I.check, 20, 2.4)}${T('pay', { amount: money(r.amount) })}</button>
-    ${r.kind === 'order' || !r.kind ? `<button class="btn ghost" id="b-cancel" type="button">${ic(I.x, 18, 2)}${T('cancel')}</button>` : ''}</div>
-  <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div>
-    <details class="demo-opts"><summary>${ic(I.chev, 14, 2)}${T('demoOpts')}</summary><button class="btn sec" id="b-decline" type="button">${ic(I.x, 18, 2)}${T('decline')}</button></details></div>`;
+  ${r.kind === 'order' || !r.kind ? `<div class="actions"><button class="btn ghost" id="b-cancel" type="button">${ic(I.x, 18, 2)}${T('cancel')}</button></div>` : ''}
+  ${footer(`<details class="demo-opts"><summary>${ic(I.chev, 14, 2)}${T('demoOpts')}</summary><button class="btn sec" id="b-decline" type="button">${ic(I.x, 18, 2)}${T('decline')}</button></details>`)}`;
+  payBar(`<div class="err" id="e-global" role="alert" style="text-align:center;margin:0 0 8px"></div><button class="btn" id="b-pay" type="button">${ic(I.check, 20, 2.4)}${T('pay', { amount: money(r.amount) })}</button>`);
   $('#f-name').addEventListener('input', e => { form.name = e.target.value; $('.test-card .holder').textContent = form.name.trim() || '—'; $('#e-name').textContent = ''; });
-  $('#f-phone').addEventListener('input', e => { form.phone = e.target.value; $('#e-phone').textContent = ''; });
+  $('#f-phone').addEventListener('input', e => { form.phone = e.target.value; $('#e-phone').textContent = ''; $('#w-consent').hidden = !form.phone.trim(); });
   $('#f-consent').addEventListener('change', e => { form.consent = e.target.checked; $('#e-consent').textContent = ''; });
   $('#b-pay').addEventListener('click', () => submit('pay'));
   $('#b-decline').addEventListener('click', () => submit('decline'));
@@ -314,37 +376,76 @@ function checkout(r) {
   fitAll();
   tick();
 }
+function showErrors(list) {
+  list.forEach(([id, k]) => { $(id).textContent = t(k); });
+  const first = document.querySelector('.err:not(:empty)');
+  if (first) { first.parentElement.scrollIntoView({ block: 'center', behavior: 'smooth' }); const f = first.parentElement.querySelector('input'); if (f) f.focus({ preventScroll: true }); }
+}
 function validate() {
-  let ok = true;
-  if (form.name.trim().length < 2) { $('#e-name').textContent = t('err.name'); ok = false; }
-  if (form.phone.trim() && !normPhone(form.phone)) { $('#e-phone').textContent = t('err.phone'); ok = false; }
-  else if (form.phone.trim() && !form.consent) { $('#e-consent').textContent = t('err.consent'); ok = false; }
-  if (!ok) { const first = document.querySelector('.err:not(:empty)'); if (first) first.parentElement.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-  return ok;
+  const bad = [];
+  if (form.name.trim().length < 2) bad.push(['#e-name', 'err.name']);
+  if (form.phone.trim() && !normPhone(form.phone)) bad.push(['#e-phone', 'err.phone']);
+  else if (form.phone.trim() && !form.consent) bad.push(['#e-consent', 'err.consent']);
+  if (bad.length) showErrors(bad);
+  return !bad.length;
+}
+const rest = ms => new Promise(res => setTimeout(res, ms));
+/* the payment on screen: test card, simulation, merchant told; the answer of the server comes with the last step */
+function processing() {
+  const el = document.createElement('div');
+  el.className = 'proc'; el.setAttribute('role', 'status');
+  el.innerHTML = `<div class="ring">${ic(I.card, 34, 1.8)}</div><h2>${T('p.t')}</h2><div class="r-amount fig">${esc(money(R.amount))}</div>
+    <ul>${[1, 2, 3].map(n => `<li><i>${ic(I.check, 14, 3.2)}</i>${T('p.' + n, { shop: R.merchant_name })}</li>`).join('')}</ul>`;
+  document.body.appendChild(el);
+  const li = [...el.querySelectorAll('li')];
+  return { step(n) { li.forEach((x, i) => { x.className = i < n ? 'ok' : i === n ? 'on' : ''; }); }, close() { el.remove(); } };
 }
 async function submit(action, reason) {
-  if (busy) return;
-  if (!validate()) return;
+  if (busy || !validate()) return;
   busy = true;
-  const b = $('#b-pay');
-  if (b) { b.disabled = true; b.innerHTML = `<span class="spinner"></span>${T('processing')}`; }
-  if (action !== 'cancel') await new Promise(res => setTimeout(res, 1400));
+  $('#e-global').textContent = ''; $('#b-pay').disabled = true;
+  const p = action === 'cancel' ? null : processing();
+  if (p) { p.step(0); await rest(480); p.step(1); await rest(520); p.step(2); await rest(240); }
   const { data, error } = await sb.rpc('submit_payment', {
     p_code: code, p_action: action, p_name: form.name.trim(), p_phone: form.phone.trim() || null, p_consent: form.consent, p_reason: reason || null,
   });
+  if (p && data && data.ok) { p.step(3); await rest(260); }
   busy = false;
-  if (error || !data) {
-    if (b) { b.disabled = false; b.innerHTML = ic(I.check, 20, 2.4) + T('pay', { amount: money(R.amount) }); }
-    $('#e-global').textContent = t('err.net');
+  const field = data && !data.ok && { name_required: ['#e-name', 'err.name'], phone_invalid: ['#e-phone', 'err.phone'], consent_required: ['#e-consent', 'err.consent'] }[data.error];
+  if (error || !data || field) {
+    if (p) p.close();
+    $('#b-pay').disabled = false;
+    if (field) showErrors([field]); else $('#e-global').textContent = t('err.net');
     return;
   }
-  if (!data.ok) {
-    if (data.error === 'name_required') { if (b) { b.disabled = false; b.innerHTML = ic(I.check, 20, 2.4) + T('pay', { amount: money(R.amount) }); } $('#e-name').textContent = t('err.name'); return; }
-    if (data.error === 'phone_invalid') { if (b) { b.disabled = false; b.innerHTML = ic(I.check, 20, 2.4) + T('pay', { amount: money(R.amount) }); } $('#e-phone').textContent = t('err.phone'); return; }
-    if (data.error === 'consent_required') { if (b) { b.disabled = false; b.innerHTML = ic(I.check, 20, 2.4) + T('pay', { amount: money(R.amount) }); } $('#e-consent').textContent = t('err.consent'); return; }
-  }
-  load(false);
+  if (link && data.ok) tell(link.delivered());
+  await load(false);
+  if (p) p.close();
+  const h = $('.result h1'); if (h) h.focus({ preventScroll: true });
+  scrollTo(0, 0);
 }
+/* demo link: was the merchant's screen there? If not, leave the news in this browser when the demo lives here, or offer to try again */
+async function tell(sent) {
+  told = 'wait';
+  let ok = await sent;
+  if (!ok) {
+    let demo = null; try { demo = JSON.parse(store.get('nx_demo')); } catch (_) { /* no demo in this browser */ }
+    if (demo && demo.tables && demo.tables.orders.some(o => o.code === code)) {
+      let list; try { list = JSON.parse(store.get('nx_demo_inbox')) || []; } catch (_) { list = []; }
+      store.set('nx_demo_inbox', JSON.stringify(list.concat(Object.assign({ code }, link.last())).slice(-20)));
+      ok = 'inbox';
+    }
+  }
+  told = ok === 'inbox' ? 'inbox' : ok ? 'ok' : 'alone';
+  const el = $('#sent'); if (el) { el.outerHTML = sentLine(); wireSent(); }
+}
+function sentLine() {
+  if (!link || !told) return '<p id="sent" hidden></p>';
+  const shop = R.merchant_name, k = told === 'ok' && R.status === 'paid' ? 'paid' : told;
+  return `<div id="sent" role="status"><p class="sent ${told === 'ok' ? 'ok' : told === 'alone' ? 'no' : ''}">${told === 'wait' ? '<span class="dot"></span>' : ic(told === 'ok' ? I.check : I.info, 16, 2.2)}<span>${T('dl.' + k, { shop })}</span></p>
+    ${told === 'alone' ? `<div class="actions"><button class="btn sec" id="b-again" type="button">${ic(I.again, 18, 2)}${T('dl.again')}</button></div>` : ''}</div>`;
+}
+function wireSent() { const b = $('#b-again'); if (b) b.addEventListener('click', () => { const sent = link.again(); told = 'wait'; $('#sent').outerHTML = sentLine(); tell(sent); }); }
 function openCancel() {
   if (form.name.trim().length < 2 || (form.phone.trim() && (!normPhone(form.phone) || !form.consent))) { validate(); return; }
   const ov = document.createElement('div');
@@ -354,41 +455,59 @@ function openCancel() {
     <div class="reasons" role="radiogroup">${['price', 'delivery', 'not_as_described', 'found_elsewhere', 'changed_mind', 'other'].map(k =>
       `<label class="reason"><input type="radio" name="reason" value="${k}">${T('reason.' + k)}</label>`).join('')}</div>
     <div class="err" id="e-reason" role="alert"></div>
-    <div class="actions"><button class="btn danger" id="c-yes" type="button">${ic(I.x, 18, 2)}${T('cancelConfirm')}</button><button class="btn ghost" id="c-no" type="button">${ic(I.back, 18, 2)}${T('back')}</button></div></div>`;
+    <div class="actions"><button class="btn danger" id="c-yes" type="button">${ic(I.x, 18, 2)}${T('cancelConfirm')}</button><button class="btn ghost" id="c-no" type="button">${T('back')}</button></div></div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
+  const close = () => { ov.remove(); $('#b-cancel').focus(); };
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   ov.querySelector('#c-no').addEventListener('click', close);
   ov.querySelector('#c-yes').addEventListener('click', () => {
     const r = ov.querySelector('input[name="reason"]:checked');
     if (!r) { ov.querySelector('#e-reason').textContent = t('err.reason'); return; }
-    close();
+    ov.remove();
     submit('cancel', r.value);
   });
   setTimeout(() => { const f = ov.querySelector('input'); if (f) f.focus(); }, 30);
 }
+const itemOf = r => r.product_name + (r.quantity > 1 ? ' ' + qtyTxt(r) : '');
 function result(r) {
-  clearInterval(timer);
+  clearInterval(timer); payBar();
   const shop = r ? r.merchant_name : '';
   const key = !r ? 'notfound' : r.status === 'paid' && r.paid_online === false ? 'settled' : r.status === 'canceled' && r.canceled_by === 'merchant' ? 'canceledM' : r.status;
   const look = { paid: ['ok', I.check], settled: ['ok', I.check], canceledM: ['muted', I.ban], failed: ['bad', I.x], canceled: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search] }[key];
-  const rows = r ? [[t('merchant'), shop], [t(r.kind === 'invoice' ? 'service' : 'item'), r.product_name + (r.quantity > 1 ? ' ' + qtyTxt(r) : '')], [t('ref'), r.ref_no], [t('amount'), money(r.amount)],
-    r.resolved_at ? [t('date'), when(r.resolved_at)] : null, r.status === 'paid' && r.customer_name ? [t('paidBy'), r.customer_name] : null].filter(Boolean) : [];
-  $('#main').innerHTML = `<section class="card result"><div class="badge ${look[0]}${key === 'paid' ? ' draw' : ''}">${ic(look[1], look[0] === 'ok' ? 44 : 32, look[0] === 'ok' ? 3 : 2.2)}</div>
-    <h1 class="${look[0] === 'ok' ? 'ok' : look[0] === 'bad' ? 'bad' : ''}">${T('r.' + key + '.t')}</h1>${r ? `<div class="r-amount fig fit">${money(r.amount)}</div>` : ''}<p>${T('r.' + key + '.p', { shop })}</p>
-    ${rows.length ? `<dl class="lines">${rows.map(([k, v]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</section>
-    <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('foot')}</div></div>`;
+  const rows = r ? [[t('merchant'), shop], [t(r.kind === 'invoice' ? 'service' : 'item'), itemOf(r)], [t('ref'), r.ref_no], r.resolved_at ? [t('date'), when(r.resolved_at)] : null,
+    r.status === 'paid' && r.customer_name ? [t('paidBy'), r.customer_name] : null].filter(Boolean) : [];
+  // a demo link only says the merchant was told once their screen has answered
+  const say = link && told && ['paid', 'canceled'].includes(key) ? T('dl.note') : T('r.' + key + '.p', { shop });
+  $('#main').innerHTML = `<section class="card result${rows.length ? ' ticket' : ''}"><div class="badge ${look[0]}${key === 'paid' ? ' draw' : ''}">${ic(look[1], look[0] === 'ok' ? 44 : 32, look[0] === 'ok' ? 3 : 2.2)}</div>
+    <h1 class="${look[0] === 'ok' ? 'ok' : look[0] === 'bad' ? 'bad' : ''}" tabindex="-1">${T('r.' + key + '.t')}</h1>${r ? `<div class="r-amount fig fit">${esc(money(r.amount))}</div>` : ''}<p>${say}</p>${sentLine()}
+    ${rows.length ? `<dl class="lines">${rows.map(([k, v]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${key === 'paid' ? '<div class="actions" id="rc"></div><div class="err" id="e-rc" role="alert"></div>' : ''}</section>${footer()}`;
+  wireSent();
+  if (key === 'paid') receiptButtons(r, rows);
   fitAll();
 }
+async function receiptButtons(r, rows) {
+  try { await loadScript('receipt.js'); } catch (_) { return; }
+  const box = $('#rc'); if (!box) return;
+  const shares = NexaReceipt.canShare(), btn = (id, icon, k, sec) => `<button class="btn${sec ? ' sec' : ''}" id="${id}" type="button">${ic(icon, 18, 2)}${T(k)}</button>`;
+  box.innerHTML = (shares ? btn('b-share', I.share, 'rc.share') : '') + btn('b-save', I.save, 'rc.save', shares);
+  const make = () => NexaReceipt.draw({ rtl: LANGS[LANG].dir === 'rtl', kind: t('rc.kind'), title: t('r.paid.t'), amount: money(r.amount), rows, note: t('rc.note'), stamp: t('rc.stamp') });
+  const ready = make(); ready.catch(() => { /* told on tap */ }); // drawn beforehand: sharing must follow the tap at once
+  const name = 'nexapay-demo-' + r.ref_no + '.png', fail = () => { $('#e-rc').textContent = t('rc.fail'); };
+  if (shares) $('#b-share').addEventListener('click', () => ready.then(b => NexaReceipt.share(b, name, t('rc.kind') + ' · ' + r.merchant_name)).then(x => { if (x === 'failed') return ready.then(b => NexaReceipt.save(b, name)); }).catch(fail));
+  $('#b-save').addEventListener('click', () => ready.then(b => NexaReceipt.save(b, name)).catch(fail));
+}
+const UN = { fr: ['j', 'h', 'min'], en: ['d', 'h', 'min'], ar: ['ي', 'سا', 'د'] };
 function tick() {
   clearInterval(timer);
   if (!R || R.status !== 'pending' || !R.expires_at) return;
   const end = Date.parse(R.expires_at);
   const paint = () => {
     const left = end - (Date.now() + offset), el = $('#cd');
-    if (left <= 0) { clearInterval(timer); load(true); return; }
-    const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-    const txt = d > 0 ? d + (LANG === 'en' ? ' d ' : ' j ') + h + ' h' : h > 0 ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m + ':' + String(sec).padStart(2, '0');
+    if (left <= 0) { if (busy) return; clearInterval(timer); load(true); return; }
+    const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60, [ud, uh, um] = UN[LANG];
+    const txt = d > 0 ? `${d} ${ud} ${h} ${uh}` : h > 0 ? `${h} ${uh} ${String(m).padStart(2, '0')} ${um}` : m + ':' + String(sec).padStart(2, '0');
     if (el) el.textContent = t('expiresIn', { t: txt });
     const box = $('#timer');
     if (box) box.classList.toggle('calm', left > 15 * 60000);
@@ -400,15 +519,15 @@ function draw() { chrome(); if (rcode) { report(V); return; } if (!R || R.status
 
 /* ----- income file verification (bank side) ----- */
 let V = null;
-const pctF = x => new Intl.NumberFormat(LOC(), { style: 'percent', maximumFractionDigits: 0 }).format(Number(x));
+const pctF = x => (LANG === 'ar' ? Math.round(Number(x) * 100) + '%' : new Intl.NumberFormat(LOC(), { style: 'percent', maximumFractionDigits: 0 }).format(Number(x)));
 const monthF = (ym, o) => { const [y, m] = String(ym).split('-').map(Number); const v = new Intl.DateTimeFormat(LOC(), o || { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1)); return v[0].toUpperCase() + v.slice(1); };
 function report(v) {
-  const st = !v ? 'notfound' : v.status;
-  const look = { valid: ['ok', I.check], revoked: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search] }[st];
+  const st = v === 'elsewhere' ? v : !v ? 'notfound' : v.status;
+  const look = { valid: ['ok', I.check], revoked: ['muted', I.ban], expired: ['muted', I.hourglass], notfound: ['muted', I.search], elsewhere: ['muted', I.info] }[st];
   const s = v && v.snapshot;
   let body = '';
   if (s) {
-    const sc = s.score || {}, inv = s.invoices || {}, cl = s.clients || {};
+    const inv = s.invoices || {}, cl = s.clients || {}, sc = s.score || {};
     const rows = [[t('v.holder'), v.holder], v.activity || v.business_type ? [t('v.activity'), [v.activity, v.business_type ? t('v.type.' + v.business_type) : ''].filter(Boolean).join(' · ')] : null,
       [t('v.issued'), when(v.created_at)], [t('v.until'), when(v.expires_at)],
       [t('v.period'), t('v.periodV', { a: monthF(String(s.from).slice(0, 7)), b: monthF(String(s.to).slice(0, 7)), n: s.months })]].filter(Boolean);
@@ -417,38 +536,62 @@ function report(v) {
       [t('v.collect'), inv.paid_rate == null ? '—' : pctF(inv.paid_rate)], [t('v.overdue'), inv.n_overdue ? inv.n_overdue + ' (' + money(inv.overdue_amount) + ')' : '0'],
       [t('v.delay'), inv.avg_delay_days == null ? '—' : t('v.days', { n: Math.round(Number(inv.avg_delay_days)) })],
       [t('v.clients'), String(cl.n || 0)], [t('v.top'), cl.top_share == null ? '—' : pctF(cl.top_share)]];
-    const months = (s.monthly || []).map(m => `<tr><td>${esc(monthF(m.month))}</td><td class="n">${money(m.verified)}</td><td class="n">${money(m.declared)}</td></tr>`).join('');
-    body = `<dl class="lines">${rows.map(([k, x]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></section>
-      <section class="card"><dl class="lines">${figs.map(([k, x]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></section>
+    const list = l => l.map(([k, x]) => `<div class="line"><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('');
+    const months = (s.monthly || []).map(m => `<tr><td>${esc(monthF(m.month))}</td><td class="n">${esc(money(m.verified))}</td><td class="n">${esc(money(m.declared))}</td></tr>`).join('');
+    body = `<dl class="lines plain">${list(rows)}</dl></section>
+      <section class="card"><dl class="lines plain" style="margin-top:0">${list(figs)}</dl></section>
       <section class="card"><h2>${T('v.monthly')}</h2><table class="vt"><thead><tr><th>${T('v.month')}</th><th class="n">${T('v.ver')}</th><th class="n">${T('v.dec')}</th></tr></thead><tbody>${months}</tbody></table>
       <p class="note">${ic(I.info, 16, 2)}<span>${T('v.def')}</span></p>`;
   }
-  $('#main').innerHTML = `<section class="card result"><p class="doc-kind">${T('v.title')}</p><div class="badge ${look[0]}">${ic(look[1], 32, 2.2)}</div>
-    <h1>${T('v.' + st)}</h1><p>${T('v.' + st + 'P', { d: v ? when(st === 'expired' ? v.expires_at : v.created_at) : '' })}</p>${s ? '' : '</section>'}
-    ${body}${s ? '</section>' : ''}
+  $('#main').innerHTML = `<section class="card result"><p class="doc-kind">${T('v.title')}</p><div class="badge ${look[0]}">${ic(look[1], look[0] === 'ok' ? 44 : 32, look[0] === 'ok' ? 3 : 2.2)}</div>
+    <h1>${T('v.' + st)}</h1><p>${T('v.' + st + 'P', { d: v && v.created_at ? when(st === 'expired' ? v.expires_at : v.created_at) : '' })}</p>
+    ${body}</section>
     <div class="foot"><span class="mk">${LOGO(18)}NexaPay</span><div>${T('v.role')}</div><div style="margin-top:6px"><b>${T('v.demo')}</b></div></div>`;
 }
+const problem = () => { chrome(); payBar(); $('#main').innerHTML = `<section class="card result"><div class="badge muted">${ic(I.info, 32, 2.2)}</div><p>${T('err.net')}</p><div class="actions"><button class="btn sec" type="button" id="b-reload">${ic(I.again, 18, 2)}${T('dl.again')}</button></div></section>`; $('#b-reload').addEventListener('click', () => location.reload()); };
 async function loadReport() {
   if (!/^[0-9a-f]{32}$/.test(rcode)) { V = null; draw(); return; }
+  if (params.has('d')) {
+    try {
+      const demo = JSON.parse(store.get('nx_demo'));
+      await loadScript('demo.js');
+      V = (demo && NexaDemo.createBackend({ uid: 'demo', tables: demo.tables }).rpc('get_income_report', { p_code: rcode }).data) || 'elsewhere';
+    } catch (_) { V = 'elsewhere'; }
+    draw(); return;
+  }
+  if (!sb) return problem();
   const { data, error } = await sb.rpc('get_income_report', { p_code: rcode });
-  if (error) { $('#main').innerHTML = `<section class="card result"><div class="badge muted">${ic(I.info, 32, 2.2)}</div><p>${T('err.net')}</p></section>`; return; }
+  if (error) return problem();
   V = data || null;
   draw();
 }
 async function load(track) {
   if (!/^[0-9a-f]{32}$/.test(code)) { R = null; draw(); return; }
   const { data, error } = await sb.rpc('get_order', { p_code: code, p_track: track });
-  if (error) { $('#main').innerHTML = `<section class="card result"><div class="badge muted">${ic(I.info, 32, 2.2)}</div><p>${T('err.net')}</p></section>`; return; }
+  if (error) return problem();
   R = data || null;
   if (R && R.server_now) offset = Date.parse(R.server_now) - Date.now();
   draw();
 }
+async function boot() {
+  chrome();
+  if (rcode) return loadReport();
+  if (xcode) {
+    try { await loadScript('demo.js'); } catch (_) { return problem(); }
+    link = NexaDemo.openLink(xcode, { cloud, onChange: () => { if (!busy) load(false); } });
+    if (!link) { draw(); return; }
+    sb = link.client; code = link.code;
+  }
+  if (!sb) return problem();
+  load(true);
+}
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  if (busy) return;
   LANG = b.getAttribute('data-lang'); store.set('nx_pay_lang', LANG);
-  if (R && R.status === 'pending') { const n = $('#f-name'); if (n) form.name = n.value; }
+  if (R && R.status === 'pending' && Object.values(D.sample).includes(form.name)) form.name = '';
   draw();
 }));
-if (!sb) { chrome(); $('#main').innerHTML = `<section class="card result"><p>${T('err.net')}</p></section>`; } else { chrome(); if (rcode) loadReport(); else load(true); }
+boot();
 
 })();
 </script>

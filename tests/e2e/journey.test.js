@@ -16,7 +16,7 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }, { scenario: 'admin', lang: 'fr' }];
+const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }, { scenario: 'admin', lang: 'fr' }, { scenario: 'demo', lang: 'fr' }];
 
 async function run({ scenario, lang }) {
   const db = makeDb(scenario === 'admin' ? 'shop' : scenario);
@@ -37,7 +37,7 @@ async function run({ scenario, lang }) {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
     page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message}`));
   };
-  const { pushRealtime, realtimeJoins, resetJoins } = await attachMocks(ctx, db);
+  const { pushRealtime, realtimeJoins, resetJoins, hub } = await attachMocks(ctx, db);
 
   const page = await ctx.newPage(); watch(page, 'app');
   const shots = [];
@@ -167,6 +167,117 @@ async function run({ scenario, lang }) {
     });
   };
 
+  // the demo without an account: everything runs in the browser, the customer can pay on this phone or on another one
+  const demoBody = async () => {
+    const here = u => u.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`);
+    const newQr = async amount => {
+      await page.evaluate(() => { location.hash = '#new'; }); await page.waitForSelector('#d-amount');
+      await page.fill('#d-amount', amount); await page.click('[data-act="create"]');
+      await page.waitForFunction(() => location.hash.startsWith('#qr/')); await page.waitForSelector('.qr-box svg');
+      return here(await page.locator('[data-act="copy"]').first().getAttribute('data-url'));
+    };
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('nx_demo')));
+    await page.waitForSelector('.wel');
+    await page.click('[data-act="demo-start"]');
+    await check('demo: opens on a full Home, no account', async () => {
+      await page.waitForSelector('.money', { timeout: 6000 }); await page.waitForTimeout(900);
+      const n = Number((await page.locator('.money .money-v').innerText()).replace(/\D/g, '')); if (!(n > 0)) throw new Error('nothing received today: ' + n);
+      await expectText('.hello, #view h1', /Maison Lina/); await expectText('#notif-btn .count', /^2$/);
+    });
+    await check('demo: nothing is written to the database', async () => { if (db.orders.some(o => o.merchant_id === 'demo') || realtimeJoins()) throw new Error('the demo reached the server'); });
+    await check('demo: three things to try', async () => { const n = await page.locator('.start-step').count(); if (n !== 3) throw new Error(n); });
+    await check('demo home: readable, targets, icons, no overflow', async () => {
+      const bad = (await lowContrast()).concat(await smallTargets(), await iconless()); if (bad.length) throw new Error(bad.join(' | '));
+      await noOverflow();
+    });
+    await shot('home');
+    // the customer's page inside the app
+    const url = await newQr('2500');
+    await check('demo: the order travels in the link', async () => { if (!/pay\.html\?x=[\w-]{60,}$/.test(url)) throw new Error(url); });
+    await shot('qr');
+    await page.click('[data-act="client-view"]');
+    const frame = page.frameLocator('.cv iframe');
+    await check('demo: the customer page opens over the QR, with its banner', async () => {
+      await frame.locator('#b-pay').waitFor({ timeout: 6000 });
+      if (!/Démonstration/.test(await frame.locator('#demo').innerText())) throw new Error('no banner');
+      await page.waitForFunction(() => { const o = JSON.parse(localStorage.getItem('nx_demo')).tables.orders; return o[o.length - 1].open_count > 0; }, null, { timeout: 4000 });
+    });
+    await shot('client-side');
+    const osc0 = await osc();
+    await frame.locator('#b-pay').click();
+    await check('demo: paid by the customer, then the merchant screen turns green by itself', async () => {
+      await frame.locator('.result h1.ok').waitFor({ timeout: 6000 });
+      await page.waitForSelector('.paid-screen.celebrate', { timeout: 6000 });
+      if (await page.locator('#overlay').count()) throw new Error('sheet still open');
+      await expectText('.paid-screen', /Amine Belkacem/);
+      await page.waitForTimeout(200); if (await osc() - osc0 < 3) throw new Error('no chime');
+    });
+    await check('demo: steps ticked', async () => { await page.click('.qr-top .close'); await page.waitForSelector('.start-step.done'); const n = await page.locator('.start-step.done').count(); if (n !== 2) throw new Error(n); });
+    // another phone, with nothing but the link
+    const url2 = await newQr('1800');
+    const { ctx: ctx2, page: cust } = await (async () => {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'fr-FR' }); c.setDefaultTimeout(10000);
+      await attachMocks(c, db, hub); const p = await c.newPage(); watch(p, 'phone2'); return { ctx: c, page: p };
+    })();
+    await check('two phones: the other phone opens the order, the merchant sees it', async () => {
+      await cust.goto(url2); await cust.waitForSelector('#b-pay'); if (!/1[\s\u202f\u00a0]?800/.test(await cust.locator('.total').innerText())) throw new Error('amount');
+      await page.waitForSelector('.live.open', { timeout: 5000 });
+    });
+    await check('two phones: paid there, green here, and the customer is told so', async () => {
+      await cust.fill('#f-name', 'Samir Kaci'); await cust.click('#b-pay');
+      await page.waitForSelector('.paid-screen.celebrate', { timeout: 8000 }); await expectText('.paid-screen', /Samir Kaci/);
+      await cust.waitForSelector('.sent.ok', { timeout: 6000 });
+    });
+    await check('receipt: a picture marked as a demonstration', async () => {
+      const [file] = await Promise.all([cust.waitForEvent('download'), cust.click('#b-save')]);
+      const buf = fs.readFileSync(await file.path());
+      if (!/^nexapay-demo-PR-\d+\.png$/.test(file.suggestedFilename()) || buf.readUInt32BE(16) !== 1080 || buf.length < 20000) throw new Error(file.suggestedFilename() + ' ' + buf.length);
+      fs.copyFileSync(await file.path(), path.join(OUT, 'demo-receipt.png'));
+    });
+    // the merchant's app is closed: say so, never pretend
+    const url3 = await newQr('900');
+    await page.goto('about:blank');
+    await check('two phones: merchant away, the page says so and offers another try', async () => {
+      await cust.goto(url3); await cust.waitForSelector('#b-pay'); await cust.fill('#f-name', 'Samir Kaci'); await cust.click('#b-pay');
+      await cust.waitForSelector('.sent.no', { timeout: 10000 }); await cust.waitForSelector('#b-again');
+      if (/a été informé/.test(await cust.locator('.result').innerText())) throw new Error('claims the merchant was told');
+    });
+    await ctx2.close();
+    await page.goto(`http://localhost:${PORT}/index.html`);
+    await check('demo: still there after closing the app', async () => { await page.waitForSelector('.money', { timeout: 6000 }); await page.waitForSelector('[data-act="demo-menu"]'); const n = (await saved()).tables.orders.filter(o => o.status === 'pending' && o.amount === 900).length; if (n !== 1) throw new Error(n); });
+    await check('demo: a payment made while the app was closed arrives when it opens', async () => {
+      await page.goto('about:blank');
+      const p2 = await ctx.newPage(); watch(p2, 'same-browser');
+      await p2.goto(url3); await p2.waitForSelector('#b-pay'); await p2.fill('#f-name', 'Lyna Amrane'); await p2.click('#b-pay');
+      await p2.waitForFunction(() => /rouvrant/.test((document.querySelector('#sent') || {}).innerText || ''), null, { timeout: 10000 }); await p2.close();
+      await page.goto(`http://localhost:${PORT}/index.html`); await page.waitForSelector('.money', { timeout: 6000 }); await page.waitForTimeout(400);
+      const o = (await saved()).tables.orders.find(x => x.amount === 900 && x.customer_name === 'Lyna Amrane'); if (!o || o.status !== 'paid') throw new Error(JSON.stringify(o));
+    });
+    await check('demo menu: another activity, in English too, with its own names', async () => {
+      await page.click('[data-act="demo-menu"]'); await page.waitForSelector('.modal [data-act="demo-type"]');
+      const bad = (await lowContrast(page, '.modal *')).concat(await smallTargets(), await iconless()); if (bad.length) throw new Error(bad.join(' | '));
+      await page.click('[data-act="demo-type"][data-t="digital"]'); await page.waitForFunction(() => /Atlas Formations/.test(document.querySelector('#view').innerText), null, { timeout: 6000 });
+      await page.evaluate(() => { location.hash = '#more'; }); await page.click('[data-act="lang"][data-l="en"]');
+      await page.evaluate(() => { location.hash = '#catalog'; }); await page.waitForFunction(() => /Excel video course/.test(document.querySelector('#view').innerText), null, { timeout: 4000 });
+      await page.evaluate(() => { location.hash = '#more'; }); await page.click('[data-act="lang"][data-l="fr"]');
+    });
+    await check('demo: leaving goes back to the welcome screen and erases it', async () => {
+      await page.click('[data-act="demo-menu"]'); await page.click('[data-act="demo-quit"]'); await page.waitForSelector('.wel [data-act="demo-start"]', { timeout: 5000 });
+      if (await saved()) throw new Error('demo still saved');
+    });
+    await check('demo: opens straight from a shared link', async () => {
+      await page.goto('about:blank'); await page.goto(`http://localhost:${PORT}/index.html#demo`); await page.waitForSelector('.money', { timeout: 6000 });
+    });
+    await check('demo: a customer pays by themself while Home is open', async () => {
+      await page.evaluate(() => localStorage.removeItem('nx_demo')); await page.goto('about:blank');
+      const p3 = await ctx.newPage(); watch(p3, 'visitor'); await p3.clock.install();
+      await p3.goto(`http://localhost:${PORT}/index.html#demo`); await p3.waitForSelector('.money', { timeout: 6000 }); await p3.waitForTimeout(300);
+      const paid = () => p3.evaluate(() => JSON.parse(localStorage.getItem('nx_demo')).tables.orders.filter(o => o.status === 'paid').length), n0 = await paid();
+      await p3.clock.fastForward(17000); await p3.waitForSelector('.toast', { timeout: 4000 }); await p3.clock.runFor(400);
+      if (await paid() !== n0 + 1) throw new Error(n0 + ' -> ' + await paid()); await p3.close();
+    });
+  };
+
   const body = async () => {
   if (scenario === 'admin') return adminBody();
   await page.goto(`http://localhost:${PORT}/index.html`);
@@ -174,8 +285,32 @@ async function run({ scenario, lang }) {
   await page.reload();
   const FR = lang === 'fr';
 
-  // ---- sign in
+  if (scenario === 'demo') return demoBody();
+
+  // ---- welcome screen, then sign in
+  await page.waitForSelector('.wel [data-act="demo-start"]');
+  await check('welcome: demo first, then account, then sign-in; honest about being a prototype', async () => {
+    const r = await page.$$eval('.wel-panel button', bs => bs.map(b => b.getAttribute('data-act') + ':' + (b.getAttribute('data-m') || '')));
+    if (r.join() !== 'demo-start:,auth-mode:signup,auth-mode:login') throw new Error(r.join());
+    await expectText('.wel-note', FR ? /aucun paiement réel/ : /no real payments/);
+  });
+  await check('welcome: readable, targets >= 44px, no overflow', async () => {
+    const bad = (await lowContrast()).concat(await smallTargets()); if (bad.length) throw new Error(bad.join(' | '));
+    await noOverflow();
+  });
+  await page.click('[data-act="auth-mode"][data-m="login"]');
   await page.waitForSelector('#a-email');
+  await check('sign-in: a wrong password is explained in plain words', async () => {
+    const before = errors.length;
+    await page.fill('#a-email', 'marchand@example.invalid'); await page.fill('#a-pw', 'mauvais'); await page.click('[data-act="login"]');
+    await page.waitForFunction(re => new RegExp(re).test(document.querySelector('#a-err').textContent), FR ? 'incorrect' : 'Wrong email', { timeout: 4000 })
+      .catch(async () => { throw new Error(await page.locator('#a-err').innerText()); });
+    errors.splice(before).filter(e => !/status of 400/.test(e)).forEach(e => errors.push(e)); // the refusal itself, logged by the browser
+  });
+  await check('sign-in: the password can be shown', async () => {
+    await page.click('[data-act="pw-eye"]'); if (await page.getAttribute('#a-pw', 'type') !== 'text') throw new Error('still hidden');
+    await page.click('[data-act="pw-eye"]'); if (await page.getAttribute('#a-pw', 'type') !== 'password') throw new Error('still shown');
+  });
   await page.fill('#a-email', 'marchand@example.invalid');
   await page.fill('#a-pw', 'demo1234');
   await shot('login');
@@ -901,7 +1036,7 @@ async function run({ scenario, lang }) {
   // logout
   await page.click('#more-btn');
   await page.click('#view [data-act="logout"]');
-  await check('logout returns to sign-in', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
+  await check('logout returns to the sign-in form (this device knows an account)', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
 
   // service worker installed with the current version
   await check('service worker v7 active', async () => {

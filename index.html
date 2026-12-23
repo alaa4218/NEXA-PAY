@@ -45,6 +45,7 @@
   --sh-pop:0 16px 40px rgba(8,20,48,.28);
   --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --tabs-h:78px;
+  --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='white' stroke-opacity='.055' stroke-width='1'%3E%3Crect x='11' y='11' width='14' height='14'/%3E%3Crect x='11' y='11' width='14' height='14' transform='rotate%2845 18 18%29'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme:light;
 }
 [data-theme="dark"]{
@@ -368,10 +369,7 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .empty .ic{width:56px;height:56px;border-radius:18px;background:var(--brand-tint);color:var(--link);display:grid;place-items:center;margin:0 auto 12px}
 .empty .illu{color:var(--link);display:block;width:132px;height:auto;margin:0 auto 14px}
 .empty p{color:var(--ink-2);margin:6px auto 16px;max-width:32ch}
-.auth{padding:calc(32px + env(safe-area-inset-top,0px)) 20px 40px}
-.auth .hero-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.auth h1{font-size:28px;max-width:16ch}
-.lang-switch{display:inline-flex;gap:4px}
+.boot{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center}
 .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
 .spinner.dark{border-color:var(--line);border-top-color:var(--brand)}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -606,7 +604,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .fcur{font-size:max(.42em,13px);font-weight:500;letter-spacing:0;opacity:.72;font-variation-settings:"HEXP" 0}
 .fsp{font-size:.42em}
 .money{position:relative;overflow:hidden;border-radius:var(--r-hero);padding:20px 20px 16px;margin-top:14px;color:#fff;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='white' stroke-opacity='.055' stroke-width='1'%3E%3Crect x='11' y='11' width='14' height='14'/%3E%3Crect x='11' y='11' width='14' height='14' transform='rotate%2845 18 18%29'/%3E%3C/g%3E%3C/svg%3E") repeat,linear-gradient(180deg,var(--indigo-2),var(--indigo));box-shadow:0 18px 40px rgba(13,40,90,.26)}
+  background:var(--stars),linear-gradient(180deg,var(--indigo-2),var(--indigo));box-shadow:0 18px 40px rgba(13,40,90,.26)}
 [data-theme="dark"] .money{box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 40px rgba(0,0,0,.45)}
 .money-v{font-size:48px;line-height:1.08;margin-top:6px;letter-spacing:-.02em}
 .week{margin-top:12px}
@@ -657,8 +655,94 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .switch[aria-checked="true"] span::after{transform:translateX(20px)}
 [dir="rtl"] .switch[aria-checked="true"] span::after{transform:translateX(-20px)}
 .theme-anim,.theme-anim *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,box-shadow .35s ease!important}
+
+/* ---------- v8: welcome and sign-in, on the navy of the money card ---------- */
+.wel{position:relative;min-height:100dvh;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 70% at 85% 0%,#2360C9 0%,rgba(35,96,201,0) 62%),linear-gradient(180deg,#13305F,#081430 70%)}
+.wel::before{content:"";position:absolute;inset:0;background:var(--stars);background-size:54px;-webkit-mask-image:radial-gradient(90% 46% at 80% 12%,#000,transparent);mask-image:radial-gradient(90% 46% at 80% 12%,#000,transparent);pointer-events:none}
+.wel>*{position:relative}
+.wel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0 20px}
+.wel .brand{color:#fff;font-size:19px}
+.langs.short button{flex:none;min-width:48px;padding:0 8px;min-height:44px;font-size:15px}
+.wel .langs{background:rgba(255,255,255,.1)}
+.wel .langs button{color:var(--on-indigo)}
+.wel .langs button[aria-pressed="true"]{background:#fff;color:#0D2F8A}
+.wel-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 24px 28px}
+.wel-hero h1{font-size:clamp(30px,9vw,38px);line-height:1.1;letter-spacing:-.025em;font-weight:620;margin:0;max-width:13ch;text-wrap:balance}
+.wel-hero p{margin:12px 0 0;color:var(--on-indigo);font-size:17px;max-width:30ch}
+.wel-art{position:relative;height:clamp(200px,34dvh,300px);margin:4px 0 22px}
+.wa-qr,.wa-paid,.wa-week{position:absolute;border-radius:22px;box-shadow:0 20px 44px rgba(2,8,24,.45)}
+.wa-qr{inset-inline-start:2%;top:6%;width:min(46%,176px);padding:12px 12px 10px;background:#fff;color:#0B1B33;text-align:center;transform:rotate(-5deg)}
+.wa-qr svg{display:block;width:100%;height:auto;border-radius:8px}
+.wa-qr .fig{display:block;margin-top:6px;font-size:18px}
+.wa-week{inset-inline-end:3%;top:0;width:44%;max-width:170px;padding:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);transform:rotate(4deg);box-shadow:none}
+.wa-week .bars{display:flex;align-items:flex-end;gap:6px;height:74px}
+.wa-week i{flex:1;border-radius:6px;background:rgba(111,211,255,.35)}
+.wa-week i.on{background:var(--accent)}
+.wa-paid{inset-inline-end:0;bottom:4%;display:flex;align-items:center;gap:12px;padding:14px 18px 14px 14px;background:#fff;color:#0B1B33;transform:rotate(-1.5deg)}
+.wa-paid b{display:block;font-size:16px;line-height:1.25}
+.wa-paid small{display:block;font-size:14px;color:#5B6880}
+.wa-ok{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#087F5B;color:#fff;flex:none}
+.wel-panel{background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+.wel-panel .btn-row{margin-top:10px}
+.btn.tall{min-height:64px;font-size:18px;box-shadow:var(--sh-cta)}
+.btn.tall small{display:block;font-size:14px;font-weight:400;opacity:.86}
+.btn.tall>span{text-align:start;line-height:1.25}
+.wel-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;font-size:14px;color:var(--ink-2);text-align:center}
+.wel-scan{display:none}
+.wel.in .wel-hero{flex:none;padding:18px 24px 26px}
+.wel.in .wel-panel{flex:1}
+.wel.in .wel-hero h1{font-size:30px;max-width:none}
+.wel .back{color:#fff;background:rgba(255,255,255,.1);border-radius:var(--r-full);padding:0 16px 0 10px;margin:0}
+.pw{position:relative}
+.pw .input{padding-inline-end:56px}
+.pw button{position:absolute;inset-inline-end:2px;top:2px;width:48px;height:48px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--ink-2)}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--ink-2);font-size:14px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.wel.enter .wa-week{animation:wel-in .55s .05s cubic-bezier(.2,.8,.2,1) both}
+.wel.enter .wa-qr{animation:wel-in .55s .15s cubic-bezier(.2,.8,.2,1) both}
+.wel.enter .wa-paid{animation:wel-pop .5s .6s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes wel-in{from{opacity:0;transform:translateY(28px)}}
+@keyframes wel-pop{from{opacity:0;transform:translateY(16px) scale(.8)}}
+@media (min-width:600px){.wel-scan{display:block;font-size:14px;color:var(--on-indigo);margin-top:14px!important}}
+
+/* demo: the pill in the header opens the demo menu */
+.demo-btn{border:0;background:none;padding:0;min-height:48px;display:inline-flex;align-items:center}
+.demo-btn .demo-pill{display:inline-flex;align-items:center;gap:2px;padding-inline-end:6px}
+@media (max-width:379px){.top .brand span{display:none}}
+
+/* first steps on Home */
+.start-card{margin-top:12px;padding:16px 16px 6px}
+.start-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.start-head h2{flex:1;font-size:17px}
+.start-n{font-size:14px;font-weight:600;color:var(--ink-2)}
+.start-bar{height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-bottom:4px}
+.start-bar i{display:block;height:100%;border-radius:6px;background:var(--brand);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.start-step{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-top:1px solid var(--line-2);background:none;color:inherit;text-align:start;text-decoration:none}
+.start-bar+.start-step{border-top:0}
+.start-step .n{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--brand-tint);color:var(--link)}
+.start-step.done .n{background:var(--ok-bg);color:var(--ok)}
+.start-step .t{display:block;font-weight:600;line-height:1.3}
+.start-step.done .t{color:var(--ink-2);font-weight:500}
+.start-step .s{display:block;font-size:14px;color:var(--ink-2);line-height:1.35}
+.start-step>svg{color:var(--ink-3)}
+.start-foot{display:flex;gap:10px;flex-wrap:wrap;padding:6px 0 10px}
+
+/* the QR screen: three quick actions under the code */
+.qr-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qr-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:80px;padding:8px 6px;border:0;border-radius:18px;background:var(--surface);box-shadow:var(--sh-card);
+  color:var(--ink);font-size:14px;font-weight:600;line-height:1.2;text-align:center}
+.qr-act svg{color:var(--link)}
+.qr-act:active{transform:scale(.97)}
+.qr-act.hi{background:var(--brand-tint);color:var(--brand-ink)}
+.btn.quiet{background:none;color:var(--bad);min-height:48px}
+
+/* the customer's page inside the app */
+.modal.cv{padding:0;height:min(92dvh,820px);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
+.cv-head{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 18px}
+.cv-head h2{flex:1;font-size:17px;display:flex;align-items:center;gap:8px}
+.cv-head h2 svg{color:var(--link)}
+.cv iframe{flex:1;width:100%;border:0;border-top:1px solid var(--line);background:var(--paper)}
 </style>
-</head>
 <body>
 <div class="app" id="app"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -694,14 +778,46 @@ const DICT = {
   'reason.found_elsewhere': ['Trouvé ailleurs', 'Found it elsewhere'], 'reason.merchant': ['Annulé par vous', 'Canceled by you'],
   'reason.other': ['Autre raison', 'Other reason'],
 
-  'auth.title': ['Encaissez à distance, suivez vos paiements, comprenez vos chiffres.', 'Get paid remotely, track payments, understand your numbers.'],
-  'auth.sub': ['Prototype de démonstration : utilisez une adresse email et des données fictives.', 'Demo prototype: use a made-up email address and data.'],
+  'wel.title': ['Encaissez avec un simple QR', 'Get paid with a simple QR code'],
+  'wel.sub': ['Vos paiements, vos clients et vos chiffres au même endroit.', 'Your payments, customers and numbers in one place.'],
+  'wel.demo': ['Voir la démo', 'See the demo'], 'wel.demoS': ['Sans compte, en un clic', 'No account, one tap'],
+  'wel.scan': ['Scannez pour l’ouvrir sur votre téléphone', 'Scan to open it on your phone'],
+  'wel.just': ['Paiement reçu', 'Payment received'],
+  'auth.hi': ['Content de vous revoir', 'Welcome back'], 'auth.new': ['Créez votre compte', 'Create your account'],
+  'auth.sub': ['Prototype de démonstration : aucun paiement réel.', 'Demo prototype: no real payments.'],
+  'auth.newS': ['Prototype : une adresse e-mail et un nom suffisent.', 'Prototype: an email address and a name are enough.'],
+  'auth.show': ['Afficher le mot de passe', 'Show password'], 'auth.hide': ['Masquer le mot de passe', 'Hide password'],
+  'auth.err.bad': ['E-mail ou mot de passe incorrect.', 'Wrong email or password.'],
+  'auth.err.exists': ['Cette adresse a déjà un compte. Connectez-vous.', 'This address already has an account. Sign in instead.'],
+  'auth.err.email': ['Cette adresse e-mail n’est pas valide.', 'This email address isn’t valid.'],
+  'auth.err.rate': ['Trop d’essais. Attendez une minute, puis réessayez.', 'Too many attempts. Wait a minute, then try again.'],
   'auth.login': ['Se connecter', 'Sign in'], 'auth.signup': ['Créer un compte', 'Create account'],
   'auth.email': ['Email', 'Email'], 'auth.password': ['Mot de passe', 'Password'], 'auth.shop': ['Votre nom ou nom commercial', 'Your name or business name'], 'auth.shopPh': ['Ex. Studio Nour', 'E.g. Studio Nour'],
   'auth.err.fields': ['Saisissez un email et un mot de passe d’au moins 6 caractères.', 'Enter an email and a password of at least 6 characters.'],
   'auth.err.shop': ['Indiquez votre nom ou votre nom commercial.', 'Enter your name or business name.'],
   'auth.confirm': ['Compte créé. Confirmez votre email, puis connectez-vous.', 'Account created. Confirm your email, then sign in.'],
   'auth.lang': ['Langue', 'Language'],
+
+  'demo.title': ['Vous êtes dans la démo', 'You are in the demo'],
+  'demo.sub': ['Tout est fictif et reste sur cet appareil. Essayez ce que vous voulez.', 'Everything is made up and stays on this device. Try anything.'],
+  'demo.biz': ['Voir la démo comme', 'See the demo as'], 'demo.restart': ['Recommencer', 'Start over'],
+  'demo.signup': ['Créer mon compte', 'Create my account'], 'demo.quit': ['Quitter la démo', 'Leave the demo'], 'demo.quitS': ['Quitter', 'Leave'],
+  'demo.ready': ['La démo est prête', 'The demo is ready'], 'demo.loading': ['Préparation de la démo…', 'Preparing the demo…'],
+  'st.demo': ['À essayer', 'Things to try'], 'st.new': ['Pour bien démarrer', 'Getting started'], 'st.of': ['{n} sur {m}', '{n} of {m}'], 'st.hide': ['Masquer', 'Hide'],
+  'st.qr': ['Créez un QR de paiement', 'Create a payment QR code'], 'st.qrS': ['Un montant, et c’est prêt', 'One amount and it’s ready'],
+  'st.pay': ['Payez à la place du client', 'Pay as the customer'], 'st.payS': ['Ici, ou avec un autre téléphone', 'Here, or with another phone'],
+  'st.ask': ['Interrogez vos chiffres', 'Ask your numbers'], 'st.askS': ['Meilleur jour, meilleur client…', 'Best day, best customer…'],
+  'st.product': ['Ajoutez un produit', 'Add a product'], 'st.productS': ['Son nom et son prix suffisent', 'Its name and price are enough'],
+  'st.service': ['Ajoutez un service', 'Add a service'],
+  'st.first': ['Recevez votre premier paiement', 'Receive your first payment'], 'st.firstS': ['Montrez le QR à un client', 'Show the QR code to a customer'],
+  'st.fill': ['Remplir avec des exemples', 'Fill with examples'],
+  'st.done': ['Vous avez fait le tour !', 'You’ve seen it all!'], 'st.doneS': ['Créez votre compte pour commencer avec vos produits.', 'Create your account to start with your own products.'],
+
+  'cv.title': ['Ce que voit votre client', 'What your customer sees'], 'cv.btn': ['Côté client', 'Customer side'],
+  'cv.scan': ['Scannez avec un autre téléphone, ou touchez « Côté client ».', 'Scan with another phone, or tap “Customer side”.'],
+  'qr.copyS': ['Copier le lien', 'Copy link'], 'qr.cashS': ['Payé en espèces', 'Paid in cash'], 'qr.paidS': ['Déjà payé', 'Already paid'],
+  'set.voice': ['Annonce vocale', 'Spoken alert'], 'set.voiceS': ['Dit le montant reçu à voix haute', 'Says the amount received out loud'],
+  'voice.paid': ['Paiement reçu : {n} dinars', 'Payment received: {n} dinars'],
 
   'home.hello': ['Bonjour', 'Hello'],
   'home.kicker': ['Le point de la semaine', 'Your week at a glance'],
@@ -1204,9 +1320,14 @@ const DICT = {
 /* demo data names, per language */
 const DEMO = {
   products: [
-    ['Veste en cuir', 'Leather jacket', 8500, 5, 3], ['Robe d’été', 'Summer dress', 4200, 12, 4], ['Sac à main', 'Handbag', 6900, 2, 3],
-    ['Foulard en soie', 'Silk scarf', 1800, 0, 5], ['Baskets blanches', 'White sneakers', 7500, 9, 3], ['Ceinture en cuir', 'Leather belt', 1500, 22, 5],
+    [['Veste en cuir', 'Leather jacket', 'سترة جلدية'], 8500, 5, 3], [['Robe d’été', 'Summer dress', 'فستان صيفي'], 4200, 12, 4], [['Sac à main', 'Handbag', 'حقيبة يد'], 6900, 2, 3],
+    [['Foulard en soie', 'Silk scarf', 'وشاح حريري'], 1800, 0, 5], [['Baskets blanches', 'White sneakers', 'حذاء رياضي أبيض'], 7500, 9, 3], [['Ceinture en cuir', 'Leather belt', 'حزام جلدي'], 1500, 22, 5],
   ],
+  // the fictional business of each kind of activity: name, city, activity
+  biz: {
+    shop: ['Maison Lina', 'Oran', ['Prêt-à-porter', 'Clothing', 'ملابس جاهزة']], services: ['Studio Nova', 'Alger', ['Communication et photo', 'Communication and photo', 'اتصال وتصوير']],
+    freelance: ['Yasmine Design', 'Constantine', ['Graphiste', 'Graphic designer', 'مصممة غرافيك']], digital: ['Atlas Formations', 'Alger', ['Cours et e-books', 'Courses and e-books', 'دورات وكتب رقمية']],
+  },
   customers: ['Amine Belkacem', 'Sarah Kaci', 'Yacine Meziane', 'Nadia Haddad', 'Karim Laib', 'Imane Rahmani', 'Walid Saadi', 'Lamia Toumi',
     'Rania Bouzid', 'Sofiane Cherif', 'Meriem Ait Ali', 'Hichem Benali', 'Lina Mansouri', 'Ryad Ouali'],
   first: ['Adel', 'Souad', 'Fares', 'Nesrine', 'Mehdi', 'Asma', 'Bilal', 'Ines', 'Omar', 'Lyna', 'Riad', 'Feriel', 'Anis', 'Chaima', 'Yanis', 'Kenza',
@@ -1225,12 +1346,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (_) { /* private mode */ } },
 };
 /* Languages. To add Arabic later: add  ar: { i: 2, loc: 'ar-DZ', dir: 'rtl' }  below, a third string to each DICT entry
    (a missing one falls back to French), and an "العربية" button next to Français / English. The layout already uses
    logical CSS (start / end), the page direction follows LANGS[LANG].dir, and arrows flip with .flip-rtl. */
-const LANGS = { fr: { i: 0, loc: 'fr-FR', dir: 'ltr' }, en: { i: 1, loc: 'en-GB', dir: 'ltr' } };
-let LANG = LANGS[store.get('nx_lang')] ? store.get('nx_lang') : 'fr';
+const LANGS = { fr: { i: 0, loc: 'fr-FR', dir: 'ltr', name: 'Français', short: 'FR' }, en: { i: 1, loc: 'en-GB', dir: 'ltr', name: 'English', short: 'EN' } };
+let LANG = LANGS[store.get('nx_lang')] ? store.get('nx_lang') : LANGS[(navigator.language || '').slice(0, 2)] ? navigator.language.slice(0, 2) : 'fr'; // the phone's language on a first visit
 const LOC = () => LANGS[LANG].loc;
 
 function t(key, vars) {
@@ -1295,6 +1417,9 @@ function fmtPhone(p) {
 
 /* icons (24px grid, stroke) */
 const ICONS = {
+  eyeOff: '<path d="M4 4l16 16M9.9 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4M6.1 6.9A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.300 10.300 0 0 0 4.400-1M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
+  mobile: '<rect x="7" y="2.5" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
+  play: '<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', voice: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M9 21h6"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -1367,7 +1492,7 @@ const S = {
   user: null, profile: { name: '', city: '', activity: '', type: null }, products: [], customers: [], orders: [], notifs: [], reports: [],
   loaded: false, booting: true, ver: 0,
   draft: null, salesFilter: 'all', salesQ: '', clientFilter: 'all', clientQ: '', anPeriod: 30, tables: {},
-  stale: false, authMode: 'login', theme: 'auto', sound: true, heroShown: null,
+  stale: false, authMode: store.get('nx_known') ? 'login' : 'welcome', theme: 'auto', sound: true, heroShown: null,
 };
 /* ---------- theme: light, dark, or auto (follows the phone); the <head> script already applied it before the first paint ---------- */
 const THEMES = ['light', 'dark', 'auto'];
@@ -1386,7 +1511,8 @@ applyTheme(store.get('nx_theme'));
 S.sound = store.get('nx_sound') !== 'off';
 const byId = (arr, id) => arr.find(x => x.id === id);
 const VIEWS = {};
-const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
+const cloud = window.supabase && window.supabase.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
+let sb = cloud; // every screen talks to "sb": the real database, or the copy in this browser while the demo runs
 
 /* ---------- overlays ---------- */
 let sheetCloseHook = null;
@@ -1479,8 +1605,35 @@ const SFX = (() => {
     },
   };
 })();
+/* "Paiement reçu : 4200 dinars" said aloud, for busy hands: the phone's own voices, off until switched on */
+const canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+S.voice = canSpeak && store.get('nx_voice') === 'on';
+function sayPaid(amount, wait = 900) {
+  if (!S.voice) return;
+  const u = new SpeechSynthesisUtterance(t('voice.paid', { n: Math.round(amount) }));
+  u.lang = LOC();
+  const v = speechSynthesis.getVoices().find(x => x.lang.slice(0, 2).toLowerCase() === LANG);
+  if (v) u.voice = v;
+  speechSynthesis.cancel();
+  setTimeout(() => speechSynthesis.speak(u), wait); // after the chime
+}
+/* the screen stays on while a QR waits for the customer */
+let wake = null, wakeOn = false;
+async function keepAwake(on) {
+  wakeOn = on;
+  if (!navigator.wakeLock) return;
+  try {
+    if (on && !wake) {
+      wake = 'asked';
+      const w = await navigator.wakeLock.request('screen');
+      wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; });
+      if (!wakeOn) await w.release();
+    } else if (!on && wake && wake.release) await wake.release();
+  } catch (_) { wake = null; /* refused: low battery, hidden page */ }
+}
 function haptic() { try { navigator.vibrate && navigator.vibrate(40); } catch (_) { /* unsupported */ } }
 
+const inLang = names => names[LANGS[LANG].i] || names[0];
 /* seeded random numbers for the (fictional, reproducible) demo data */
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 function pickW(r, items, w) { let s = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < items.length; i++) { s -= w[i]; if (s <= 0) return items[i]; } return items[items.length - 1]; }
@@ -1816,7 +1969,12 @@ document.addEventListener('focusin', e => { const el = e.target.closest && e.tar
 document.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('.chart [data-tip]'); if (el) hideTip(el); });
 
 /* ---------- screens ---------- */
-const payURL = o => new URL('pay.html?c=' + o.code, location.href).href;
+/* the customer's link. In the demo the order travels inside the link, and this screen answers for it (see demo.js) */
+const payURL = o => {
+  if (!S.demo) return new URL('pay.html?c=' + o.code, location.href).href;
+  if (o.status === 'pending') serveDemoLink(o);
+  return new URL('pay.html?x=' + NexaDemo.encodeLink(o, S.profile), location.href).href;
+};
 const custName = o => o.customer_name || (o.customer_id && byId(S.customers, o.customer_id) || {}).name || '';
 const deltaTxt = (d, kind, key) => {
   if (d == null || !isFinite(d)) return '';
@@ -1978,10 +2136,35 @@ function recentCard() {
     : `<p class="cap recent-empty">${T('home.firstTip')}</p>`}
   </section>`;
 }
+/* what to try in the demo, or how to start a new account; gone once hidden */
+function startSteps() {
+  if (S.demo) {
+    const d = S.demo.steps;
+    return [{ k: 'qr', icon: 'qr', done: d.qr, href: '#new' }, { k: 'pay', icon: 'mobile', done: d.pay, act: 'step-pay' }, { k: 'ask', icon: 'chart', done: d.ask, href: '#analysis' }];
+  }
+  const links = S.orders.length;
+  return [{ k: isShop() || S.profile.type === 'digital' ? 'product' : 'service', sub: 'productS', icon: isShop() ? 'box' : 'layers', done: S.products.length > 0, act: 'prod-new' },
+    { k: 'qr', icon: 'qr', done: links > 0, href: '#new' }, { k: 'first', icon: 'check', done: S.orders.some(o => o.status === 'paid'), href: links ? '#sales' : '#new' }];
+}
+function startCard() {
+  const key = 'nx_start_' + S.user.id;
+  if (S.demo ? S.demo.steps.hide : store.get(key)) return '';
+  const list = startSteps(), n = list.filter(x => x.done).length, all = n === list.length;
+  if (all && !S.demo) return '';
+  return `<section class="start-card card" aria-labelledby="st-t"><div class="start-head"><h2 id="st-t">${T(all ? 'st.done' : S.demo ? 'st.demo' : 'st.new')}</h2>
+      ${all ? '' : `<span class="start-n">${T('st.of', { n, m: list.length })}</span>`}<button class="icon-btn" data-act="start-hide" aria-label="${T('st.hide')}">${ic('x', 18, 2)}</button></div>
+    ${all ? `<p class="cap mt0">${T('st.doneS')}</p><div class="start-foot"><button class="btn block" data-act="demo-signup">${ic('user', 18, 2)}${T('demo.signup')}</button></div>`
+    : `<div class="start-bar"><i style="width:${Math.max(4, (n / list.length) * 100)}%"></i></div>${list.map(x => { const tag = x.href ? 'a' : 'button';
+      return `<${tag} class="start-step${x.done ? ' done' : ''}" ${x.href ? `href="${x.href}"${x.href === '#new' ? ' data-act="new-charge"' : ''}` : `type="button" data-act="${x.act}"`}><span class="n">${ic(x.done ? 'check' : x.icon, 20, 2)}</span>
+        <span class="grow"><span class="t">${T('st.' + x.k)}</span>${x.done ? '' : `<span class="s">${T('st.' + (x.sub || x.k + 'S'))}</span>`}</span>${x.done ? '' : ic('chevR', 18, 2)}</${tag}>`; }).join('')}
+      ${S.demo || S.orders.length ? '' : `<div class="start-foot"><button class="btn sec small block" data-act="seed">${ic('layers', 18, 2)}${T('st.fill')}</button></div>`}`}
+  </section>`;
+}
 VIEWS.home = () => {
   const name = S.profile.name || '', day = fDate(Date.now(), { weekday: 'long', day: 'numeric', month: 'long' });
   return `<div class="hello-row"><h1 class="hello">${T('home.hello')}${name ? ', ' + esc(name) : ''}</h1><p class="hello-date">${esc(day[0].toUpperCase() + day.slice(1))}</p></div>
   ${moneyCard()}
+  ${startCard()}
   ${waitCard()}
   ${recentCard()}`;
 };
@@ -2135,7 +2318,8 @@ VIEWS.new = arg => {
 function qrSvg(text) {
   if (typeof qrcode !== 'function') return '';
   try {
-    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    // a long (demo) link keeps its squares big enough to scan
+    const q = qrcode(0, text.length > 120 ? 'L' : 'M'); q.addData(text); q.make();
     const n = q.getModuleCount(), m = 4; let d = '';
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + m} ${y + m}h1v1h-1z`;
     return `<svg viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="QR" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
@@ -2160,19 +2344,17 @@ function qrScreen(o) {
     : esc(quick && !o.product_id ? o.product_name : itemTxt(o));
   const timer = inv ? '' : `<div class="qr-timer">${o.expires_at ? `${ic('clock', 16, 2)}<span data-cd="${esc(o.expires_at)}">${T('qr.expiresIn', { t: countdown(ts(o.expires_at) - Date.now()) })}</span>` : T('qr.noLimit')}</div>`;
   const share = quick ? '' : `<button class="btn block" data-act="wa-order" data-id="${o.id}" data-tpl="${inv ? 'invoice' : 'link'}">${ic('msg', 18, 2)}${T(inv ? 'qr.shareInv' : 'qr.share')}</button>`;
+  const act = (icon, label, attrs, hi) => `<button type="button" class="qr-act${hi ? ' hi' : ''}" ${attrs}>${ic(icon, 22, 2)}<span>${T(label)}</span></button>`;
   return `${qrTop(o)}
   ${stepBar(2)}${quick ? `<h1 class="qr-title">${T('qr.step2')}</h1>` : ''}
   <div class="qr-head"><div class="shop">${esc(S.profile.name || 'NexaPay')}</div><div class="qr-amount fig fit">${esc(money(o.amount))}</div><div class="qr-sub">${sub}</div></div>
   <div class="qr-card"><div class="qr-box">${qrSvg(url)}</div><p class="qr-scan">${ic('qr', 18, 2)}${T('qr.scanToPay')}</p></div>
   ${liveBox(o)}${timer}
   <div class="stack mt16">${share}
-    ${quick ? `<button class="btn sec block" data-act="mark-paid" data-id="${o.id}">${ic('cash', 18)}${T('qr.markCash')}</button>` : ''}
-    <button class="btn sec block" data-act="copy" data-url="${esc(url)}">${ic('copy', 18)}${T('qr.copy')}</button>
-    <a class="btn sec block" href="${esc(url)}" target="_blank" rel="noopener">${ic('ext', 18)}${T('qr.open')}</a>
-    ${quick ? '' : `<button class="btn sec block" data-act="mark-paid" data-id="${o.id}">${ic('cash', 18)}${T('qr.markPaid')}</button>`}
-    <button class="btn danger block" data-act="cancel-order" data-id="${o.id}">${ic('ban', 18, 2)}${T(inv ? 'qr.cancelInv' : 'qr.cancel')}</button>
+    <div class="qr-acts">${act('mobile', 'cv.btn', `data-act="client-view" data-id="${o.id}"`, true)}${act('copy', 'qr.copyS', `data-act="copy" data-url="${esc(url)}"`)}${act('cash', quick ? 'qr.cashS' : 'qr.paidS', `data-act="mark-paid" data-id="${o.id}"`)}</div>
+    <button class="btn quiet block" data-act="cancel-order" data-id="${o.id}">${ic('ban', 18, 2)}${T(inv ? 'qr.cancelInv' : 'qr.cancel')}</button>
   </div>
-  <p class="cap mt12" style="word-break:break-all">${esc(url)}</p><p class="cap">${T('qr.demoNote')}</p>`;
+  <p class="cap mt0">${T(S.demo ? 'cv.scan' : 'qr.demoNote')}</p>`;
 }
 /* paid: the whole screen turns green; "celebrate" plays once, when it happens in front of the merchant */
 function paidScreen(o, celebrate) {
@@ -2206,7 +2388,7 @@ VIEWS.qr = id => {
   const o = byId(S.orders, id);
   if (!o) return `${qrTop(null)}<p class="lead mt24">${T('od.notFound')}</p>`;
   if (o.status === 'paid') {
-    if (S.celebrate === o.id) { S.celebrate = null; S.celebrating = o.id; haptic(); SFX.play('paid'); }
+    if (S.celebrate === o.id) { S.celebrate = null; S.celebrating = o.id; haptic(); SFX.play('paid'); sayPaid(o.amount); }
     return paidScreen(o, S.celebrating === o.id);
   }
   return o.status === 'pending' ? qrScreen(o) : closedScreen(o);
@@ -2408,29 +2590,55 @@ VIEWS.profile = () => {
       <div class="err" id="p-err" role="alert"></div>
       <button class="btn block mt16" data-act="save-profile">${ic('check', 18, 2)}${T('pr.save')}</button></div>
     <div class="sheet"><div class="label" id="l-l">${T('pr.lang')}</div>
-      <div class="seg" role="group" aria-labelledby="l-l"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">English</button></div></div>
+      ${langSwitch()}</div>
     <div class="sheet"><h2>${T('pr.install')}</h2>${installSheet()}</div>
     <div class="sheet"><h2>${T('pr.data')}</h2><p class="cap">${T(isShop() ? 'pr.seedP' : S.profile.type === 'digital' ? 'prS.seedPD' : 'prS.seedP')}</p>
       <button class="btn sec block mt8" data-act="seed">${T('pr.seed')}</button><p class="cap">${T('pr.fake')}</p>
       <hr style="border:0;border-top:1px solid var(--line-2);margin:16px 0">
       <p class="cap" style="margin-top:0">${T('pr.wipeP')}</p><button class="btn danger block" data-act="wipe">${ic('trash', 18)}${T('pr.wipe')}</button></div>
-    <button class="btn sec block mt16" data-act="logout">${ic('logout', 18)}${T('pr.logout')}</button>
+    <button class="btn sec block mt16" data-act="logout">${ic('logout', 18)}${T(S.demo ? 'demo.quit' : 'pr.logout')}</button>
     <p class="foot-note">${T('pr.about')}</p>`;
 };
 
-/* ----- auth ----- */
+/* ----- welcome and sign-in ----- */
+const langSwitch = short => `<div class="seg langs${short ? ' short' : ''}" role="group" aria-label="${T('auth.lang')}">${Object.keys(LANGS).map(k =>
+  `<button type="button" data-act="lang" data-l="${k}" lang="${k}" aria-pressed="${LANG === k}"${short ? ` aria-label="${LANGS[k].name}"` : ''}>${short ? LANGS[k].short : LANGS[k].name}</button>`).join('')}</div>`;
+const welTop = back => `<div class="wel-top">${back ? `<button type="button" class="back" data-act="auth-mode" data-m="welcome">${ic('chevL', 18, 2)}${T('back')}</button>` : `<span class="brand">${LOGO(32)}<span>NexaPay</span></span>`}${langSwitch(true)}</div>`;
 function authView() {
+  if (S.authMode === 'welcome') {
+    // the drawn QR is a real one: scanned from a computer, it opens this demo on the phone
+    return `<div class="wel">${welTop()}
+      <div class="wel-hero"><div class="wel-art" aria-hidden="true">
+          <div class="wa-week"><div class="bars">${[38, 52, 30, 64, 46, 92, 24].map((h, i) => `<i style="height:${h}%"${i === 5 ? ' class="on"' : ''}></i>`).join('')}</div></div>
+          <div class="wa-qr">${qrSvg(new URL('#demo', location.href).href)}<span class="fig">${moneyParts(4200)}</span></div>
+          <div class="wa-paid"><span class="wa-ok">${ic('check', 22, 3)}</span><span><b>${T('wel.just')}</b><small>Nadia H. · ${esc(money(4200))}</small></span></div>
+        </div>
+        <h1>${T('wel.title')}</h1><p>${T('wel.sub')}</p><p class="wel-scan">${T('wel.scan')}</p></div>
+      <div class="wel-panel">
+        <button type="button" class="btn tall block" data-act="demo-start">${ic('play', 22)}<span>${T('wel.demo')}<small>${T('wel.demoS')}</small></span></button>
+        <div class="btn-row"><button type="button" class="btn sec" data-act="auth-mode" data-m="signup">${T('auth.signup')}</button><button type="button" class="btn sec" data-act="auth-mode" data-m="login">${T('auth.login')}</button></div>
+        <p class="wel-note">${T('auth.sub')}</p></div></div>`;
+  }
   const signup = S.authMode === 'signup';
-  return `<div class="auth"><div class="hero-logo">${LOGO(44)}<span style="font-size:24px;font-weight:600;letter-spacing:-.02em">NexaPay</span><span class="demo-pill">${T('app.demo')}</span></div>
-    <h1>${T('auth.title')}</h1><p class="lead">${T('auth.sub')}</p>
-    <div class="seg" role="group" style="margin-bottom:6px"><button data-act="auth-mode" data-m="login" aria-pressed="${!signup}">${T('auth.login')}</button><button data-act="auth-mode" data-m="signup" aria-pressed="${signup}">${T('auth.signup')}</button></div>
-    <div class="field"><label for="a-email">${T('auth.email')}</label><input class="input" id="a-email" type="email" autocomplete="username" inputmode="email"></div>
-    <div class="field"><label for="a-pw">${T('auth.password')}</label><input class="input" id="a-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}"></div>
-    ${signup ? `<div class="field"><label for="a-shop">${T('auth.shop')}</label><input class="input" id="a-shop" maxlength="60" autocomplete="organization" placeholder="${T('auth.shopPh')}"></div>` : ''}
-    <div class="err" id="a-err" role="alert"></div>
-    <button class="btn block mt16" data-act="${signup ? 'signup' : 'login'}">${T(signup ? 'auth.signup' : 'auth.login')}</button>
-    <div class="mt24" style="display:flex;align-items:center;gap:10px"><span class="cap">${ic('globe', 16)}</span>
-      <div class="seg" role="group" aria-label="${T('auth.lang')}" style="flex:none"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">English</button></div></div></div>`;
+  return `<div class="wel in">${welTop(true)}
+    <div class="wel-hero">${LOGO(44)}<h1 class="mt16">${T(signup ? 'auth.new' : 'auth.hi')}</h1><p>${T(signup ? 'auth.newS' : 'auth.sub')}</p></div>
+    <form class="wel-panel" id="auth-form" novalidate>
+      ${signup ? `<div class="field mt0"><label for="a-shop">${T('auth.shop')}</label><input class="input" id="a-shop" maxlength="60" autocomplete="organization" placeholder="${T('auth.shopPh')}"></div>` : ''}
+      <div class="field${signup ? '' : ' mt0'}"><label for="a-email">${T('auth.email')}</label><input class="input" id="a-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></div>
+      <div class="field"><label for="a-pw">${T('auth.password')}</label><div class="pw"><input class="input" id="a-pw" type="password" autocomplete="${signup ? 'new-password' : 'current-password'}">
+        <button type="button" data-act="pw-eye" aria-label="${T('auth.show')}">${ic('eye', 20, 2)}</button></div></div>
+      <div class="err" id="a-err" role="alert"></div>
+      <button class="btn block mt16" data-act="${signup ? 'signup' : 'login'}">${T(signup ? 'auth.signup' : 'auth.login')}</button>
+      <button type="button" class="btn ghost block mt8" data-act="auth-mode" data-m="${signup ? 'login' : 'signup'}">${T(signup ? 'auth.login' : 'auth.signup')}</button>
+      <div class="or">${T('app.demo')}</div>
+      <button type="button" class="btn sec block" data-act="demo-start">${ic('play', 18)}${T('wel.demo')}</button>
+    </form></div>`;
+}
+/* the sign-in service answers in English: the usual cases, in plain words */
+function authErr(e) {
+  const m = (e && e.message) || '', hit = [[/invalid login/i, 'auth.err.bad'], [/already (registered|exists)/i, 'auth.err.exists'], [/not confirmed/i, 'auth.confirm'],
+    [/email.*invalid|invalid.*email|validate email/i, 'auth.err.email'], [/rate limit|too many|security purposes/i, 'auth.err.rate'], [/password/i, 'auth.err.fields']].find(([re]) => re.test(m));
+  return hit ? t(hit[1]) : errMsg(e);
 }
 
 /* ---------- freelancers, service providers, digital sellers: analysis, screens, demo data ---------- */
@@ -2633,12 +2841,133 @@ VIEWS.catalog = () => {
   return head + `<div class="list">${rows}</div><p class="cap mt12">${T('cat.note')}</p>`;
 };
 
+/* ---------- demo without an account: the same app on a copy of the backend that lives in this browser (demo.js) ---------- */
+const scripts = {};
+const loadScript = src => scripts[src] || (scripts[src] = new Promise((ok, ko) => {
+  const el = document.createElement('script');
+  el.src = src; el.onload = ok; el.onerror = () => { delete scripts[src]; el.remove(); ko(new Error('Load failed')); };
+  document.head.appendChild(el);
+}));
+const readDemo = () => { try { const d = JSON.parse(store.get('nx_demo')); return d && d.tables && DEMO.biz[d.type] ? d : null; } catch (_) { return null; } };
+let demoOn = false; // true from the tap on "Voir la démo" until the person leaves it: sign-in events wait
+function writeDemo() {
+  const d = S.demo;
+  if (d) store.set('nx_demo', JSON.stringify({ type: d.type, lang: d.lang, day: d.day, steps: d.steps, auto: d.auto, tables: d.be.db }));
+}
+const saveDemo = () => { clearTimeout(saveDemo.t); saveDemo.t = setTimeout(writeDemo, 250); };
+addEventListener('pagehide', writeDemo);
+/* saved: a demo already started on this device today (null = a fresh one) */
+async function startDemo(type, saved) {
+  demoOn = true;
+  S.booting = 'demo'; closeSheet(true); render();
+  try { await loadScript('demo.js'); }
+  catch (e) { S.booting = false; demoOn = !!S.demo; render(); toast(errMsg(e), '', { icon: 'alert' }); return; }
+  endDemo();
+  const steps = saved ? saved.steps : {}, be = NexaDemo.createBackend({ uid: 'demo', tables: saved ? saved.tables : {}, onChange: saveDemo });
+  S.demo = { be, type, lang: saved ? saved.lang : LANG, day: new Date().toDateString(), steps, auto: !!(saved && saved.auto), links: new Map() };
+  sb = be.client;
+  if (!saved) {
+    const [name, city, act] = DEMO.biz[type];
+    await sb.from('profiles').upsert({ id: 'demo', name, city, activity: inLang(act), business_type: type });
+    S.profile = { type };
+    const res = isShop() ? await seedShop() : await seedServices();
+    if (res.error) console.error(res.error.message);
+    demoNotifs(be.db);
+  }
+  demoNames();
+  if (!saved || !location.hash || route().name === 'home') history.replaceState(null, '', '#home');
+  await start({ user: { id: 'demo' } });
+  drainInbox();
+  writeDemo();
+}
+function endDemo() {
+  if (!S.demo) return;
+  S.demo.links.forEach(l => l.close());
+  clearTimeout(S.demo.timer); clearTimeout(saveDemo.t);
+  S.demo = null; sb = cloud;
+}
+async function leaveDemo(mode) {
+  endDemo(); store.del('nx_demo'); demoOn = false;
+  S.authMode = mode || 'welcome'; S.booting = true;
+  history.replaceState(null, '', '#home');
+  const { data } = cloud ? await cloud.auth.getSession() : { data: {} };
+  startedFor = (data && data.session && data.session.user.id) || null;
+  start(data && data.session);
+}
+const stepDone = k => { if (S.demo && !S.demo.steps[k]) { S.demo.steps[k] = true; saveDemo(); } };
+/* the example names follow the language of the app; names typed by the person stay as they are */
+function demoNames() {
+  const d = S.demo;
+  if (!d || d.lang === LANG) return;
+  const sets = [DEMO.products, DEMO_SVC.studio.catalog, DEMO_SVC.digital.catalog].flatMap(l => l.map(x => x[0])).concat(Object.values(DEMO.biz).map(b => b[2]), [DICT['kind.quick'], DICT['demo.retouch']]);
+  const to = v => { const n = sets.find(x => x.includes(v)); return n ? inLang(n) : v; };
+  d.be.db.products.forEach(p => { p.name = to(p.name); });
+  d.be.db.orders.forEach(o => { o.product_name = to(o.product_name); });
+  d.be.db.notifications.forEach(n => { if (n.data && n.data.product) n.data.product = to(n.data.product); });
+  d.be.db.profiles.forEach(p => { p.activity = to(p.activity); });
+  d.lang = LANG; saveDemo();
+}
+/* the bell has something to say from the start */
+function demoNotifs(db) {
+  const by = (list, when) => list.filter(o => o[when]).sort((a, b) => ts(b[when]) - ts(a[when]))[0];
+  const add = (type, o, p, when, read) => { if (o || p) db.notifications.push({ id: 'n-' + type, merchant_id: 'demo', type, order_id: o ? o.id : null, product_id: p ? p.id : null, created_at: when, read_at: read ? when : null,
+    data: o ? { ref: o.ref_no, product: o.product_name, amount: o.amount, customer: o.customer_name, kind: o.kind } : { product: p.name, stock: p.stock, reserved: p.reserved } }); };
+  const ago = m => new Date(Date.now() - m * MIN).toISOString();
+  const seen = by(db.orders.filter(o => o.status === 'pending'), 'opened_at'), paid = by(db.orders.filter(o => o.status === 'paid' && o.method === 'card_simulation'), 'resolved_at');
+  add('out_of_stock', null, db.products.find(p => p.track_stock && p.stock === 0), ago(190));
+  add('low_stock', null, db.products.find(p => p.track_stock && p.stock > 0 && p.stock <= p.alert_level), ago(400), true);
+  if (seen) add('opened', seen, null, seen.opened_at);
+  if (paid) add('paid', paid, null, paid.resolved_at, true);
+}
+/* a customer pays by themself a little after Home opens, once: the app comes alive without a second phone */
+function demoVisitor() {
+  const d = S.demo;
+  if (!d || d.auto || d.timer) return;
+  d.timer = setTimeout(async () => {
+    d.timer = 0;
+    if (S.demo !== d) return;
+    const o = S.orders.find(x => x.status === 'pending' && x.customer_name && x.kind !== 'invoice') || S.orders.find(x => x.status === 'pending' && x.customer_name);
+    if (!o) { d.auto = true; return; }
+    if (route().name !== 'home' || $('#overlay') || document.hidden) return demoVisitor();
+    d.auto = true;
+    await sb.rpc('submit_payment', { p_code: o.code, p_action: 'pay', p_name: o.customer_name });
+  }, 16000);
+}
+/* answers for a link of the demo shop, from the customer's page in this browser or from another phone */
+function serveDemoLink(o) {
+  const links = S.demo.links;
+  if (links.has(o.code)) return;
+  links.set(o.code, NexaDemo.serveLink(S.demo.be, o.code, cloud));
+  if (links.size > 6) { const [first, l] = links.entries().next().value; l.close(); links.delete(first); }
+}
+/* what a customer page of this browser did while the app was closed */
+async function drainInbox() {
+  if (!S.demo) return;
+  let list; try { list = JSON.parse(store.get('nx_demo_inbox')); } catch (_) { list = null; }
+  store.del('nx_demo_inbox');
+  for (const m of Array.isArray(list) ? list.slice(-20) : []) await sb.rpc('submit_payment', { p_code: String(m.code), p_action: String(m.action), p_name: String(m.name || '').slice(0, 80), p_reason: m.reason });
+}
+function openDemoMenu() {
+  openSheet(sheetHead(t('demo.title')) + `<p class="cap mt0">${T('demo.sub')}</p>
+    <div class="label mt16">${T('demo.biz')}</div>${typePicker(S.demo.type, 'demo-type')}
+    <button class="btn block mt16" data-act="demo-signup">${ic('user', 18, 2)}${T('demo.signup')}</button>
+    <div class="btn-row mt8"><button class="btn sec" data-act="demo-restart">${ic('restock', 18, 2)}${T('demo.restart')}</button><button class="btn sec" data-act="demo-quit">${ic('logout', 18, 2)}${T('demo.quitS')}</button></div>`, { label: t('demo.title') });
+}
+/* the customer's page over the QR: the whole payment on one phone, in the demo and with an account */
+function openClientView(id) {
+  const o = byId(S.orders, id);
+  if (!o || o.status !== 'pending') return;
+  const m = openSheet(`<div class="cv-head"><h2>${ic('mobile', 20, 2)}${T('cv.title')}</h2><button class="btn ghost" data-act="close-sheet">${ic('x', 18, 2)}${T('close')}</button></div>
+    <iframe data-cv="${o.id}" title="${T('cv.title')}" src="${esc(payURL(o) + '&p=1&l=' + LANG)}"></iframe>`, { label: t('cv.title') });
+  m.classList.add('cv');
+}
+
 /* ----- demo data for service work (fictional, deterministic, relative to today) ----- */
 /* pure step: what to insert, computed from "now" (kept separate so it can be checked for any date) */
-function demoServicePlan(type, now, en) {
+function demoServicePlan(type, now) {
   const r = rng(20261209);
   const set = type === 'digital' ? DEMO_SVC.digital : DEMO_SVC.studio;
-  const catalog = set.catalog.map(([fr, eng, price, unit, key]) => ({ key, name: en ? eng : fr, price, unit }));
+  const catalog = set.catalog.map(([names, price, unit, key]) => ({ key, name: inLang(names), price, unit }));
   const day = (k, d, h = 10, mi = 0) => { const n = new Date(now), x = new Date(n.getFullYear(), n.getMonth() - k, 1, h, mi); x.setDate(Math.min(d, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return +x; };
   const ev = [];
   if (type === 'digital') buildDigitalEvents(ev, day, now, r); else buildStudioEvents(ev, day, now, r);
@@ -2651,6 +2980,12 @@ function demoServicePlan(type, now, en) {
     if (st === 'expired' && e.created + (e.ttl || 30) * MIN > now) st = 'pending';
     live.push(Object.assign(e, { st }));
   }
+  // payments today whatever the hour, so the day never opens on an empty screen
+  const d0 = new Date(now).setHours(0, 0, 0, 0);
+  (type === 'digital' ? [['ebook', 'Rania Bouzid', 14], ['excel', 'Walid Saadi', 70], ['cv', 'Hichem Benali', 170]] : [['photo', 'Nadia Haddad', 25]]).forEach(([svc, client, min]) => {
+    const paid = Math.max(d0 + MIN, now - min * MIN);
+    live.push({ kind: type === 'digital' ? 'order' : 'quick', svc, client, created: paid - 4 * MIN, paid, how: 'card', ttl: type === 'digital' ? 1440 : 30, st: 'paid' });
+  });
   // keep the month-on-month story believable whatever the day the demo is loaded: +5 % to +22 %
   const priceOf = e => e.amount || ((catalog.find(x => x.key === e.svc) || { price: 0 }).price * (e.qty || 1));
   const paidIn = (a, b) => sum(live.filter(e => e.st === 'paid' && e.paid >= a && e.paid < b), priceOf);
@@ -2701,7 +3036,7 @@ function demoServicePlan(type, now, en) {
   return { catalog, customers, orders, sold };
 }
 async function seedServices() {
-  const plan = demoServicePlan(S.profile.type, Date.now(), LANG === 'en');
+  const plan = demoServicePlan(S.profile.type, Date.now());
   const pr = await sb.from('products').insert(plan.catalog.map(c => ({ name: c.name, price: c.price, unit: c.unit, track_stock: false, stock: 0, alert_level: 0, sold: plan.sold[c.key] || 0 }))).select();
   if (pr.error) return { error: pr.error };
   const pid = {};
@@ -2782,9 +3117,9 @@ function buildDigitalEvents(ev, day, now, r) {
 const DEMO_SVC = {
   studio: {
     catalog: [
-      ['Gestion des réseaux sociaux', 'Social media management', 35000, 'month', 'social'], ['Maintenance de site', 'Website maintenance', 3500, 'hour', 'maint'],
-      ['Création de logo', 'Logo design', 25000, 'package', 'logo'], ['Site vitrine', 'Showcase website', 120000, 'package', 'site'],
-      ['Séance photo produits', 'Product photo shoot', 15000, 'fixed', 'photo'], ['Formation Canva', 'Canva training', 12000, 'day', 'canva'],
+      [['Gestion des réseaux sociaux', 'Social media management', 'إدارة مواقع التواصل'], 35000, 'month', 'social'], [['Maintenance de site', 'Website maintenance', 'صيانة موقع'], 3500, 'hour', 'maint'],
+      [['Création de logo', 'Logo design', 'تصميم شعار'], 25000, 'package', 'logo'], [['Site vitrine', 'Showcase website', 'موقع تعريفي'], 120000, 'package', 'site'],
+      [['Séance photo produits', 'Product photo shoot', 'تصوير منتجات'], 15000, 'fixed', 'photo'], [['Formation Canva', 'Canva training', 'تكوين Canva'], 12000, 'day', 'canva'],
     ],
     clients: [['Restaurant Le Jardin', '447700900111'], ['Cabinet Haddad', '447700900122'], ['Librairie du Centre', '447700900133'], ['Boutique Lina', '447700900144'],
       ['Agence Horizon', '447700900155'], ['Sarah Kaci', '447700900166'], ['Yacine Meziane', null], ['Imane Rahmani', '447700900188'], ['Karim Laib', '447700900199'],
@@ -2792,9 +3127,9 @@ const DEMO_SVC = {
   },
   digital: {
     catalog: [
-      ['Groupe privé (abonnement)', 'Private group (subscription)', 2000, 'month', 'group'], ['E-book « Vendre en ligne »', 'E-book “Selling online”', 1900, 'item', 'ebook'],
-      ['Formation vidéo Excel', 'Excel video course', 6900, 'item', 'excel'], ['Pack de modèles de CV', 'CV template pack', 1200, 'item', 'cv'],
-      ['Coaching en visio', 'Video coaching', 4500, 'hour', 'coach'],
+      [['Groupe privé (abonnement)', 'Private group (subscription)', 'مجموعة خاصة (اشتراك)'], 2000, 'month', 'group'], [['E-book « Vendre en ligne »', 'E-book “Selling online”', 'كتاب «البيع عبر الإنترنت»'], 1900, 'item', 'ebook'],
+      [['Formation vidéo Excel', 'Excel video course', 'دورة Excel بالفيديو'], 6900, 'item', 'excel'], [['Pack de modèles de CV', 'CV template pack', 'نماذج سيرة ذاتية'], 1200, 'item', 'cv'],
+      [['Coaching en visio', 'Video coaching', 'مرافقة عبر الفيديو'], 4500, 'hour', 'coach'],
     ],
     clients: [['Amine Belkacem', '447700900301'], ['Sarah Kaci', '447700900302'], ['Yacine Meziane', null], ['Nadia Haddad', '447700900304'], ['Karim Laib', '447700900305'],
       ['Imane Rahmani', '447700900306'], ['Walid Saadi', '447700900307'], ['Lamia Toumi', null], ['Rania Bouzid', '447700900309'], ['Sofiane Cherif', '447700900310'],
@@ -2835,8 +3170,12 @@ function subscribe() {
     if (pl.eventType === 'DELETE') { S[key] = S[key].filter(x => x.id !== (pl.old && pl.old.id)); }
     else {
       const prev = key === 'orders' && byId(S.orders, pl.new.id);
-      if (prev && prev.status === 'pending' && pl.new.status === 'paid' && location.hash === '#qr/' + pl.new.id) S.celebrate = pl.new.id;
+      if (prev && prev.status === 'pending' && pl.new.status === 'paid') {
+        if (location.hash === '#qr/' + pl.new.id) { S.celebrate = pl.new.id; stepDone('pay'); }
+      }
       upsertLocal(S[key], pl.new, newest);
+      // the customer's page is open over the QR: leave its answer on screen a moment, then show the merchant's side
+      if (key === 'orders' && pl.new.status !== 'pending' && $('#overlay [data-cv="' + pl.new.id + '"]')) setTimeout(() => { if ($('#overlay [data-cv="' + pl.new.id + '"]')) closeSheet(); }, 1800);
     }
     softRender();
   };
@@ -2852,6 +3191,7 @@ function subscribe() {
         toast(n.title, n.body, { icon: n.icon, go: n.go });
         haptic();
         SFX.play(pl.new.type === 'paid' ? 'paid' : pl.new.type === 'failed' ? 'error' : 'ping');
+        if (pl.new.type === 'paid') sayPaid((pl.new.data || {}).amount);
       }
       softRender();
     })
@@ -2924,6 +3264,7 @@ async function createOrder() {
   upsertLocal(S.orders, data, true);
   if (sel) refreshProducts();
   S.draft = null;
+  stepDone('qr');
   SFX.play('pop');
   location.hash = '#qr/' + data.id;
 }
@@ -3048,10 +3389,12 @@ VIEWS.more = () => {
       <div class="seg" role="group" aria-labelledby="th-l">${[['light', 'sun'], ['dark', 'moon'], ['auto', 'contrast']].map(([v, i]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${S.theme === v}">${ic(i, 18, 2)}${T('set.' + v)}</button>`).join('')}</div></div>
     <div class="set-row switch-row"><span class="set-ic">${ic('volume', 20, 2)}</span><div class="grow"><div class="set-t" id="snd-l">${T('set.sound')}</div><div class="cap">${T('set.soundS')}</div></div>
       <button type="button" class="switch" role="switch" data-act="sound" aria-checked="${S.sound !== false}" aria-labelledby="snd-l"><span></span></button></div>
+    ${canSpeak ? `<div class="set-row switch-row"><span class="set-ic">${ic('voice', 20, 2)}</span><div class="grow"><div class="set-t" id="vc-l">${T('set.voice')}</div><div class="cap">${T('set.voiceS')}</div></div>
+      <button type="button" class="switch" role="switch" data-act="voice" aria-checked="${S.voice}" aria-labelledby="vc-l"><span></span></button></div>` : ''}
     <div class="set-row"><div class="label" id="ml-l">${T('pr.lang')}</div>
-      <div class="seg" role="group" aria-labelledby="ml-l"><button data-act="lang" data-l="fr" aria-pressed="${LANG === 'fr'}">${ic('globe', 16, 2)} Français</button><button data-act="lang" data-l="en" aria-pressed="${LANG === 'en'}">${ic('globe', 16, 2)} English</button></div></div>
+      ${langSwitch()}</div>
   </section>
-  <button class="btn sec block mt16" data-act="logout">${ic('logout', 18)}${T('pr.logout')}</button>
+  <button class="btn sec block mt16" data-act="logout">${ic('logout', 18)}${T(S.demo ? 'demo.quit' : 'pr.logout')}</button>
   <p class="foot-note">${T('pr.about')}</p>`;
 };
 /* WhatsApp from the "Plus" menu: pick a customer, then a ready-made message */
@@ -3190,8 +3533,8 @@ async function seedDemo() {
   toast(t('pr.seeded'), t(isShop() ? 'pr.seededN' : 'prS.seededN', { n: res.n }), { icon: 'check' });
 }
 async function seedShop() {
-  const r = rng(20261127), now = Date.now(), en = LANG === 'en';
-  const P = DEMO.products.map(([fr, eng, price, avail, alert]) => ({ name: en ? eng : fr, price, avail, alert, sold: 0, pend: 0 }));
+  const r = rng(20261127), now = Date.now(), d0 = new Date(now).setHours(0, 0, 0, 0);
+  const P = DEMO.products.map(([names, price, avail, alert]) => ({ name: inLang(names), price, avail, alert, sold: 0, pend: 0 }));
   const C = DEMO.customers.map((name, i) => ({ name, phone: [2, 7, 11].includes(i) ? null : '447700900' + String(101 + i * 7).padStart(3, '0'),
     win: [[0, 56], [0, 56], [0, 50], [38, 56], [0, 56], [0, 40], [0, 56], [0, 50], [0, 3], [0, 30], [44, 56], [0, 56], [0, 35], [0, 2]][i],
     w: [6, 5, 3, 5, 4, 3, 4, 2, 2, 3, 3, 2, 3, 2][i], orders: [] }));
@@ -3226,6 +3569,8 @@ async function seedShop() {
       orders.push({ t0: +at, pi, cust, st, qty, reason, ttl: pickW(r, [60, 1440, 10080], [3, 6, 1]) });
     }
   }
+  // sales today whatever the hour, so the day never opens on an empty screen
+  [[1, 3, 20], [5, 1, 65], [4, 7, 150]].forEach(([pi, c, min], i) => orders.push({ t0: Math.max(d0 + (3 - i) * 1000, now - (min + 12) * MIN), pi, cust: C[c], st: 'paid', qty: 1, ttl: 1440, adj: true, fresh: true }));
   // keep the week-on-week story believable: +8 % to +18 %
   const revW = k => sum(orders.filter(o => o.st === 'paid' && o.t0 >= now - (k + 1) * 7 * DAY && o.t0 < now - k * 7 * DAY), o => P[o.pi].price * o.qty);
   for (let guard = 0; guard < 80; guard++) {
@@ -3249,7 +3594,9 @@ async function seedShop() {
     if (o.st === 'expired') { o.opened = r() < 0.5 ? o.t0 + (2 + r() * 30) * MIN : null; o.resolved = o.t0 + o.ttl * MIN; }
     else { o.opened = o.t0 + (1 + r() * 8) * MIN; o.resolved = Math.min(now - MIN, o.t0 + (3 + r() * 25) * MIN); }
   });
-  // three live links waiting for the customer
+  // three customers who pay later (one is late), then three live links waiting for the customer
+  [[3, 1, 2, 19, -4], [9, 4, 1, 6, 9], [0, 5, 2, 2, 13]].forEach(([c, pi, qty, ago, due]) => orders.push({ kind: 'invoice', t0: now - ago * DAY, pi, cust: C[c], st: 'pending', qty, due: +endOfDay(now + due * DAY),
+    opened: ago > 5 ? now - (ago - 1) * DAY : null }));
   orders.push({ t0: now - 26 * HOUR, pi: 4, cust: C[5], st: 'pending', qty: 1, ttl: 10080, opened: null });
   orders.push({ t0: now - 50 * MIN, pi: 1, cust: C[13], st: 'pending', qty: 1, ttl: 1440, opened: now - 42 * MIN, opens: 2 });
   orders.push({ t0: now - 6 * MIN, pi: 5, cust: null, st: 'pending', qty: 1, ttl: 60, opened: null });
@@ -3267,8 +3614,8 @@ async function seedShop() {
   const cid = c => (cu.data.find(x => x.name === c.name) || {}).id;
   const iso = v => (v ? new Date(v).toISOString() : null);
   const rows = orders.map(o => ({
-    demo: true, kind: 'order', unit: 'item',
-    product_id: pid(o.pi), product_name: P[o.pi].name, quantity: o.qty, amount: P[o.pi].price * o.qty, status: o.st, ttl_minutes: o.ttl,
+    demo: true, kind: o.kind || 'order', unit: 'item', due_at: iso(o.due),
+    product_id: pid(o.pi), product_name: P[o.pi].name, quantity: o.qty, amount: P[o.pi].price * o.qty, status: o.st, ttl_minutes: o.ttl || null,
     created_at: iso(o.t0), customer_id: o.cust ? cid(o.cust) : null, customer_name: o.cust ? o.cust.name : null, customer_phone: o.cust ? o.cust.phone : null,
     method: o.st === 'paid' || o.st === 'failed' ? 'card_simulation' : null, cancel_reason: o.reason || null, canceled_by: o.st === 'canceled' ? 'customer' : null,
     opened_at: iso(o.opened), open_count: o.opened ? o.opens || 1 : 0, resolved_at: o.st === 'pending' ? null : iso(o.resolved),
@@ -3288,7 +3635,7 @@ const PDF_WB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,
 const INC_PARTS = ['activity', 'regularity', 'collection', 'diversity'];
 const incLevel = s => (s >= 75 ? 'good' : s >= 50 ? 'mid' : 'low');
 const monthLabel = (ym, o) => { const [y, m] = ym.split('-').map(Number); const s = fDate(new Date(y, m - 1, 1), o || { month: 'long', year: 'numeric' }); return s[0].toUpperCase() + s.slice(1); };
-const reportURL = r => new URL('pay.html?r=' + r.code, location.href).href;
+const reportURL = r => new URL('pay.html?r=' + r.code + (S.demo ? '&d=1' : ''), location.href).href; // a demo file only exists in this browser
 const reportStatus = r => (r.revoked_at ? 'revoked' : ts(r.expires_at) <= Date.now() ? 'expired' : 'valid');
 
 async function fetchIncome(months) {
@@ -3644,14 +3991,18 @@ function render() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANGS[LANG].dir;
   const app = $('#app');
-  if (S.booting) { app.innerHTML = `<div class="auth"><div class="hero-logo">${LOGO(44)}</div><div class="spinner dark"></div></div>`; return; }
-  if (!S.user) { app.innerHTML = authView(); return; }
+  if (S.booting) { app.innerHTML = `<div class="boot">${LOGO(64)}<div class="spinner dark"></div>${S.booting === 'demo' ? `<p class="muted">${T('demo.loading')}</p>` : ''}</div>`; return; }
+  if (!S.user) {
+    app.innerHTML = authView(); fitAll(app);
+    if (S.authMode === 'welcome' && !S.welcomed) { S.welcomed = true; $('.wel', app).classList.add('enter'); }
+    return;
+  }
   if (!$('#view')) {
-    app.innerHTML = `<header class="top"><a class="brand" href="#home" aria-label="NexaPay">${LOGO(28)}<span>NexaPay</span></a><span class="demo-pill">${T('app.demo')}</span><span class="grow"></span>
+    app.innerHTML = `<header class="top"><a class="brand" href="#home" aria-label="NexaPay">${LOGO(28)}<span>NexaPay</span></a>${S.demo ? `<button type="button" class="demo-btn" data-act="demo-menu" aria-haspopup="dialog"><span class="demo-pill"></span></button>` : '<span class="demo-pill"></span>'}<span class="grow"></span>
       <button class="icon-btn bell" id="notif-btn" type="button" data-act="notifs"></button><a class="more-btn" id="more-btn" href="#more"></a></header>
       <main class="view" id="view"></main><nav class="tabs" id="tabs" aria-label="Navigation"></nav>`;
   }
-  $('.demo-pill', app).textContent = t('app.demo');
+  $('.demo-pill', app).innerHTML = T('app.demo') + (S.demo ? ic('chevD', 14, 2.4) : '');
   let r = route();
   // the catalogue tab follows the business type (stock for shops, services or products otherwise)
   if (S.loaded && S.profile.type && ((r.name === 'stock' && !isShop()) || (r.name === 'catalog' && isShop()))) { history.replaceState(null, '', isShop() ? '#stock' : '#catalog'); r = route(); }
@@ -3665,6 +4016,9 @@ function render() {
     }
     $('#view').className = 'view ' + r.name + (Date.now() < (S.enterUntil || 0) ? ' enter' : '');
     if (r.name === 'home' && S.lastRoute !== location.hash) S.heroShown = 0;
+    if (r.name === 'home') demoVisitor();
+    const shown = r.name === 'qr' && byId(S.orders, r.arg);
+    keepAwake(!!shown && shown.status === 'pending');
     const v = $('#view'), html = VIEWS[r.name](r.arg);
     if (v._html !== html || v._hash !== location.hash) {
       v.innerHTML = html; fitAll(v); $$('.chips, .pchips', v).forEach(railFade);
@@ -3700,6 +4054,27 @@ document.addEventListener('click', async e => {
     case 'go': e.preventDefault(); closeSheet(true); location.hash = el.getAttribute('data-href'); break;
     case 'close-sheet': closeSheet(); break;
     case 'notifs': openNotifs(); break;
+    case 'demo-start': startDemo('shop'); break;
+    case 'demo-menu': openDemoMenu(); break;
+    case 'demo-type': startDemo(el.getAttribute('data-t')); break;
+    case 'demo-restart': startDemo(S.demo.type); break;
+    case 'demo-quit': closeSheet(true); leaveDemo(); break;
+    case 'demo-signup': closeSheet(true); leaveDemo('signup'); break;
+    case 'start-hide': if (S.demo) { S.demo.steps.hide = true; saveDemo(); } else store.set('nx_start_' + S.user.id, 'hide'); render(); break;
+    case 'step-pay': { // the last QR still waiting, or a new one
+      const o = S.orders.find(x => x.status === 'pending' && x.kind !== 'invoice');
+      if (!o) { S.draft = null; location.hash = '#new'; break; }
+      location.hash = '#qr/' + o.id;
+      setTimeout(() => openClientView(o.id), 350);
+      break;
+    }
+    case 'client-view': openClientView(id); break;
+    case 'pw-eye': {
+      const f = $('#a-pw'), show = f.type === 'password';
+      f.type = show ? 'text' : 'password';
+      el.innerHTML = ic(show ? 'eyeOff' : 'eye', 20, 2); el.setAttribute('aria-label', t(show ? 'auth.hide' : 'auth.show'));
+      break;
+    }
     case 'notif-read': markAllRead(); closeSheet(true); render(); openNotifs(); break;
     case 'notif-go': {
       const href = el.getAttribute('data-href');
@@ -3786,8 +4161,9 @@ document.addEventListener('click', async e => {
       setTimeout(() => document.documentElement.classList.remove('theme-anim'), 450);
       break;
     }
+    case 'voice': S.voice = !S.voice; store.set('nx_voice', S.voice ? 'on' : 'off'); el.setAttribute('aria-checked', String(S.voice)); if (S.voice) sayPaid(1500, 0); break;
     case 'sound': S.sound = !S.sound; store.set('nx_sound', S.sound ? 'on' : 'off'); el.setAttribute('aria-checked', String(S.sound)); break;
-    case 'lang': LANG = LANGS[el.getAttribute('data-l')] ? el.getAttribute('data-l') : 'fr'; store.set('nx_lang', LANG); $('#view') && ($('#view').innerHTML = '', $('#view')._html = null); render(); break;
+    case 'lang': LANG = LANGS[el.getAttribute('data-l')] ? el.getAttribute('data-l') : 'fr'; store.set('nx_lang', LANG); demoNames(); if (S.demo) await loadAll(); $('#view') && ($('#view').innerHTML = '', $('#view')._html = null); render(); break;
     case 'seed':
       if (S.orders.length || S.products.length) confirmSheet(t('pr.seedReplace'), t('pr.seedYes'), seedDemo);
       else seedDemo();
@@ -3799,23 +4175,27 @@ document.addEventListener('click', async e => {
       Object.assign(S, { products: [], customers: [], orders: [], notifs: [], reports: [], income: null });
       render(); toast(t('pr.wiped'), '', { icon: 'trash' });
     }, true); break;
-    case 'logout': await sb.auth.signOut(); break;
+    case 'logout': if (S.demo) leaveDemo(); else await sb.auth.signOut(); break;
     case 'auth-mode': S.authMode = el.getAttribute('data-m'); render(); break;
     case 'login': case 'signup': {
       const email = $('#a-email').value.trim(), pw = $('#a-pw').value, err = $('#a-err');
       if (!email || pw.length < 6) { err.textContent = t('auth.err.fields'); return; }
       const shop = act === 'signup' ? $('#a-shop').value.trim() : '';
       if (act === 'signup' && !shop) { err.textContent = t('auth.err.shop'); return; }
+      if (!sb) { err.textContent = t('common.offline'); return; }
+      err.textContent = '';
       el.disabled = true;
       const res = act === 'login' ? await sb.auth.signInWithPassword({ email, password: pw })
         : await sb.auth.signUp({ email, password: pw, options: { data: { shop_name: shop } } });
       el.disabled = false;
-      if (res.error) err.textContent = res.error.message;
+      if (res.error) err.textContent = authErr(res.error);
       else if (act === 'signup' && !res.data.session) err.textContent = t('auth.confirm');
+      else store.set('nx_known', '1'); // next time, straight to the sign-in form
       break;
     }
   }
 });
+document.addEventListener('submit', e => e.preventDefault()); // Enter clicks the form's button, handled above
 /* ----- typing ----- */
 document.addEventListener('input', e => {
   const k = e.target.getAttribute('data-draft');
@@ -3841,7 +4221,6 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#overlay')) closeSheet();
   if (e.key === 'Enter' && e.target.id === 'd-amount') { e.preventDefault(); e.target.blur(); createOrder(); }
-  if (e.key === 'Enter' && e.target.matches('#a-pw, #a-shop, #a-email')) { const b = $('[data-act="login"], [data-act="signup"]'); if (b) b.click(); }
 });
 document.addEventListener('focusout', () => { setTimeout(() => { if (S.stale && !$('#overlay')) { const a = document.activeElement; if (!a || !/INPUT|TEXTAREA|SELECT/.test(a.tagName)) render(); } }, 0); });
 addEventListener('hashchange', () => {
@@ -3877,7 +4256,7 @@ async function sweepExpired() {
 }
 setInterval(sweepExpired, 20000);
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && S.user && S.loaded) { try { await loadAll(); sweepExpired(); softRender(); } catch (_) { /* offline */ } }
+  if (document.visibilityState === 'visible' && S.user && S.loaded) { try { await drainInbox(); await loadAll(); sweepExpired(); softRender(); } catch (_) { /* offline */ } }
 });
 
 /* ----- install (PWA) ----- */
@@ -3891,6 +4270,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 async function start(session) {
   if (sb) await sb.removeAllChannels();
   S.user = session ? session.user : null;
+  S.lastUnread = null; // the bell rings for news, not for what was already there
   Object.assign(S, { loaded: false, products: [], customers: [], orders: [], notifs: [], reports: [], draft: null, celebrate: null, celebrating: null, introDone: false, lastRoute: null, ptype: null,
     profile: { name: '', city: '', activity: '', type: null }, salesFilter: 'all', clientFilter: 'all', income: null, heroShown: null, incMonths: 12, incLoading: false, incErr: '' });
   S.booting = false;
@@ -3901,22 +4281,24 @@ async function start(session) {
   catch (e) { $('#view').innerHTML = `<div class="inline-alert bad mt24">${ic('alert', 18, 2)}<span>${esc(errMsg(e))}</span></div>`; $('#view')._html = null; return; }
   render();
 }
-if (!sb) {
-  S.booting = false;
-  document.getElementById('app').innerHTML = `<div class="auth"><div class="inline-alert bad">${ic('alert', 18, 2)}<span>${T('common.offline')}</span></div></div>`;
-} else {
-  render();
+let startedFor; // the user id the app was last started for; undefined before the first start
+if (cloud) {
   // A stored session arrives twice on load (SIGNED_IN from the session recovery, then INITIAL_SESSION), before start() has
   // run: starting once per user keeps a single live channel (two starts raced, and live payments could be missed).
-  let startedFor; // the user id the app was last started for; undefined before the first start
-  sb.auth.onAuthStateChange((ev, session) => {
+  cloud.auth.onAuthStateChange((ev, session) => {
     if (ev !== 'INITIAL_SESSION' && ev !== 'SIGNED_IN' && ev !== 'SIGNED_OUT') return;
     const id = (session && session.user && session.user.id) || null;
-    if (id === startedFor) return;
+    if (demoOn || id === startedFor) return;
     startedFor = id;
     setTimeout(() => start(session), 0);
   });
 }
+const kept = readDemo();
+if (location.hash === '#demo' || kept) { // a link that opens the demo directly, or a demo left open: the same one all day, then fresh dates
+  const today = kept && kept.day === new Date().toDateString();
+  startDemo(kept ? kept.type : 'shop', today ? kept : null);
+} else if (cloud) render();
+else { S.booting = false; render(); } // no connection: the welcome screen still opens, and the demo works
 
 })();
 </script>
