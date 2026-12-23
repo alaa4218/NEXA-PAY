@@ -16,10 +16,10 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }, { scenario: 'admin', lang: 'fr' }, { scenario: 'demo', lang: 'fr' }];
+const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'new:fr', 'services:en', 'admin:fr', 'demo:fr'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
 
 async function run({ scenario, lang }) {
-  const db = makeDb(scenario === 'admin' ? 'shop' : scenario);
+  const db = makeDb(['admin', 'look', 'numbers'].includes(scenario) ? 'shop' : scenario);
   const browser = await chromium.launch();
   const noVibrate = scenario === 'shop' && lang === 'en';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -167,6 +167,138 @@ async function run({ scenario, lang }) {
     });
   };
 
+  // every screen, both themes, mirrored, then signing out
+  const lookBody = async () => {
+    const FR = lang === 'fr';
+    // every screen in both themes: text stays readable; the QR stays black on white for the scanner
+    for (const theme of FR ? ['light', 'dark'] : ['dark']) {
+      await page.evaluate(t => localStorage.setItem('nx_theme', t), theme);
+      const pend = db.orders.find(o => o.status === 'pending'), cli = db.customers[0], any = db.orders[0];
+      const screens = [['home', '#home'], ['getpaid', '#new'], ['history', '#sales'], ['order', '#order/' + any.id], ['clients', '#clients'], ['client', '#client/' + cli.id],
+        ['stock', '#stock'], ['analysis', '#analysis'], ['charts', '#analysis/charts'], ['more', '#more'], ['income', '#income'], ['profile', '#profile']].concat(pend ? [['qr', '#qr/' + pend.id]] : []);
+      let first = true;
+      for (const [name, hash] of screens) {
+        await page.evaluate(h => { location.hash = h; }, hash);
+        if (first) { await page.reload(); first = false; }
+        await page.waitForFunction(h => location.hash === h && !!document.querySelector('#view > *'), hash, { timeout: 6000 });
+        await page.waitForTimeout(name === 'income' ? 900 : 550);
+        await check(`${theme}: ${name} readable`, async () => { const bad = await lowContrast(); if (bad.length) throw new Error(bad.join(' | ')); });
+        if (theme === 'dark') await shot('dark-' + name);
+      }
+      if (theme === 'dark' && pend) await check('QR stays black on white in dark mode', async () => {
+        await page.evaluate(h => { location.hash = h; }, '#qr/' + pend.id); await page.waitForSelector('.qr-card svg', { timeout: 4000 });
+        const r = await page.evaluate(() => ({ card: getComputedStyle(document.querySelector('.qr-card')).backgroundColor, box: getComputedStyle(document.querySelector('.qr-box')).backgroundColor,
+          ink: document.querySelector('.qr-box svg path').getAttribute('fill') }));
+        if (r.card !== 'rgb(255, 255, 255)' || r.box !== 'rgb(255, 255, 255)' || r.ink !== '#000') throw new Error(JSON.stringify(r));
+      });
+    }
+    await page.evaluate(() => localStorage.setItem('nx_theme', 'light')); await page.reload();
+    await page.evaluate(h => { location.hash = h; }, '#home'); await page.waitForSelector('.money', { timeout: 6000 });
+    // right-to-left readiness: flip dir and check the layout holds
+    await check('RTL: page mirrors without overflow', async () => {
+      await go('#tabs a[href="#home"]', '#home');
+      await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+      const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > 390) throw new Error('overflow ' + w);
+      const x = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(); return b.left; });
+      if (x < 200) throw new Error('brand did not move to the right: ' + x);
+    });
+    await shot('rtl-preview');
+    await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+    // logout
+    await page.click('#more-btn');
+    await page.click('#view [data-act="logout"]');
+    await check('logout returns to the sign-in form (this device knows an account)', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
+
+    // service worker installed with the current version
+    await check('service worker v7 active', async () => {
+      const r = await page.evaluate(async () => {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
+        const keys = await caches.keys();
+        const c = keys.includes('nexapay-v7-2') ? await caches.open('nexapay-v7-2') : null;
+        return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
+      });
+      if (!/nexapay-v7-2/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
+    });
+  };
+
+  // Mes chiffres: goal, first actions, questions, score, charts. Every figure is checked against a sum made here from the rows.
+  const numbersBody = async shop => {
+    const FR = lang === 'fr';
+    const digits = v => String(v).replace(/\D/g, ''), mine = db.orders, paidAt = o => Date.parse(o.resolved_at || o.created_at), add = l => l.reduce((n, o) => n + Number(o.amount), 0);
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const monday = new Date(d0); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const month1 = +new Date(d0.getFullYear(), d0.getMonth(), 1), paid = mine.filter(o => o.status === 'paid'), from = a => add(paid.filter(o => paidAt(o) >= a));
+    const looks = async () => {
+      const bad = (await lowContrast()).concat(await lowContrast(page, '.modal *'), await smallTargets(), await iconless()); if (bad.length) throw new Error(bad.join(' | '));
+      await noOverflow(); await hiddenScroll();
+    };
+    await go('#tabs a[href="#analysis"]', '#analysis');
+    await check('numbers: the period total is right', async () => { await page.waitForSelector('.nums .num-v'); await digitsAre('.nums .num-v', digits(shop ? from(+monday) : from(month1))); });
+    await check('numbers: at most three things to do first', async () => { const n = await page.locator('.advice li').count(); if (n < 1 || n > 3) throw new Error(n); });
+    if (await page.locator('[data-act="todo-more"]').count()) await check('numbers: the other tips open and close', async () => {
+      await page.click('[data-act="todo-more"]'); if (await page.locator('.advice li').count() <= 3) throw new Error('still short');
+      await page.click('[data-act="todo-more"]'); if (await page.locator('.advice li').count() !== 3) throw new Error('still long');
+    });
+    await check('numbers: six questions, search field, score', async () => { if (await page.locator('.askb').count() !== 6) throw new Error('questions'); await page.waitForSelector('.ask-field'); await page.waitForSelector('.gauge'); });
+    await check('numbers: readable, targets, icons, nothing cut', looks);
+    await check('numbers: no back button on a tab', async () => { if (await page.locator('#view .back').count()) throw new Error('back shown'); });
+    await shot('numbers');
+    // the goal
+    await page.click('[data-act="goal"]'); await page.waitForSelector('#g-amt');
+    await check('goal: an empty amount is refused in plain words', async () => { await page.fill('#g-amt', ''); await page.click('[data-act="goal-save"]'); await expectText('#g-err', FR ? /Entrez un montant/ : /Enter an amount/); });
+    await page.fill('#g-amt', '40000'); await check('goal sheet: readable, targets, icons', looks); await shot('goal');
+    await page.click('[data-act="goal-save"]');
+    await check('goal: saved, progress shown', async () => {
+      await page.waitForSelector('.goal-row'); const want = Math.round((shop ? from(+monday) : from(month1)) / 400);
+      const got = Number(digits(await page.locator('.goal-row b').innerText()) || (want >= 100 ? want : -1)); if (Math.abs(got - want) > 1) throw new Error(got + ' vs ' + want);
+    });
+    if (shop) await check('goal: also on Home, under the week', async () => { await go('#tabs a[href="#home"]', '#home'); await page.waitForSelector('.goal-mini'); await go('#tabs a[href="#analysis"]', '#analysis'); });
+    // questions
+    const ask = async (typed, id) => { await page.click('.ask-field'); await page.waitForSelector('#ask-q'); await page.fill('#ask-q', typed); await page.click(`#ask-list [data-q="${id}"]`); await page.waitForSelector('.ans-q'); };
+    const pend = mine.filter(o => o.status === 'pending'), owed = pend.filter(o => o.kind === 'invoice');
+    await ask(FR ? 'argent en attente' : 'waiting', 'wait');
+    await check('question: money waiting', async () => { if (pend.length) await digitsAre('.ans-fig', digits(add(pend))); else await expectText('.ans-say', /attente|waiting/); });
+    await check('answer: readable, targets, icons', looks); await shot('answer');
+    await page.click('.ans-top [data-act="ask-open"]'); await page.click('#ask-list [data-q="month"]');
+    await check('question: this month', async () => { await digitsAre('.ans-fig', digits(from(month1))); });
+    await page.click('.modal .chip[data-q="top"]');
+    await check('question: what sells best, one row per product', async () => { await page.waitForSelector('.rank .row, .ans-say'); await expectText('.ans-q', FR ? /mieux|rapporte/ : /best|earns/); });
+    await page.click('.modal [data-act="close-sheet"]'); await page.waitForTimeout(260);
+    await ask(FR ? 'crédit' : 'debt', 'owe');
+    await check('question: who owes money', async () => { if (owed.length) { await digitsAre('.ans-fig', digits(add(owed))); if (!await page.locator('.rank .row').count()) throw new Error('no names'); } else await expectText('.ans-say', /Personne|Nobody/); });
+    await page.click('.modal [data-act="close-sheet"]'); await page.waitForTimeout(260);
+    const c = db.customers[0];
+    await ask(c.name.split(' ')[0].toLowerCase(), 'c:' + c.id);
+    await check('question: a customer by name', async () => { await digitsAre('.ans-fig', digits(add(paid.filter(o => o.customer_id === c.id)))); });
+    await page.click('.modal [data-act="close-sheet"]'); await page.waitForTimeout(260);
+    await page.click('.ask-field'); await page.fill('#ask-q', 'zzzz');
+    await check('question: nothing found says what to try', async () => { await expectText('#ask-list', /stock/); });
+    await page.click('.modal [data-act="close-sheet"]'); await page.waitForTimeout(260);
+    // charts
+    await page.click('[data-href="#analysis/charts"]'); await page.waitForFunction(() => location.hash === '#analysis/charts');
+    const days = shop ? 30 : 90, total = add(paid.filter(o => paidAt(o) >= Date.now() - days * 864e5));
+    await check('charts: four figures, the total is right', async () => { await page.waitForSelector('.kpis'); if (await page.locator('.kpis .kpi').count() !== 4) throw new Error('tiles'); await digitsAre('.kpis .kpi .v', digits(total)); });
+    await check('charts: income, best hours with one best moment', async () => {
+      await page.waitForSelector('.chart svg'); const n = await page.locator('.heat i').count(); if (!n || n % 7) throw new Error(n + ' cells'); if (await page.locator('.heat .best').count() !== 1) throw new Error('best');
+    });
+    await check('charts: the table of the hours adds up to the same total', async () => {
+      await page.click('[data-act="tbl"][data-k="heat"]'); await page.waitForSelector('.tbl');
+      const sums = await page.$$eval('.tbl tbody tr td:last-child', l => l.map(x => Number(x.textContent.replace(/\D/g, '')))); if (sums.length !== 7 || sums.reduce((a, b) => a + b, 0) !== total) throw new Error(sums.join() + ' vs ' + total);
+      await page.click('[data-act="tbl"][data-k="heat"]');
+    });
+    await check('charts: a tap on a square says the day, the hours and the amount, inside the screen', async () => {
+      await page.locator('.heat .best').scrollIntoViewIfNeeded(); await page.locator('.heat .best').dispatchEvent('pointerover'); await page.waitForSelector('.tt');
+      const r = await page.locator('.tt').boundingBox(); if (r.x < 0 || r.x + r.width > 390 || !/\d/.test(await page.locator('.tt').innerText())) throw new Error(JSON.stringify(r));
+      await page.locator('h1').dispatchEvent('pointerdown'); if (await page.locator('.tt').count()) throw new Error('stays');
+    });
+    await check('charts: readable, targets, nothing cut', looks);
+    await shot('charts');
+    await page.click(`[data-act="${shop ? 'period' : 'periodS'}"][data-d="90"]`);
+    await check('charts: another period', async () => { await page.waitForSelector(`[data-d="90"][aria-pressed="true"]`); await digitsAre('.kpis .kpi .v', digits(add(paid.filter(o => paidAt(o) >= Date.now() - 90 * 864e5)))); });
+    await page.click('[data-href="#analysis"]'); await page.waitForSelector('.nums');
+  };
+
   // the demo without an account: everything runs in the browser, the customer can pay on this phone or on another one
   const demoBody = async () => {
     const here = u => u.replace(/^https?:\/\/[^/]+/, `http://localhost:${PORT}`);
@@ -213,6 +345,11 @@ async function run({ scenario, lang }) {
       await page.waitForTimeout(200); if (await osc() - osc0 < 3) throw new Error('no chime');
     });
     await check('demo: steps ticked', async () => { await page.click('.qr-top .close'); await page.waitForSelector('.start-step.done'); const n = await page.locator('.start-step.done').count(); if (n !== 2) throw new Error(n); });
+    await check('demo: the third step is a question answered', async () => {
+      await page.click('.start-step[href="#analysis"]'); await page.waitForSelector('.askb'); await expectText('.goal-row', /objectif/);
+      await page.click('.askb[data-q="stock"]'); await page.waitForSelector('.rank .row'); await expectText('.rank', /Foulard en soie/); await shot('answer-stock');
+      await page.click('.modal [data-act="close-sheet"]'); await page.click('#tabs a[href="#home"]'); await page.waitForSelector('.start-card'); await expectText('.start-card', /compte/);
+    });
     // another phone, with nothing but the link
     const url2 = await newQr('1800');
     const { ctx: ctx2, page: cust } = await (async () => {
@@ -384,12 +521,12 @@ async function run({ scenario, lang }) {
     await shot('getpaid');
     await go('#tabs a[href="#catalog"]', '#catalog');
     await check('services catalogue is a tab (no back button)', async () => { await expectText('#view', /Logo/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
-    await go('#tabs a[href="#analysis"]', '#analysis');
-    await check('services analysis: monthly summary + score', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); });
-    await check('services analysis: no overflow', noOverflow);
-    await shot('analysis');
+    await numbersBody(false);
     return;
   }
+
+  if (scenario === 'numbers') return numbersBody(true);
+  if (scenario === 'look') return lookBody();
 
   // ---- home: 3 things
   await page.waitForSelector('.money', { timeout: 6000 });
@@ -979,11 +1116,6 @@ async function run({ scenario, lang }) {
   await shot('wa-message');
   await page.click('[data-act="close-sheet"]');
   // analysis
-  await go('#tabs a[href="#analysis"]', '#analysis');
-  await check('analysis keeps weekly summary + score + charts', async () => { await page.waitForSelector('#view .panel'); await page.waitForSelector('#view .kpis'); await page.waitForSelector('#view .chart, #view svg'); });
-  await check('analysis: no overflow', noOverflow);
-  await shot('analysis');
-  await check('analysis tab has no back button', async () => { if (await page.locator('#view .back').count()) throw new Error('back shown'); });
   await go('#more-btn', '#more');
   // income file
   await go('nav.tiles a[href="#income"]', '#income');
@@ -999,56 +1131,6 @@ async function run({ scenario, lang }) {
   await page.click(`[data-act="lang"][data-l="${FR ? 'en' : 'fr'}"]`);
   await check('language switch works from Plus', async () => { await expectText('#tabs', FR ? /Get paid/ : /Encaisser/); });
   await page.click(`[data-act="lang"][data-l="${lang}"]`);
-  // every screen in both themes: text stays readable; the QR stays black on white for the scanner
-  for (const theme of FR ? ['light', 'dark'] : ['dark']) {
-    await page.evaluate(t => localStorage.setItem('nx_theme', t), theme);
-    const pend = db.orders.find(o => o.status === 'pending'), cli = db.customers[0], any = db.orders[0];
-    const screens = [['home', '#home'], ['getpaid', '#new'], ['history', '#sales'], ['order', '#order/' + any.id], ['clients', '#clients'], ['client', '#client/' + cli.id],
-      ['stock', '#stock'], ['analysis', '#analysis'], ['more', '#more'], ['income', '#income'], ['profile', '#profile']].concat(pend ? [['qr', '#qr/' + pend.id]] : []);
-    let first = true;
-    for (const [name, hash] of screens) {
-      await page.evaluate(h => { location.hash = h; }, hash);
-      if (first) { await page.reload(); first = false; }
-      await page.waitForFunction(h => location.hash === h && !!document.querySelector('#view > *'), hash, { timeout: 6000 });
-      await page.waitForTimeout(name === 'income' ? 900 : 550);
-      await check(`${theme}: ${name} readable`, async () => { const bad = await lowContrast(); if (bad.length) throw new Error(bad.join(' | ')); });
-      if (theme === 'dark') await shot('dark-' + name);
-    }
-    if (theme === 'dark' && pend) await check('QR stays black on white in dark mode', async () => {
-      await page.evaluate(h => { location.hash = h; }, '#qr/' + pend.id); await page.waitForSelector('.qr-card svg', { timeout: 4000 });
-      const r = await page.evaluate(() => ({ card: getComputedStyle(document.querySelector('.qr-card')).backgroundColor, box: getComputedStyle(document.querySelector('.qr-box')).backgroundColor,
-        ink: document.querySelector('.qr-box svg path').getAttribute('fill') }));
-      if (r.card !== 'rgb(255, 255, 255)' || r.box !== 'rgb(255, 255, 255)' || r.ink !== '#000') throw new Error(JSON.stringify(r));
-    });
-  }
-  await page.evaluate(() => localStorage.setItem('nx_theme', 'light')); await page.reload();
-  await page.evaluate(h => { location.hash = h; }, '#home'); await page.waitForSelector('.money', { timeout: 6000 });
-  // right-to-left readiness: flip dir and check the layout holds
-  await check('RTL: page mirrors without overflow', async () => {
-    await go('#tabs a[href="#home"]', '#home');
-    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
-    const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > 390) throw new Error('overflow ' + w);
-    const x = await page.evaluate(() => { const b = document.querySelector('.brand').getBoundingClientRect(); return b.left; });
-    if (x < 200) throw new Error('brand did not move to the right: ' + x);
-  });
-  await shot('rtl-preview');
-  await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
-  // logout
-  await page.click('#more-btn');
-  await page.click('#view [data-act="logout"]');
-  await check('logout returns to the sign-in form (this device knows an account)', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
-
-  // service worker installed with the current version
-  await check('service worker v7 active', async () => {
-    const r = await page.evaluate(async () => {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
-      const keys = await caches.keys();
-      const c = keys.includes('nexapay-v7-2') ? await caches.open('nexapay-v7-2') : null;
-      return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
-    });
-    if (!/nexapay-v7-2/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
-  });
   };
   try { await body(); } catch (e) { ok.push('FAIL flow stopped — ' + e.message.split('\n')[0]); }
   await browser.close();
@@ -1064,8 +1146,8 @@ async function run({ scenario, lang }) {
   let fail = 0;
   const worker = async () => {
     for (let cfg; (cfg = queue.shift());) {
-      const r = await run(cfg);
-      console.log([`\n=== ${cfg.scenario} / ${cfg.lang} ===`, ...r.ok, 'console errors/warnings: ' + (r.errors.length ? '\n  ' + r.errors.join('\n  ') : 'none')].join('\n'));
+      const t0 = Date.now(), r = await run(cfg);
+      console.log([`\n=== ${cfg.scenario} / ${cfg.lang} === ${Math.round((Date.now() - t0) / 1000)} s`, ...r.ok, 'console errors/warnings: ' + (r.errors.length ? '\n  ' + r.errors.join('\n  ') : 'none')].join('\n'));
       fail += r.ok.filter(l => l.startsWith('FAIL')).length + r.errors.length;
     }
   };

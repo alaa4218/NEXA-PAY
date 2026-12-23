@@ -38,6 +38,8 @@
   --ok:#06734F;--ok-bg:#E3F7EE;--ok-strong:#087F5B;--warn:#8A5300;--warn-edge:#F5A524;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;
   --bad:#B42318;--bad-bg:#FDECEA;--bad-ink:#7A1A12;--bad-line:#F1C4BF;--info:#1D4E89;--info-bg:#E8F0FB;
   --muted:#4F5568;--muted-bg:#EDEFF4;--exp:#7A5B3E;--exp-bg:#F4EDE6;--reserved:#D9A52B;
+  --heat1:#8CAEF2;--heat2:#5C89EA;--heat3:#2A5FDB;--heat4:#113A9E;
+  --o-paid:#087F5B;--o-paid-ink:#FFFFFF;--o-pending:#D9921A;--o-pending-ink:#2A1A00;--o-expired:#B9C4D6;--o-expired-ink:#0B1B33;--o-canceled:#64748F;--o-canceled-ink:#FFFFFF;--o-failed:#C8402F;--o-failed-ink:#FFFFFF;
   --badge-bg:#B42318;--badge-ink:#FFFFFF;--overlay:rgba(8,20,48,.5);--placeholder:#9AA6BA;--top-bg:rgba(243,246,251,.88);--desk:#E4EAF3;
   --r-hero:28px;--r-card:20px;--r-ctl:14px;--r-full:999px;--r-panel:var(--r-hero);--r-sheet:var(--r-card);
   --sh-card:0 1px 2px rgba(11,27,51,.04),0 8px 24px rgba(13,40,90,.07);
@@ -55,6 +57,8 @@
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;
   --bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-ink:#FFB4AC;--bad-line:rgba(255,122,110,.4);--info:#9CC3F5;--info-bg:rgba(156,195,245,.12);
   --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--exp:#D9B48F;--exp-bg:rgba(217,180,143,.14);
+  --heat1:#3560B8;--heat2:#4F88EA;--heat3:#82B2FA;--heat4:#C4DCFF;
+  --o-paid:#2FB67C;--o-paid-ink:#04140D;--o-pending:#CB921F;--o-pending-ink:#1E1200;--o-expired:#4A5B78;--o-expired-ink:#FFFFFF;--o-canceled:#93A2BD;--o-canceled-ink:#07101E;--o-failed:#CC4035;--o-failed-ink:#FFFFFF;
   --badge-bg:#FF7A6E;--badge-ink:#2A0A06;--overlay:rgba(2,6,14,.62);--placeholder:#5A6A85;--top-bg:rgba(7,16,30,.86);--desk:#08070F;
   --sh-card:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.3);
   --sh-cta:0 10px 24px rgba(43,95,232,.35);
@@ -742,11 +746,103 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .cv-head h2{flex:1;font-size:17px;display:flex;align-items:center;gap:8px}
 .cv-head h2 svg{color:var(--link)}
 .cv iframe{flex:1;width:100%;border:0;border-top:1px solid var(--line);background:var(--paper)}
+
+/* ---------- v8: Mes chiffres (advice: goal, first actions, questions, score; charts: figures, income, best hours) ---------- */
+.seg.two{margin:4px 0 0}
+.seg.two button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.nums .money-k{color:var(--on-indigo);font-weight:500}
+.nums .num-v{font-size:44px;line-height:1.1;margin-top:4px;letter-spacing:-.02em}
+.goal{display:block;width:100%;min-height:52px;margin-top:16px;padding:14px;border:0;border-radius:18px;background:rgba(255,255,255,.08);color:#fff;text-align:start;font-size:15px;line-height:1.35}
+.goal:active{background:rgba(255,255,255,.14)}
+.goal-bar{display:block;position:relative;height:10px;border-radius:var(--r-full);background:rgba(255,255,255,.14);overflow:hidden}
+.goal-bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:var(--r-full);background:var(--accent);transform-origin:left;animation:grow-x .7s cubic-bezier(.2,.8,.2,1) both}
+[dir="rtl"] .goal-bar i{transform-origin:right}
+.goal-bar i.fc{background:rgba(111,211,255,.36)}
+.goal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px}
+.goal-row b{font-weight:600}
+.goal-row .e{color:var(--accent);font-weight:600;flex:none;display:inline-flex;align-items:center;gap:4px}
+.goal.set{display:flex;align-items:center;gap:12px;font-weight:600}
+.goal.set svg{color:var(--accent)}
+.num-fc{display:flex;gap:9px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--on-indigo);margin:14px 0 0}
+.num-fc svg{color:var(--accent);margin-top:1px}
+.num-fc b{color:#fff;font-weight:600}
+@keyframes grow-x{from{transform:scaleX(0)}}
+.goal-mini{display:flex;align-items:center;gap:12px;min-height:44px;margin:4px 0 -8px;color:var(--on-indigo);text-decoration:none;font-size:14px}
+.goal-mini .goal-bar{flex:1;height:6px}
+.advice h3{font-size:16px}
+.advice p{font-size:14px}
+.advice .act{margin-top:2px}
+.btn[aria-expanded]>svg:last-child{transition:transform .2s ease}.btn[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
+.sheet>.btn.ghost.block{margin-top:4px;border-top:1px solid var(--line-2);border-radius:0;min-height:52px}
+.asks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.amount-card.flat{box-shadow:none;border:1.5px solid var(--line)}
+.askb{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:104px;padding:14px;border:0;border-radius:18px;background:var(--surface-2);color:var(--ink);text-align:start;font-size:15px;line-height:1.3;font-weight:500;transition:transform .12s ease}
+.askb:active{transform:scale(.97)}
+.askb>svg{color:var(--link)}
+.ask-field{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:12px;padding:0 16px;border:1.5px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:var(--ink-2);text-align:start;font-size:16px}
+.ask-field svg{color:var(--ink-3)}
+.ask-field span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-row.g{flex-wrap:nowrap;gap:18px;margin-top:10px}
+.gauge{position:relative;width:148px;flex:none}
+.gauge svg{display:block;width:100%;height:auto}
+.gauge path{fill:none;stroke-width:12;stroke-linecap:round}
+.gauge .t{stroke:var(--brand-tint)}
+.gauge .v{stroke:var(--brand);animation:gauge .9s cubic-bezier(.2,.8,.2,1) both}
+[data-theme="dark"] .gauge .v{stroke:#5C89EA}
+@keyframes gauge{from{stroke-dasharray:0 200}}
+.gauge b{position:absolute;inset-inline:0;bottom:-2px;text-align:center;font-size:36px;line-height:1}
+.score-word{font-size:18px;font-weight:600;margin:0 0 6px}
+.meters{gap:14px}
+.meter{grid-template-columns:104px 1fr 46px;font-size:14px}
+.meter .fig.na{grid-column:2/-1;text-align:start;font-weight:400}
+/* the answer to a question */
+.ans-top{display:flex;align-items:center;justify-content:space-between;margin:0 -8px}
+.ans-q{font-size:17px;color:var(--ink-2);font-weight:500;margin:2px 0 6px}
+.ans-fig{font-size:38px;line-height:1.12;letter-spacing:-.02em}
+.ans-say{font-size:17px;line-height:1.45;margin:8px 0 0;text-wrap:pretty}
+.ans-fig+.ans-say{margin-top:6px}
+.modal .list.flat{box-shadow:none;padding:0;margin-top:14px;border-radius:0;background:none}
+.rank .row{min-height:60px;padding:10px 0}
+.rank .bar{display:block;height:6px;border-radius:var(--r-full);background:var(--surface-2);margin-top:7px;overflow:hidden}
+.rank .bar i{display:block;height:100%;border-radius:var(--r-full);background:var(--brand)}
+[data-theme="dark"] .rank .bar i,[data-theme="dark"] .hbar .fill{background:#5C89EA}
+.rank .row .s{white-space:normal}
+.askrow .t{white-space:normal;font-weight:500}
+.askrow .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand-tint);color:var(--link);flex:none}
+.modal .label{margin-top:22px}
+/* charts */
+.kpis .d{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.kpis .d.flat{font-weight:400}
+a.kpi{text-decoration:none;color:inherit}
+.kpi .v{white-space:nowrap;overflow:hidden}
+.hbars{gap:14px;margin-top:14px}
+.hbar{display:block;font-size:15px}
+.hbar .hb-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.hbar .fig{font-size:14px}
+.hbar .track{display:block;height:8px;margin-top:6px;border-radius:var(--r-full);background:var(--surface-2)}
+.hbar .fill{display:block;height:100%;border-radius:0 var(--r-full) var(--r-full) 0;min-width:4px}
+[dir="rtl"] .hbar .fill{border-radius:var(--r-full) 0 0 var(--r-full)}
+.chart .bar.soft{fill:var(--brand-soft)}
+.heat{display:grid;grid-template-columns:36px repeat(var(--n),minmax(0,1fr));gap:3px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-2)}
+.heat .hx{font-size:12px;padding-inline-start:1px}
+.heat i{height:30px;border-radius:6px;background:var(--surface-2)}
+.heat .q1,.heat-key .q1{background:var(--heat1)}.heat .q2,.heat-key .q2{background:var(--heat2)}.heat .q3,.heat-key .q3{background:var(--heat3)}.heat .q4,.heat-key .q4{background:var(--heat4)}
+.heat .best{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink);z-index:1}
+.heat-key{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-2);margin-top:12px}
+.heat-key i{width:20px;height:12px;border-radius:3px}
+.heat-key i:first-of-type{margin-inline-start:6px}.heat-key i:last-of-type{margin-inline-end:6px}
+.find-say{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:16px;line-height:1.4}
+.find-say svg{color:var(--link);margin-top:1px}
+.seg-tall{height:34px}
+.seg-tall i{font-size:13px;justify-content:center;padding:0}
+.legend{font-size:14px;gap:8px 16px;margin-top:12px}
+.legend i{width:12px;height:12px}
 </style>
 <body>
 <div class="app" id="app"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="insights.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -865,13 +961,13 @@ const DICT = {
   'qr.scanToPay': ['Scannez pour payer', 'Scan to pay'], 'paid.title': ['Paiement reçu', 'Payment received'],
   'paid.demo': ['Démonstration : aucun vrai paiement.', 'Demo: no real money moved.'],
   'qr.step2': ['Montrez ce QR au client', 'Show this QR code to the customer'],
-  'kpi.paidSales': ['Ventes payées', 'Paid sales'], 'kpi.success': ['Taux de paiement', 'Payment rate'],
-  'kpi.basket': ['Panier moyen', 'Average sale'], 'kpi.waiting': ['Liens en attente', 'Links waiting'],
-  'kpi.vsPrev': ['{d} vs semaine préc.', '{d} vs last week'], 'kpi.stable': ['Stable vs semaine préc.', 'Flat vs last week'], 'kpi.opened': [['dont {n} ouvert', 'dont {n} ouverts'], ['{n} opened', '{n} opened']],
+  'kpi.rev': ['Encaissé', 'Collected'], 'kpi.paidSales': ['Paiements reçus', 'Payments received'], 'kpi.success': ['Liens payés', 'Links paid'],
+  'kpi.basket': ['Vente moyenne', 'Average sale'],
+  'kpi.stable': ['stable', 'steady'], 'kpi.pts': ['{d} pts', '{d} pts'],
   'score.title': ['Score de santé', 'Health score'], 'score.sub': ['7 derniers jours, sur 100', 'Last 7 days, out of 100'],
   'score.delta': ['{d} pts vs semaine dernière', '{d} pts vs last week'],
   'score.sales': ['Ventes', 'Sales'], 'score.payments': ['Paiements', 'Payments'], 'score.loyalty': ['Fidélité', 'Loyalty'], 'score.stock': ['Stock', 'Stock'],
-  'score.na': ['sans données', 'no data'], 'score.how': ['Comment est-il calculé ?', 'How is it calculated?'],
+  'score.na': ['pas encore de données', 'no data yet'], 'score.how': ['Comment est-il calculé ?', 'How is it calculated?'],
   'score.how1': ['Ventes (25 pts) : évolution du chiffre d’affaires sur 7 jours par rapport aux 7 jours précédents. Stable = 12,5 ; +25 % ou plus = 25 ; −25 % ou moins = 0.', 'Sales (25 pts): revenue over 7 days compared with the 7 days before. Flat = 12.5; +25% or more = 25; −25% or less = 0.'],
   'score.how2': ['Paiements (25 pts) : part des liens clôturés sur la semaine qui ont été payés.', 'Payments (25 pts): share of links closed this week that were paid.'],
   'score.how3': ['Fidélité (25 pts) : part des ventes payées faites par des clients déjà venus. 50 % ou plus = 25.', 'Loyalty (25 pts): share of paid sales from returning customers. 50% or more = 25.'],
@@ -884,7 +980,78 @@ const DICT = {
   'empty.home.t': ['Bienvenue sur NexaPay', 'Welcome to NexaPay'],
   'empty.home.p': ['Créez votre premier encaissement, ou chargez des données de démonstration pour voir l’analyse.', 'Create your first charge, or load demo data to see the analysis.'],
 
-  'an.title': ['Mes chiffres', 'My numbers'], 'an.sub': ['Conseils et tendances de votre boutique.', 'Advice and trends for your shop.'],
+  'an.title': ['Mes chiffres', 'My numbers'], 'an.tips': ['Conseils', 'Advice'], 'an.charts': ['Graphiques', 'Charts'],
+  'num.week': ['Encaissé cette semaine', 'Collected this week'], 'num.month': ['Encaissé ce mois-ci', 'Collected this month'],
+  'num.up': ['{p} de plus que le mois dernier à la même date', '{p} more than at this date last month'], 'num.down': ['{p} de moins que le mois dernier à la même date', '{p} less than at this date last month'],
+  'num.flat': ['Comme le mois dernier à la même date', 'Same as at this date last month'],
+  'goal.of': ['{p} de l’objectif', '{p} of your goal'], 'goal.is': ['Objectif : {v}', 'Goal: {v}'], 'goal.done': ['Objectif atteint !', 'Goal reached!'], 'goal.edit': ['Modifier', 'Change'],
+  'goal.set': ['Fixer un objectif', 'Set a goal'], 'goal.tW': ['Objectif de la semaine', 'Weekly goal'], 'goal.tM': ['Objectif du mois', 'Monthly goal'],
+  'goal.pW': ['Combien voulez-vous encaisser chaque semaine, du lundi au dimanche ?', 'How much do you want to collect each week, Monday to Sunday?'],
+  'goal.pM': ['Combien voulez-vous encaisser chaque mois ?', 'How much do you want to collect each month?'],
+  'goal.sug': ['Proposé : {v}', 'Suggested: {v}'], 'goal.sugW': ['Un peu plus que votre semaine habituelle.', 'A little above your usual week.'], 'goal.sugM': ['Un peu plus que votre mois habituel.', 'A little above your usual month.'],
+  'goal.save': ['Enregistrer l’objectif', 'Save the goal'], 'goal.del': ['Retirer l’objectif', 'Remove the goal'], 'goal.note': ['Gardé sur ce téléphone uniquement.', 'Kept on this phone only.'],
+  'goal.saved': ['Objectif enregistré', 'Goal saved'], 'goal.bad': ['Entrez un montant.', 'Enter an amount.'],
+  'fc.week': ['Prévision : environ {v} dimanche soir', 'Forecast: about {v} by Sunday night'], 'fc.month': ['Prévision : environ {v} fin {m}', 'Forecast: about {v} by the end of {m}'],
+  'fc.none': ['La prévision apparaît après 3 semaines de ventes.', 'The forecast appears after 3 weeks of sales.'],
+  'todo.t': ['À faire en premier', 'Do these first'], 'todo.more': [['Voir l’autre conseil', 'Voir les {n} autres conseils'], ['See the other tip', 'See {n} more tips']], 'todo.less': ['Voir moins', 'Show less'],
+  'ask.t': ['Posez une question', 'Ask a question'], 'ask.s': ['Les réponses sont calculées à partir de vos paiements.', 'The answers are computed from your payments.'],
+  'ask.ph': ['Question, produit ou client', 'Question, product, customer'], 'ask.none': ['Rien ne correspond. Essayez « stock », « crédit » ou le nom d’un client.', 'No match. Try “stock”, “credit” or a customer’s name.'],
+  'ask.back': ['Questions', 'Questions'], 'ask.more': ['À voir aussi', 'See also'], 'ask.src': ['Calculé à partir de vos paiements dans NexaPay.', 'Computed from your payments in NexaPay.'],
+  'ask.few': ['Pas encore assez de paiements pour répondre. Revenez après quelques jours.', 'Not enough payments yet to answer. Come back in a few days.'],
+  'ask.isP': ['Produit', 'Product'], 'ask.isC': ['Client', 'Customer'],
+  'ask.q.today': ['Combien ai-je encaissé aujourd’hui ?', 'How much did I collect today?'], 'ask.q.month': ['Combien ai-je encaissé ce mois-ci ?', 'How much did I collect this month?'],
+  'ask.q.fc': ['Combien vais-je encaisser cette semaine ?', 'How much will I collect this week?'], 'ask.q.fcS': ['Combien vais-je encaisser ce mois-ci ?', 'How much will I collect this month?'],
+  'ask.q.day': ['Quel est mon meilleur jour ?', 'What is my best day?'], 'ask.q.hour': ['À quelle heure je vends le plus ?', 'What time do I sell the most?'],
+  'ask.q.top': ['Qu’est-ce qui se vend le mieux ?', 'What sells best?'], 'ask.q.topS': ['Qu’est-ce qui rapporte le plus ?', 'What earns the most?'],
+  'ask.q.sleep': ['Quels produits ne se vendent plus ?', 'Which products stopped selling?'], 'ask.q.stock': ['Que dois-je racheter ?', 'What should I restock?'],
+  'ask.q.best': ['Qui sont mes meilleurs clients ?', 'Who are my best customers?'], 'ask.q.lost': ['Quels clients ne viennent plus ?', 'Which customers stopped coming?'],
+  'ask.q.owe': ['Qui me doit de l’argent ?', 'Who owes me money?'], 'ask.q.wait': ['Combien d’argent est en attente ?', 'How much money is waiting?'],
+  'ask.q.why': ['Pourquoi des clients annulent ?', 'Why do customers cancel?'], 'ask.q.avg': ['Combien dépense un client en moyenne ?', 'How much does a customer spend on average?'],
+  'ask.q.delay': ['En combien de temps suis-je payé ?', 'How long until I get paid?'], 'ask.q.tips': ['Que puis-je améliorer ?', 'What can I improve?'],
+  'ask.a.today': [['{n} paiement reçu.', '{n} paiements reçus.'], ['{n} payment received.', '{n} payments received.']], 'ask.a.today0': ['Rien encaissé pour l’instant.', 'Nothing collected yet.'],
+  'ask.a.usual': ['Un {d} habituel : environ {v}.', 'A usual {d}: about {v}.'],
+  'ask.a.month': [['{n} paiement depuis le 1er du mois.', '{n} paiements depuis le 1er du mois.'], ['{n} payment since the 1st.', '{n} payments since the 1st.']],
+  'ask.a.monthD': ['Meilleure journée : {d}, {v}.', 'Best day: {d}, {v}.'],
+  'ask.a.fc': [['{v} déjà encaissés. Le reste suit votre moyenne des {n} dernières semaines, jour par jour.', '{v} déjà encaissés. Le reste suit votre moyenne des {n} dernières semaines, jour par jour.'], ['{v} already collected. The rest follows your average of the last {n} weeks, day by day.', '{v} already collected. The rest follows your average of the last {n} weeks, day by day.']],
+  'ask.a.fcM': ['{v} déjà encaissés, et {d} de factures à échéance avant la fin du mois. Les factures en retard ne sont pas comptées.', '{v} already collected, and {d} of invoices due before the end of the month. Late invoices are not counted.'],
+  'ask.a.fcM0': ['{v} déjà encaissés. Le reste suit le rythme de vos paiements sans facture.', '{v} already collected. The rest follows the pace of your payments without an invoice.'],
+  'ask.a.in': ['Encaissé', 'Collected'], 'ask.a.proj': ['Prévu', 'Expected'],
+  'ask.a.day': ['{v} en moyenne ce jour-là, contre {o} les autres jours.', '{v} on average that day, against {o} on other days.'],
+  'ask.a.hour': ['{s} de vos paiements arrivent à ce moment. Publiez vos offres vers {c}.', '{s} of your payments come in then. Post your offers around {c}.'],
+  'ask.a.top': ['{p} : {s} de tout ce que vous avez encaissé en {n} jours.', '{p}: {s} of everything you collected in {n} days.'],
+  'ask.a.sold': [['{n} vendu', '{n} vendus'], ['{n} sold', '{n} sold']], 'ask.a.paid': [['{n} paiement', '{n} paiements'], ['{n} payment', '{n} payments']],
+  'ask.a.sleep0': ['Tous vos produits en stock se sont vendus ces 30 derniers jours.', 'Every product in stock sold in the last 30 days.'],
+  'ask.a.sleep': ['Rien vendu depuis 30 jours. {v} de marchandise attend : baissez un peu le prix, ou montrez-les sur WhatsApp.', 'Nothing sold in 30 days. {v} of goods is waiting: lower the price a little, or show them on WhatsApp.'],
+  'ask.a.never': ['jamais vendu', 'never sold'], 'ask.a.lastSold': ['dernière vente le {d}', 'last sold on {d}'], 'ask.a.inStock': ['{n} en stock', '{n} in stock'],
+  'ask.a.stock0': ['Rien à racheter cette semaine : vos stocks suffisent.', 'Nothing to restock this week: you have enough.'],
+  'ask.a.stock': ['De quoi tenir deux semaines, au rythme de vos ventes. Touchez un produit pour l’ajouter au stock.', 'Enough for two weeks at your sales pace. Tap a product to add it to stock.'],
+  'ask.a.out': ['Épuisé', 'Sold out'], 'ask.a.left': [['Reste {n}', 'Reste {n}'], ['{n} left', '{n} left']], 'ask.a.lasts': [['environ {n} jour', 'environ {n} jours'], ['about {n} day', 'about {n} days']],
+  'ask.a.buy': ['+ {n}', '+ {n}'],
+  'ask.a.best': ['Vos meilleurs clients des {n} derniers jours.', 'Your best customers of the last {n} days.'], 'ask.a.best1': ['{c} : {s} de tout ce que vous avez encaissé.', '{c}: {s} of everything you collected.'],
+  'ask.a.lost0': ['Vos clients habituels sont tous revenus récemment.', 'All your regular customers came back recently.'], 'ask.a.lost': [['Un petit message suffit souvent pour le faire revenir.', 'Un petit message suffit souvent pour les faire revenir.'], ['A short message is often enough to bring them back.', 'A short message is often enough to bring them back.']],
+  'ask.a.seen': ['vu {d}', 'last seen {d}'],
+  'ask.a.owe0': ['Personne ne vous doit d’argent en ce moment.', 'Nobody owes you money right now.'],
+  'ask.a.owe': [['{n} client doit encore vous payer.', '{n} clients doivent encore vous payer.'], ['{n} customer still has to pay you.', '{n} customers still have to pay you.']],
+  'ask.a.oweL': ['En retard : {v}.', 'Late: {v}.'], 'ask.a.lateD': [['{n} jour de retard', '{n} jours de retard'], ['{n} day late', '{n} days late']], 'ask.a.due': ['à payer le {d}', 'due on {d}'],
+  'ask.a.wait0': ['Aucun paiement en attente.', 'No payments waiting.'],
+  'ask.a.wait': [['{n} paiement en attente.', '{n} paiements en attente.'], ['{n} payment waiting.', '{n} payments waiting.']], 'ask.a.waitO': [['{n} client a ouvert le lien sans payer.', '{n} clients ont ouvert le lien sans payer.'], ['{n} customer opened the link without paying.', '{n} customers opened the link without paying.']],
+  'ask.a.why0': ['Aucune annulation par un client ces 30 derniers jours.', 'No cancellations by customers in the last 30 days.'],
+  'ask.a.why': [['{n} commande annulée par un client en 30 jours. Motif le plus fréquent :', '{n} commandes annulées par des clients en 30 jours. Motif le plus fréquent :'], ['{n} order canceled by a customer in 30 days. Most common reason:', '{n} orders canceled by customers in 30 days. Most common reason:']],
+  'ask.a.avg': [['En moyenne, sur {n} paiement en {d} jours.', 'En moyenne, sur {n} paiements en {d} jours.'], ['On average, over {n} payment in {d} days.', 'On average, over {n} payments in {d} days.']],
+  'ask.a.more': ['{p} de plus que la période d’avant.', '{p} more than the period before.'], 'ask.a.less': ['{p} de moins que la période d’avant.', '{p} less than the period before.'], 'ask.a.same': ['Comme la période d’avant.', 'Same as the period before.'],
+  'ask.a.delayF': [['{n} jour', '{n} jours'], ['{n} day', '{n} days']], 'ask.a.delay': [['Entre la facture et le paiement, en moyenne sur {n} facture.', 'Entre la facture et le paiement, en moyenne sur {n} factures.'], ['From invoice to payment, on average over {n} invoice.', 'From invoice to payment, on average over {n} invoices.']],
+  'ask.a.slow': [['{n} payée après la date prévue.', '{n} payées après la date prévue.'], ['{n} was paid after the due date.', '{n} were paid after the due date.']],
+  'ask.a.tips': ['Les trois choses les plus utiles à faire maintenant.', 'The three most useful things to do now.'],
+  'ask.a.prod': [['{n} vendu en 30 jours.', '{n} vendus en 30 jours.'], ['{n} sold in 30 days.', '{n} sold in 30 days.']], 'ask.a.prod0': ['Pas de vente ces 30 derniers jours.', 'No sales in the last 30 days.'],
+  'ask.a.pStock': ['En stock : {n}.', 'In stock: {n}.'], 'ask.a.pLasts': [['De quoi tenir environ {n} jour.', 'De quoi tenir environ {n} jours.'], ['Enough for about {n} day.', 'Enough for about {n} days.']],
+  'ask.a.cust': [['{n} paiement en tout.', '{n} paiements en tout.'], ['{n} payment in total.', '{n} payments in total.']], 'ask.a.custL': ['Dernier passage {d}.', 'Last visit {d}.'], 'ask.a.custO': ['Doit encore {v}.', 'Still owes {v}.'],
+  'ask.go.stock': ['Voir mes produits', 'See my products'], 'ask.go.sales': ['Voir l’historique', 'See the history'], 'ask.go.wait': ['Voir les paiements en attente', 'See waiting payments'],
+  'ask.go.owe': ['Voir qui doit payer', 'See who owes'], 'ask.go.cust': ['Ouvrir la fiche client', 'Open the customer’s file'], 'ask.go.prod': ['Ouvrir le produit', 'Open the product'], 'ask.go.charts': ['Voir les graphiques', 'See the charts'],
+  'ask.see': ['Voir la réponse', 'See the answer'],
+  'an.when': ['Quand vendez-vous ?', 'When do you sell?'], 'an.whenS': ['Montant encaissé selon le jour et l’heure', 'Amount collected by day and hour'], 'an.best': ['Votre meilleur moment : {d}, {h}.', 'Your best time: {d}, {h}.'],
+  'an.little': ['peu', 'little'], 'an.lot': ['beaucoup', 'a lot'], 'an.col.best': ['Meilleur moment', 'Best time'], 'an.col.total': ['Total', 'Total'], 'an.hrs': ['{a}\u00a0h\u00a0–\u00a0{b}\u00a0h', '{a}:00\u00a0–\u00a0{b}:00'], 'an.hr': ['{a} h', '{a}:00'],
+  'an.cmp': ['Comparé aux {n} jours d’avant', 'Compared with the {n} days before'], 'an.cmpY': ['Comparé aux 12 mois d’avant', 'Compared with the 12 months before'],
+  'score.w1': ['Très bon', 'Very good'], 'score.w2': ['Bon', 'Good'], 'score.w3': ['Moyen', 'Average'], 'score.w4': ['À surveiller', 'Needs attention'],
   'an.period': ['Période des graphiques', 'Chart period'], 'an.d7': ['7 jours', '7 days'], 'an.d30': ['30 jours', '30 days'], 'an.d90': ['90 jours', '90 days'],
   'an.revenue': ['Chiffre d’affaires', 'Revenue'], 'an.byDay': ['Ventes payées par jour', 'Paid sales per day'], 'an.byWeek': ['Ventes payées par semaine', 'Paid sales per week'],
   'an.hours': ['Heures de vente', 'Sales by hour'], 'an.hoursSub': ['Nombre de ventes payées selon l’heure de la journée', 'Number of paid sales by hour of day'],
@@ -903,8 +1070,11 @@ const DICT = {
   'adv.out.t': ['{p} est en rupture de stock', '{p} is out of stock'],
   'adv.out.b': ['Aucun nouveau QR n’est possible pour ce produit tant que le stock n’est pas renouvelé.', 'No new QR code is possible for this product until you restock it.'],
   'adv.low.t': ['Stock bas : {p}', 'Low stock: {p}'],
-  'adv.low.b': [['Il reste {n} unité disponible, sous votre seuil de {a}.', 'Il reste {n} unités disponibles, sous votre seuil de {a}.'], ['{n} unit left, below your alert level of {a}.', '{n} units left, below your alert level of {a}.']],
-  'adv.low.v': [' Vous en vendez environ {v} par semaine.', ' You sell about {v} a week.'],
+  'adv.low.b': [['Il en reste {n}.', 'Il en reste {n}.'], ['{n} left.', '{n} left.']],
+  'adv.low.d': [['Au rythme de vos ventes, cela dure environ {n} jour.', 'Au rythme de vos ventes, cela dure environ {n} jours.'], ['At your sales pace, that lasts about {n} day.', 'At your sales pace, that lasts about {n} days.']],
+  'adv.stock.t': ['{n} produits à racheter', '{n} products to restock'], 'adv.stock.out': ['{p} (épuisé)', '{p} (sold out)'], 'adv.stock.left': ['{p} (reste {n})', '{p} ({n} left)'], 'adv.stock.go': ['Voir quoi racheter', 'See what to buy'],
+  'adv.credit.t': [['{n} client a dépassé la date de paiement', '{n} clients ont dépassé la date de paiement'], ['{n} customer is past the due date', '{n} customers are past the due date']],
+  'adv.credit.b': [['{name} vous doit {v}, avec {n} jour de retard. Un rappel poli suffit souvent.', '{name} vous doit {v}, avec {n} jours de retard. Un rappel poli suffit souvent.'], ['{name} owes you {v}, {n} day late. A polite reminder is often enough.', '{name} owes you {v}, {n} days late. A polite reminder is often enough.']],
   'adv.restock': ['Renouveler le stock', 'Restock'],
   'adv.pending.t': [['{n} lien attend un paiement depuis plus de 24 h', '{n} liens attendent un paiement depuis plus de 24 h'], ['{n} link has been waiting for over 24 h', '{n} links have been waiting for over 24 h']],
   'adv.pending.b': ['Le plus ancien date du {d}. Relancez ces clients avant que les liens n’expirent.', 'The oldest is from {d}. Follow up before the links expire.'],
@@ -1172,7 +1342,6 @@ const DICT = {
   'homeS.say.flat': ['Vous avez encaissé {rev} ces 30 derniers jours, autant que les 30 jours précédents.', 'You collected {rev} in the last 30 days, about the same as the 30 days before.'],
   'homeS.say.first': ['Vous avez encaissé {rev} ces 30 derniers jours.', 'You collected {rev} in the last 30 days.'],
   'homeS.say.none': ['Aucun paiement reçu ces 30 derniers jours.', 'No payments received in the last 30 days.'],
-  'kpiS.rev': ['Encaissé (30 jours)', 'Collected (30 days)'], 'kpiS.vsPrev': ['{d} vs 30 jours préc.', '{d} vs previous 30 days'], 'kpiS.stable': ['Stable vs 30 jours préc.', 'Flat vs previous 30 days'],
   'kpiS.owed': ['À encaisser', 'Still to collect'], 'kpiS.late': ['En retard', 'Late'], 'kpiS.nInv': [['{n} facture', '{n} factures'], ['{n} invoice', '{n} invoices']],
   'kpiS.delay': ['Délai de paiement', 'Time to get paid'], 'kpiS.days': [['{n} jour', '{n} jours'], ['{n} day', '{n} days']], 'kpiS.delaySub': ['moyenne sur 90 jours', '90-day average'],
   'recentS.title': ['Derniers paiements et factures', 'Latest payments and invoices'],
@@ -1377,7 +1546,10 @@ const money = n => nf(Math.round(Number(n) || 0), { style: 'currency', currency:
 const moneyK = n => (Math.abs(n) >= 10000 ? nf(n / 1000, { maximumFractionDigits: 1 }) + (LANG === 'en' ? 'k' : ' k') : nf(Math.round(n)));
 const pct = (x, signed) => (signed && x > 0 ? '+' : '') + nf(x, { style: 'percent', maximumFractionDigits: 0 });
 const ts = s => (s ? Date.parse(s) : NaN);
-const fDate = (v, o) => new Intl.DateTimeFormat(LOC(), o || { day: 'numeric', month: 'long' }).format(new Date(v));
+const fDate = (v, o) => {
+  const s = new Intl.DateTimeFormat(LOC(), o || { day: 'numeric', month: 'long' }).format(new Date(v));
+  return LANG === 'fr' ? s.replace(/(^|\s)1 (?=[a-zéû])/, '$11er ') : s; // 1er janvier
+};
 const fTime = v => new Intl.DateTimeFormat(LOC(), { hour: '2-digit', minute: '2-digit' }).format(new Date(v));
 const fDateTime = v => new Intl.DateTimeFormat(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(v));
 function ago(v, now = Date.now()) {
@@ -1420,6 +1592,7 @@ const ICONS = {
   eyeOff: '<path d="M4 4l16 16M9.9 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4M6.1 6.9A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.300 10.300 0 0 0 4.400-1M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
   mobile: '<rect x="7" y="2.5" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
   play: '<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', voice: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M9 21h6"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   contrast: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
@@ -1638,7 +1811,8 @@ const inLang = names => names[LANGS[LANG].i] || names[0];
 function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 function pickW(r, items, w) { let s = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < items.length; i++) { s -= w[i]; if (s <= 0) return items[i]; } return items[items.length - 1]; }
 
-/* ---------- analysis engine (rules, computed in the browser) ---------- */
+/* ---------- analysis engine (rules, computed in the browser; the arithmetic is in insights.js) ---------- */
+const Calc = NexaInsights;
 const FINAL = ['paid', 'failed', 'canceled', 'expired'];
 const whenPaid = o => ts(o.resolved_at) || ts(o.created_at);
 /* when something last happened to an order: its payment, failure, cancel or expiry; its creation while it waits */
@@ -1744,17 +1918,19 @@ function buildAdvice({ now, profiles, paid, pending, d30, week }) {
     add('idea', 'info', 0, t('adv.nodata.t'), t('adv.nodata.b'), { label: t('pr.seed'), go: '#profile' });
     return A;
   }
-  // stock
-  for (const p of S.products.filter(p => p.active && tracks(p))) {
-    if (p.stock === 0) {
-      add('urgent', 'box', 100 + p.reserved, t('adv.out.t', { p: p.name }), t('adv.out.b'), { label: t('adv.restock'), act: 'restock', id: p.id });
-    } else if (p.stock <= p.alert_level) {
-      const sold4w = sum(paid.filter(o => o.product_id === p.id && whenPaid(o) >= now - 28 * DAY), o => o.quantity);
-      const v = Math.round(sold4w / 4);
-      add('important', 'box', 60 - p.stock, t('adv.low.t', { p: p.name }),
-        t('adv.low.b', { n: p.stock, a: p.alert_level }) + (v >= 1 ? t('adv.low.v', { v }) : ''), { label: t('adv.restock'), act: 'restock', id: p.id });
-    }
+  // stock: one tip for one product, one tip for several
+  const need = Calc.restock(S.products, S.orders, now);
+  if (need.length === 1) {
+    const p = need[0];
+    if (p.stock === 0) add('urgent', 'box', 100, t('adv.out.t', { p: p.name }), t('adv.out.b'), { label: t('adv.restock'), act: 'restock', id: p.id });
+    else add('important', 'box', 60, t('adv.low.t', { p: p.name }), t('adv.low.b', { n: p.stock }) + (p.days == null ? '' : ' ' + t('adv.low.d', { n: Math.max(1, p.days) })), { label: t('adv.restock'), act: 'restock', id: p.id });
+  } else if (need.length) {
+    const names = need.slice(0, 3).map(p => t(p.stock === 0 ? 'adv.stock.out' : 'adv.stock.left', { p: p.name, n: p.stock })).join(', ');
+    add(need[0].stock === 0 ? 'urgent' : 'important', 'box', 100, t('adv.stock.t', { n: need.length }), names + (need.length > 3 ? '…' : '.'), { label: t('adv.stock.go'), ask: 'stock' });
   }
+  // customers who took goods on credit and are past the date
+  const lateC = Calc.owes(S.orders, S.customers, now).filter(c => c.late);
+  if (lateC.length) add('important', 'cal', 90, t('adv.credit.t', { n: lateC.length }), t('adv.credit.b', { name: lateC[0].name, v: money(lateC[0].lateV), n: lateC[0].lateDays }), { label: t('ask.go.owe'), ask: 'owe' });
   // products that customers cancel or fail to pay
   const recent = S.orders.filter(o => ts(o.created_at) >= d30 && ['paid', 'failed', 'canceled'].includes(o.status) && o.canceled_by !== 'merchant');
   const byProd = {};
@@ -1771,9 +1947,9 @@ function buildAdvice({ now, profiles, paid, pending, d30, week }) {
         { label: t('adv.seeSales'), search: name });
     });
   // waiting links
-  const stale = pending.filter(o => now - ts(o.created_at) > DAY).sort((a, b) => ts(a.created_at) - ts(b.created_at));
+  const stale = pending.filter(o => o.kind !== 'invoice' && now - ts(o.created_at) > DAY).sort((a, b) => ts(a.created_at) - ts(b.created_at));
   if (stale.length) add('important', 'clock', 55, t('adv.pending.t', { n: stale.length }), t('adv.pending.b', { d: fDate(stale[0].created_at) }), { label: t('adv.seePending'), filter: 'pending' });
-  const hesitant = pending.filter(o => o.opened_at && now - ts(o.opened_at) > 30 * MIN);
+  const hesitant = pending.filter(o => o.kind !== 'invoice' && o.opened_at && now - ts(o.opened_at) > 30 * MIN);
   if (hesitant.length) add('important', 'eye', 58, t('adv.opened.t', { n: hesitant.length }), t('adv.opened.b'), { label: t('adv.seePending'), filter: 'pending' });
   // revenue trend
   const best = bestProduct(paid, now - 7 * DAY) || bestProduct(paid, d30);
@@ -1798,14 +1974,14 @@ function buildAdvice({ now, profiles, paid, pending, d30, week }) {
     p30.forEach(o => hours[new Date(whenPaid(o)).getHours()]++);
     let bestH = 0, bestN = -1;
     for (let h = 0; h <= 21; h++) { const n = hours[h] + hours[h + 1] + hours[h + 2]; if (n > bestN) { bestN = n; bestH = h; } }
-    if (bestN / p30.length >= 0.35) add('idea', 'clock', 30, t('adv.peak.t', { a: bestH, b: bestH + 3 }), t('adv.peak.b', { s: pct(bestN / p30.length), c: Math.max(0, bestH - 1) }), { label: t('an.title'), go: '#analysis' });
+    if (bestN / p30.length >= 0.35) add('idea', 'clock', 30, t('adv.peak.t', { a: bestH, b: bestH + 3 }), t('adv.peak.b', { s: pct(bestN / p30.length), c: Math.max(0, bestH - 1) }), { label: t('ask.see'), ask: 'hour' });
     const days = Array(7).fill(0);
     p30.forEach(o => { days[new Date(whenPaid(o)).getDay()] += Number(o.amount); });
     const tot = sum(days), bd = days.indexOf(Math.max(...days));
     if (tot > 0 && days[bd] / tot >= 0.22) {
       const ref = new Date(2026, 10, 1 + ((bd - new Date(2026, 10, 1).getDay() + 7) % 7));
       const dayName = new Intl.DateTimeFormat(LOC(), { weekday: 'long' }).format(ref);
-      add('idea', 'chart', 28, t('adv.day.t', { day: LANG === 'en' ? dayName[0].toUpperCase() + dayName.slice(1) : dayName }), t('adv.day.b', { s: pct(days[bd] / tot) }), { label: t('an.title'), go: '#analysis' });
+      add('idea', 'chart', 28, t('adv.day.t', { day: LANG === 'en' ? dayName[0].toUpperCase() + dayName.slice(1) : dayName }), t('adv.day.b', { s: pct(days[bd] / tot) }), { label: t('ask.see'), ask: 'day' });
     }
   }
   const b30 = bestProduct(paid, d30);
@@ -1847,8 +2023,6 @@ function series(periodDays) {
       rev.push({ label: fDate(a + DAY, { day: 'numeric', month: 'short' }), short: fDate(a + DAY, { day: 'numeric', month: 'numeric' }), v, key: a });
     }
   }
-  const hours = Array.from({ length: 24 }, (_, h) => ({ label: h + ' h', short: String(h), v: 0 }));
-  paid.forEach(o => { hours[new Date(whenPaid(o)).getHours()].v++; });
   const prod = {};
   paid.forEach(o => { prod[o.product_name] = (prod[o.product_name] || 0) + Number(o.amount); });
   const top = Object.entries(prod).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, v]) => ({ label, v }));
@@ -1857,7 +2031,7 @@ function series(periodDays) {
   const rs = {};
   made.filter(o => o.status === 'canceled' && o.canceled_by === 'customer').forEach(o => { rs[o.cancel_reason || 'other'] = (rs[o.cancel_reason || 'other'] || 0) + 1; });
   const reasons = Object.entries(rs).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: reasonLabel(k), v }));
-  return { rev, hours, top, outcomes, reasons, made: made.length, paidN: paid.length };
+  return { rev, top, outcomes, reasons, made: made.length, paidN: paid.length };
 }
 
 /* ---------- charts: thin columns, recessive grid, tooltip on hover/focus, table twin ---------- */
@@ -1866,7 +2040,7 @@ function niceMax(v) {
   const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
 }
-function colChart(data, { fmt = String, axis = String, hi = () => false, every = 1, label = '' } = {}) {
+function colChart(data, { fmt = String, axis = String, hi = () => false, every = 1, label = '', val } = {}) { // val: the column that wears its figure (the highest by default)
   const W = 340, H = 168, L = 34, R = 4, TOP = 14, B = 22, pw = W - L - R, ph = H - TOP - B;
   const max = niceMax(Math.max(...data.map(d => d.v), 0));
   const slot = pw / data.length, bw = Math.min(24, Math.max(3, slot * 0.64));
@@ -1888,16 +2062,26 @@ function colChart(data, { fmt = String, axis = String, hi = () => false, every =
       + `<path class="bar${hi(d, i) ? ' hi' : ''}" d="${path}" pointer-events="none"/></g>`;
     if (i % every === 0 || i === data.length - 1) bars += `<text class="axis" x="${L + i * slot + slot / 2}" y="${H - 6}" text-anchor="middle">${esc(d.short)}</text>`;
   });
-  const pk = data[peak];
-  if (pk && pk.v > 0) bars += `<text class="val" x="${L + peak * slot + slot / 2}" y="${y(pk.v) - 5}" text-anchor="middle">${esc(axis(pk.v))}</text>`;
+  const at = val == null ? peak : val, pk = data[at];
+  if (pk && pk.v > 0) bars += `<text class="val" x="${L + at * slot + slot / 2}" y="${y(pk.v) - 5}" text-anchor="middle">${esc(axis(pk.v))}</text>`;
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}${bars}</svg></div>`;
 }
 function hBars(data, fmt) {
   const max = Math.max(...data.map(d => d.v), 1);
-  return `<div class="hbars">${data.map(d => `<div class="hbar"><span class="name" title="${esc(d.label)}">${esc(d.label)}</span>
-    <span class="track"><span class="fill" style="width:${Math.max(2, (d.v / max) * 72)}%"></span><span class="fig">${esc(fmt(d.v))}</span></span></div>`).join('')}</div>`;
+  return `<div class="hbars">${data.map(d => `<div class="hbar"><span class="hb-top"><span class="name" title="${esc(d.label)}">${esc(d.label)}</span><span class="fig">${esc(fmt(d.v))}</span></span>
+    <span class="track"><span class="fill" style="width:${Math.max(2, (d.v / max) * 100)}%"></span></span></div>`).join('')}</div>`;
 }
-const OUTCOME_FILL = { paid: '#087F5B', pending: '#E0B23F', expired: '#A08467', canceled: '#8A94A0', failed: '#C8402F', ontime: '#087F5B', latepaid: '#A08467', late: '#C8402F' };
+/* money by weekday (rows) and time of day (columns): one blue, four steps, the best moment outlined */
+const weekdayName = (d, style) => fDate(new Date(2026, 5, 1 + d), { weekday: style || 'long' }); // 0 = Monday (1 June 2026 is one)
+const cap1 = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const hoursTxt = ([a, b]) => t('an.hrs', { a, b });
+function heatChart(h) {
+  const step = v => Math.max(1, Math.ceil((v / h.max) * 4));
+  return `<div class="chart heat" role="img" aria-label="${T('an.whenS')}" style="--n:${h.slots.length}"><span></span>${h.slots.map(x => `<span class="hx">${x[0]}</span>`).join('')}`
+    + h.grid.map((row, d) => `<span>${esc(weekdayName(d, 'short').replace('.', ''))}</span>` + row.map((c, k) => `<i class="${c.n ? 'q' + step(c.v) : ''}${h.best.d === d && h.best.k === k ? ' best' : ''}"`
+      + ` data-tip="${esc(cap1(weekdayName(d)) + ', ' + hoursTxt(h.slots[k]))}|${esc(money(c.v))}" data-sub="${T('ask.a.paid', { n: c.n })}"></i>`).join('')).join('')
+    + `</div><div class="heat-key">${T('an.little')}${[1, 2, 3, 4].map(n => `<i class="q${n}"></i>`).join('')}${T('an.lot')}</div>`;
+}
 /* columns split in two: verified (bottom, dark) and declared (top, light), 2px gap between the two parts */
 function stackChart(data, { fmt = String, axis = String, every = 1, label = '', la = '', lb = '' } = {}) {
   const W = 340, H = 168, L = 34, R = 4, TOP = 14, B = 22, pw = W - L - R, ph = H - TOP - B;
@@ -1928,20 +2112,14 @@ function stackChart(data, { fmt = String, axis = String, every = 1, label = '', 
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}${bars}</svg></div>
     <div class="legend"><span><i style="background:var(--brand)"></i>${esc(la)}</span><span><i style="background:var(--dec)"></i>${esc(lb)}</span></div>`;
 }
-function lum(hex) {
-  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-}
+/* one bar cut in parts: what became of the links, or of the invoices */
 function tallSeg(parts) {
-  parts = parts.map(p => Object.assign({}, p, { key: p.fill || p.key }));
-  const total = sum(parts, p => p.v) || 1;
+  const total = sum(parts, p => p.v) || 1, fill = p => `background:var(--o-${p.fill || p.key})`;
   const blocks = parts.filter(p => p.v > 0).map(p => {
-    const share = p.v / total, fill = OUTCOME_FILL[p.key];
-    const ink = lum(fill) > 0.3 ? '#14201B' : '#fff';
-    const txt = share >= 0.12 ? pct(share) : '';
-    return `<i style="flex:${p.v} 1 0;background:${fill};color:${ink}" title="${esc(p.label + ' : ' + p.v + ' (' + pct(share) + ')')}">${esc(txt)}</i>`;
+    const share = p.v / total;
+    return `<i style="flex:${p.v} 1 0;${fill(p)};color:var(--o-${p.fill || p.key}-ink)" title="${esc(p.label + ' : ' + p.v + ' (' + pct(share) + ')')}">${share >= 0.12 ? esc(pct(share)) : ''}</i>`;
   }).join('');
-  const legend = parts.map(p => `<span><i style="background:${OUTCOME_FILL[p.key]}"></i>${esc(p.label)} <b class="num">${p.v}</b></span>`).join('');
+  const legend = parts.map(p => `<span><i style="${fill(p)}"></i>${esc(p.label)} <b class="num">${p.v}</b></span>`).join('');
   return `<div class="seg-tall" role="img" aria-label="${esc(parts.map(p => p.label + ' ' + p.v).join(', '))}">${blocks}</div><div class="legend">${legend}</div>`;
 }
 function dataTable(key, cols, rows) {
@@ -1950,23 +2128,29 @@ function dataTable(key, cols, rows) {
     + (open ? `<table class="tbl"><thead><tr>${cols.map((c, i) => `<th${i ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>`
       + rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('') + '</tbody></table>' : '');
 }
-/* tooltip: one per chart, follows hover and keyboard focus */
+/* tooltip: one per chart, follows hover and keyboard focus; on a phone it stays after the tap */
 function showTip(el) {
   const ch = el.closest('.chart');
   if (!ch) return;
+  $$('.tt').forEach(x => { if (x.parentNode !== ch) x.remove(); });
   let tip = ch.querySelector('.tt');
   if (!tip) { tip = document.createElement('div'); tip.className = 'tt'; ch.appendChild(tip); }
   const [lab, val] = (el.getAttribute('data-tip') || '').split('|');
-  const sub = el.getAttribute('data-sub');
+  const sub = el.getAttribute('data-sub'), box = ch.getBoundingClientRect(), r = el.getBoundingClientRect();
   tip.innerHTML = `<b>${esc(val)}</b>${esc(lab)}${sub ? `<span style="display:block;opacity:.8">${esc(sub)}</span>` : ''}`;
-  tip.style.left = el.getAttribute('data-x') + '%';
-  tip.style.top = el.getAttribute('data-y') + '%';
+  const x = el.hasAttribute('data-x') ? (el.getAttribute('data-x') / 100) * box.width : r.left - box.left + r.width / 2;
+  const y = el.hasAttribute('data-y') ? (el.getAttribute('data-y') / 100) * box.height : r.top - box.top;
+  const half = tip.offsetWidth / 2;
+  tip.style.left = clamp(x, half - 8, box.width - half + 8) + 'px';
+  tip.style.top = y + 'px';
 }
-function hideTip(el) { const tip = el.closest('.chart') && el.closest('.chart').querySelector('.tt'); if (tip) tip.remove(); }
-document.addEventListener('pointerover', e => { const el = e.target.closest && e.target.closest('.chart [data-tip]'); if (el) showTip(el); });
-document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('.chart [data-tip]'); if (el) hideTip(el); });
-document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('.chart [data-tip]'); if (el) showTip(el); });
-document.addEventListener('focusout', e => { const el = e.target.closest && e.target.closest('.chart [data-tip]'); if (el) hideTip(el); });
+const hideTips = () => $$('.tt').forEach(x => x.remove());
+const tipOf = e => e.target.closest && e.target.closest('.chart [data-tip]');
+document.addEventListener('pointerover', e => { const el = tipOf(e); if (el) showTip(el); });
+document.addEventListener('pointerout', e => { if (e.pointerType !== 'touch' && tipOf(e)) hideTips(); });
+document.addEventListener('pointerdown', e => { if (!tipOf(e)) hideTips(); });
+document.addEventListener('focusin', e => { const el = tipOf(e); if (el) showTip(el); });
+document.addEventListener('focusout', e => { if (tipOf(e)) hideTips(); });
 
 /* ---------- screens ---------- */
 /* the customer's link. In the demo the order travels inside the link, and this screen answers for it (see demo.js) */
@@ -1976,13 +2160,12 @@ const payURL = o => {
   return new URL('pay.html?x=' + NexaDemo.encodeLink(o, S.profile), location.href).href;
 };
 const custName = o => o.customer_name || (o.customer_id && byId(S.customers, o.customer_id) || {}).name || '';
-const deltaTxt = (d, kind, key) => {
+/* the change from the period before, with an arrow: money and averages in %, counts as they are, rates in points */
+const deltaTxt = (d, kind) => {
   if (d == null || !isFinite(d)) return '';
-  const cls = Math.abs(d) < 0.005 ? 'flat' : d > 0 ? 'up' : 'down';
-  if (cls === 'flat') return `<div class="d flat">${T(key ? 'kpiS.stable' : 'kpi.stable')}</div>`;
-  const sign = d > 0 ? '+' : '\u2212';
-  const val = kind === 'pts' ? sign + nf(Math.abs(Math.round(d * 100))) + ' pts' : kind === 'n' ? sign + nf(Math.abs(d)) : sign + pct(Math.abs(d));
-  return `<div class="d ${cls}">${T(key || 'kpi.vsPrev', { d: val })}</div>`;
+  if (Math.abs(d) < 0.005) return `<div class="d flat">${T('kpi.stable')}</div>`;
+  const sign = d > 0 ? '+' : '\u2212', val = kind === 'pts' ? t('kpi.pts', { d: sign + nf(Math.abs(Math.round(d * 100))) }) : sign + (kind === 'n' ? nf(Math.abs(d)) : pct(Math.abs(d)));
+  return `<div class="d ${d > 0 ? 'up' : 'down'}">${ic(d > 0 ? 'up' : 'down', 15, 2.4)}${esc(val)}</div>`;
 };
 const methodTxt = o => t('method.' + (o.method || 'other'));
 /* second line of a payment row: what, and when it is due or was created */
@@ -2008,8 +2191,9 @@ function adviceList(items) {
     if (a.action) {
       const at = a.action.act ? `data-act="${a.action.act}" data-id="${a.action.id}"` : a.action.filter ? `data-act="go-sales" data-f="${a.action.filter}"`
         : a.action.search ? `data-act="go-sales" data-f="all" data-q="${esc(a.action.search)}"`
+        : a.action.ask ? `data-act="ask" data-q="${a.action.ask}"`
         : a.action.clients ? `data-act="go-clients" data-f="${a.action.clients}"` : `data-act="go" data-href="${esc(a.action.go)}"`;
-      act = `<div class="act"><button class="link" ${at}>${esc(a.action.label)}</button></div>`;
+      act = `<div class="act"><button class="link" ${at}>${esc(a.action.label)}${ic('chevR', 16, 2.2)}</button></div>`;
     }
     return `<li><span class="lvl ${a.level}">${ic(a.icon, 18, 2)}</span><div><h3>${nobr(esc(a.title))}</h3><p>${nobr(esc(a.body))}</p>${act}</div></li>`;
   }).join('')}</ul>`;
@@ -2017,14 +2201,14 @@ function adviceList(items) {
 /* score card shared by both modes: prefix 'score' (shop, 7 days) or 'scoreS' (services, 30 days) */
 function scoreCard(sc, sp, prefix) {
   if (sc.total == null) return '';
-  const lab = k => T((prefix === 'scoreS' ? 'scoreS.' : 'score.') + k);
+  const lab = k => T((prefix === 'scoreS' ? 'scoreS.' : 'score.') + k), arc = 'M12 66a54 54 0 0 1 108 0', len = Math.PI * 54;
+  const word = t(sc.total >= 75 ? 'score.w1' : sc.total >= 55 ? 'score.w2' : sc.total >= 35 ? 'score.w3' : 'score.w4');
   return `<section class="sheet" aria-label="${T(prefix + '.title')}">
     <h2>${T(prefix + '.title')}</h2><div class="cap">${T(prefix + '.sub')}</div>
-    <div class="score-row"><div class="score-big">${sc.total}<small>/100</small></div>
-      ${sp.total != null ? `<span class="delta ${sc.total > sp.total ? 'up' : sc.total < sp.total ? 'down' : 'flat'}">${T(prefix + '.delta', { d: (sc.total > sp.total ? '+' : sc.total < sp.total ? '\u2212' : '') + Math.abs(sc.total - sp.total) })}</span>` : ''}</div>
-    <div class="meters">${sc.parts.map(p => `<div class="meter"><span>${lab(p.key)}</span>
-      <span class="bar${p.v == null ? ' na' : ''}" role="meter" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${p.v == null ? 0 : Math.round(p.v)}" aria-label="${lab(p.key)}">${p.v == null ? '' : `<i style="width:${(p.v / 25) * 100}%"></i>`}</span>
-      <span class="fig">${p.v == null ? T('score.na') : nf(Math.round(p.v)) + '/25'}</span></div>`).join('')}</div>
+    <div class="score-row g"><div class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sc.total}" aria-label="${T(prefix + '.title')}"><svg viewBox="0 0 132 76" aria-hidden="true"><path class="t" d="${arc}"/><path class="v" d="${arc}" style="stroke-dasharray:${((sc.total / 100) * len).toFixed(1)} 200"/></svg><b class="fig">${nf(sc.total)}</b></div>
+      <div><p class="score-word">${esc(word)}</p>${sp.total != null ? `<span class="delta ${sc.total > sp.total ? 'up' : sc.total < sp.total ? 'down' : 'flat'}">${T(prefix + '.delta', { d: (sc.total > sp.total ? '+' : sc.total < sp.total ? '\u2212' : '') + nf(Math.abs(sc.total - sp.total)) })}</span>` : ''}</div></div>
+    <div class="meters">${sc.parts.map(p => `<div class="meter"><span>${lab(p.key)}</span>${p.v == null ? `<span class="fig na">${T('score.na')}</span>`
+      : `<span class="bar" role="meter" aria-valuemin="0" aria-valuemax="25" aria-valuenow="${Math.round(p.v)}" aria-label="${lab(p.key)}"><i style="width:${(p.v / 25) * 100}%"></i></span><span class="fig">${nf(Math.round(p.v))}/25</span>`}</div>`).join('')}</div>
     <details class="how"><summary>${ic('info', 16, 2)}${T('score.how')}</summary><ul>${[1, 2, 3, 4, 5].map(i => `<li>${T(prefix + '.how' + i)}</li>`).join('')}</ul></details></section>`;
 }
 /* screens that live under the "Plus" menu start with a way back to it */
@@ -2109,13 +2293,14 @@ function moneyCard() {
       + `<text class="day${b.today ? ' today' : ''}" x="${x + bw / 2}" y="${base + 22}">${esc(b.label)}</text></g>`;
   }).join('');
   const desc = bars.map(b => `${fDate(b.day, { weekday: 'long' })} ${money(b.v)}`).join(', ');
-  const lw = lastWeekSoFar(now), d = lw > 0 ? (week - lw) / lw : null, flat = d != null && Math.abs(d) < 0.03;
+  const goal = goalNow(), lw = lastWeekSoFar(now), d = lw > 0 ? (week - lw) / lw : null, flat = d != null && Math.abs(d) < 0.03;
   const delta = d == null ? '' : `<p class="week-delta ${flat ? 'flat' : d > 0 ? 'up' : 'down'}">${ic(flat ? 'check' : d > 0 ? 'up' : 'down', 16, 2.4)}${T(flat ? 'home.vsFlat' : d > 0 ? 'home.vsUp' : 'home.vsDown', { p: pct(Math.abs(d)) })}</p>`;
   return `<section class="money" aria-label="${T('home.moneyAria')}">
     <div class="money-k">${ic('check', 18, 2.4)}${T('home.today')}</div>
     <div class="money-v fig fit" data-min="28" data-v="${Math.round(today)}">${moneyParts(S.heroShown == null ? today : S.heroShown)}</div>
     <svg class="week" viewBox="0 0 294 112" role="img" aria-labelledby="wk-t wk-d"><title id="wk-t">${T('home.byDay')}</title><desc id="wk-d">${esc(desc)}</desc>${cols}</svg>
     <div class="money-week"><span>${T('home.weekL')}</span><b class="fig week-total">${moneyParts(week)}</b></div>
+    ${goal && isShop() ? `<a class="goal-mini" href="#analysis"><span class="goal-bar"><i style="width:${Math.min(100, (week / goal) * 100)}%"></i></span><span>${week >= goal ? T('goal.done') : T('goal.of', { p: pct(week / goal) })}</span></a>` : ''}
     ${delta}
   </section>`;
 }
@@ -2169,44 +2354,207 @@ VIEWS.home = () => {
   ${recentCard()}`;
 };
 
-/* the weekly summary that used to sit on the home screen now opens "Mes chiffres" */
-function summaryShop(A) {
-  const w = A.week;
-  let say;
-  if (w.rev === 0) say = t('home.say.none');
-  else if (w.delta == null) say = t('home.say.first', { rev: money(w.rev) });
-  else if (Math.abs(w.delta) < 0.03) say = t('home.say.flat', { rev: money(w.rev) });
-  else say = t(w.delta > 0 ? 'home.say.up' : 'home.say.down', { rev: money(w.rev), pct: pct(Math.abs(w.delta)) });
-  const panel = `<section class="panel" aria-label="${T('home.kicker')}"><p class="kicker">${ic('bulb', 16, 2)}${T('home.kicker')}</p><p class="say">${esc(say)}</p></section>`;
-  const kpis = `<div class="kpis">
-    <div class="kpi"><div class="k">${T('kpi.paidSales')}</div><div class="v">${nf(w.n)}</div>${deltaTxt(w.nPrev || w.n ? w.n - w.nPrev : null, 'n')}</div>
-    <div class="kpi"><div class="k">${T('kpi.success')}</div><div class="v">${w.rate == null ? '—' : pct(w.rate)}</div>${w.rate != null && w.ratePrev != null ? deltaTxt(w.rate - w.ratePrev, 'pts') : ''}</div>
-    <div class="kpi"><div class="k">${T('kpi.basket')}</div><div class="v">${w.basket == null ? '—' : money(w.basket)}</div>${w.basket && w.basketPrev ? deltaTxt((w.basket - w.basketPrev) / w.basketPrev) : ''}</div>
-    <a class="kpi" href="#sales" data-act="go-sales" data-f="pending" style="text-decoration:none;color:inherit"><div class="k">${T('kpi.waiting')}</div><div class="v">${nf(w.pending)}</div>${w.opened ? `<div class="d flat">${T('kpi.opened', { n: w.opened })}</div>` : ''}</a></div>`;
-  return panel + kpis + scoreCard(A.score, A.scorePrev, 'score');
+/* ----- Mes chiffres: "Conseils" (goal, what to do, questions, score) and "Graphiques" ----- */
+/* a shop counts by week, services by month; the goal stays on this phone */
+const numKind = () => (isShop() ? 'week' : 'month');
+const goalKey = () => 'nx_goal_' + S.user.id + '_' + numKind();
+const goalNow = () => Number(store.get(goalKey())) || 0;
+function numCard() {
+  const now = Date.now(), kind = numKind(), p = Calc.progress(S.orders, now, kind), f = Calc.forecast(S.orders, now, kind), goal = goalNow();
+  const d = p.before > 0 ? (p.got - p.before) / p.before : null, flat = d != null && Math.abs(d) < 0.03, k = kind === 'week' ? ['home.vsUp', 'home.vsDown', 'home.vsFlat'] : ['num.up', 'num.down', 'num.flat'];
+  const w = v => Math.min(100, (v / goal) * 100).toFixed(1), month = fDate(now, { month: 'long' });
+  const fc = f ? t('fc.' + kind, { v: '\u0001', m: month }).split('\u0001') : null;
+  return `<section class="money nums" aria-label="${T('num.' + kind)}"><div class="money-k">${T('num.' + kind)}</div>
+    <div class="num-v fig fit" data-min="28">${moneyParts(p.got)}</div>
+    ${d == null ? '' : `<p class="week-delta ${flat ? 'flat' : d > 0 ? 'up' : 'down'}">${ic(flat ? 'check' : d > 0 ? 'up' : 'down', 16, 2.4)}${T(k[flat ? 2 : d > 0 ? 0 : 1], { p: pct(Math.abs(d)) })}</p>`}
+    ${goal ? `<button class="goal" data-act="goal"><span class="goal-bar">${f && f.total > p.got ? `<i class="fc" style="width:${w(f.total)}%"></i>` : ''}<i style="width:${w(p.got)}%"></i></span>
+      <span class="goal-row"><span><b>${p.got >= goal ? T('goal.done') : T('goal.of', { p: pct(p.got / goal) })}</b><br>${T('goal.is', { v: money(goal) })}</span><span class="e">${ic('edit', 16, 2)}${T('goal.edit')}</span></span></button>`
+      : `<button class="goal set" data-act="goal">${ic('target', 22, 2)}<span class="grow">${T('goal.set')}</span>${ic('chevR', 18, 2)}</button>`}
+    <p class="num-fc">${ic('up', 18, 2)}<span>${fc ? `${esc(fc[0])}<b>${esc(money(f.total))}</b>${esc(fc[1] || '')}` : T('fc.none')}</span></p>
+  </section>`;
+}
+const numHead = charts => `<h1>${T('an.title')}</h1><div class="seg two" role="group" aria-label="${T('an.title')}">${[['#analysis', 'an.tips', 'bulb'], ['#analysis/charts', 'an.charts', 'chart']].map(([h, k, icon], i) =>
+  `<button data-act="go" data-href="${h}" aria-pressed="${!!charts === !!i}">${ic(icon, 18, 2)}<span>${T(k)}</span></button>`).join('')}</div>`;
+function todoCard(list) {
+  const rest = list.length - 3;
+  return `<section class="sheet"><h2>${T('todo.t')}</h2>${adviceList(S.anMore ? list : list.slice(0, 3))}
+    ${rest > 0 ? `<button class="btn ghost block" data-act="todo-more" aria-expanded="${!!S.anMore}">${S.anMore ? T('todo.less') : T('todo.more', { n: rest })}${ic('chevD', 18, 2)}</button>` : ''}
+    <p class="note-auto">${ic('info', 14, 2)}<span>${T('advice.auto')}</span></p></section>`;
+}
+function openGoal() {
+  const week = numKind() === 'week', cur = goalNow(), sug = Calc.suggestGoal(S.orders, Date.now(), numKind());
+  const box = openSheet(sheetHead(t(week ? 'goal.tW' : 'goal.tM')) + `<label class="cap" for="g-amt" style="display:block;font-size:16px">${T(week ? 'goal.pW' : 'goal.pM')}</label>
+    <div class="amount-card card flat"><div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="g-amt" data-digits type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" dir="ltr" placeholder="0" value="${esc(fmtDigits(cur || ''))}"><span class="cur">DZD</span></div></div>
+    <div class="err" id="g-err" role="alert"></div>
+    ${sug && sug !== cur ? `<button class="btn sec block mt8" data-act="goal-sug" data-v="${sug}">${ic('bulb', 18, 2)}<span>${T('goal.sug', { v: money(sug) })}</span></button><p class="cap mt8" style="text-align:center">${T(week ? 'goal.sugW' : 'goal.sugM')}</p>` : ''}
+    <button class="btn block mt16" data-act="goal-save">${ic('check', 20, 2.4)}${T('goal.save')}</button>
+    ${cur ? `<button class="btn quiet block mt8" data-act="goal-del">${T('goal.del')}</button>` : ''}<p class="cap mt12" style="text-align:center">${T('goal.note')}</p>`, { label: t(week ? 'goal.tW' : 'goal.tM') });
+  fitAll(box);
 }
 
-/* ----- analysis ----- */
-VIEWS.analysis = () => {
-  if (!isShop()) return analysisServices();
-  const A = analyze(), P = S.anPeriod, D = series(P);
-  const axisMoney = v => moneyK(v);
-  const revChart = D.paidN ? colChart(D.rev, { fmt: money, axis: axisMoney, hi: (d, i) => i === D.rev.length - 1, every: P <= 7 ? 1 : P <= 30 ? 5 : 2, label: t('an.revenue') }) : `<p class="cap">${T('an.noData')}</p>`;
-  const peakSet = (() => { let b = 0, bi = 0; for (let h = 0; h <= 21; h++) { const n = D.hours[h].v + D.hours[h + 1].v + D.hours[h + 2].v; if (n > b) { b = n; bi = h; } } return [bi, bi + 1, bi + 2]; })();
-  const hourChart = D.paidN ? colChart(D.hours, { fmt: v => t('an.sales', { n: v }), axis: v => nf(Math.round(v)), hi: (d, i) => peakSet.includes(i), every: 3, label: t('an.hours') }) : `<p class="cap">${T('an.noData')}</p>`;
-  return `<h1>${T('an.title')}</h1><p class="lead">${T('an.sub')}</p>
-    ${summaryShop(A)}
-    <div class="sheet">${adviceList(A.advice)}<p class="note-auto">${ic('info', 14, 2)}<span>${T('advice.auto')}</span></p></div>
-    <div class="part"><div class="label" id="per-l">${T('an.period')}</div>
-      <div class="seg" role="group" aria-labelledby="per-l" style="max-width:320px">${[7, 30, 90].map(d => `<button data-act="period" data-d="${d}" aria-pressed="${P === d}">${T('an.d' + d)}</button>`).join('')}</div></div>
-    <section class="sheet"><h2>${T('an.revenue')}</h2><div class="cap">${T(P <= 30 ? 'an.byDay' : 'an.byWeek')}</div>${revChart}
+/* ----- questions: a fixed list, each answered by arithmetic on the merchant's own payments ----- */
+const ASK_IC = { today: 'cash', month: 'cal', fc: 'up', day: 'star', hour: 'clock', top: 'bag', sleep: 'hourglass', stock: 'box', best: 'users', lost: 'user', owe: 'file', wait: 'clock', why: 'ban', avg: 'card', delay: 'clock', tips: 'bulb' };
+const ASKS = () => (isShop() ? ['owe', 'stock', 'top', 'fc', 'day', 'best', 'today', 'month', 'hour', 'lost', 'sleep', 'wait', 'why', 'avg', 'tips'] : ['owe', 'fc', 'best', 'delay', 'top', 'month', 'today', 'wait', 'lost', 'day', 'avg', 'tips']);
+/* other words people use for the same thing, in French, English and Arabic */
+const ASK_KEYS = {
+  today: 'jour journee caisse recette vente daily sales day اليوم مداخيل', month: 'mois mensuel chiffre affaires total gagne revenu monthly income revenue الشهر', fc: 'prevision semaine prochaine futur estimer forecast week توقع الاسبوع',
+  day: 'journee samedi vendredi best weekday يوم احسن', hour: 'horaire moment matin soir quand when time ساعه وقت', top: 'vente produit populaire succes meilleur best seller product المبيعات منتج',
+  sleep: 'dormant invendu lent slow stock منتجات راكده', stock: 'commander reapprovisionner rupture epuise manque fournisseur restock order supply مخزون شراء', best: 'fidele top client loyal customer زبون وفي',
+  lost: 'perdu inactif revenir absent relancer inactive customer زبون غائب', owe: 'credit dette kridi impaye doit retard facture ardoise debt unpaid invoice late دين كريدي ديون', wait: 'attente lien pending link non paye انتظار',
+  why: 'annulation refus motif raison cancel reason الغاء', avg: 'panier moyen basket average depense متوسط', delay: 'delai retard paiement late days تاخير', tips: 'conseil aide vendre plus augmenter ameliorer advice help grow نصيحه' };
+const askTxt = id => t(!isShop() && DICT['ask.q.' + id + 'S'] ? 'ask.q.' + id + 'S' : 'ask.q.' + id);
+const askEntries = () => ASKS().map(id => ({ id, icon: ASK_IC[id], text: askTxt(id), keys: ASK_KEYS[id] }))
+  .concat(S.products.filter(p => p.active).map(p => ({ id: 'p:' + p.id, icon: isShop() ? 'box' : 'layers', text: p.name, sub: t('ask.isP') })),
+    S.customers.map(c => ({ id: 'c:' + c.id, icon: 'user', text: c.name, sub: t('ask.isC') })));
+/* { fig: the headline, say: [sentences], chart: html, rows: [{t, s, v, bar, at}], act: [label, attributes], next: [ids] } */
+function answer(id) {
+  const now = Date.now(), O = S.orders, shop = isShop(), days = shop ? 30 : 90, from = now - days * DAY, few = { say: [t('ask.few')] }, short = v => fDate(v, { day: 'numeric', month: 'short' });
+  const bars = (list, f) => { const m = Math.max(1, ...list.map(f)); return x => f(x) / m; };
+  const versus = (a, b) => (!b ? '' : Math.abs(a - b) / b < 0.03 ? t('ask.a.same') : t(a > b ? 'ask.a.more' : 'ask.a.less', { p: pct(Math.abs(a - b) / b) }));
+  const client = c => (c.id ? `data-act="go" data-href="#client/${c.id}"` : '');
+  if (id.startsWith('p:')) {
+    const p = byId(S.products, id.slice(2)), s = Calc.products(O, now - 30 * DAY, now).find(x => x.id === p.id), l = Calc.daysLeft(p, O, now);
+    return { title: p.name, fig: s ? money(s.v) : null, say: [s ? t('ask.a.prod', { n: s.n }) : t('ask.a.prod0'), tracks(p) ? t('ask.a.pStock', { n: nf(p.stock) }) : '', l && l.days && p.stock ? t('ask.a.pLasts', { n: l.days }) : ''],
+      act: [t('ask.go.prod'), `data-act="prod-edit" data-id="${p.id}"`], next: ['top', shop ? 'stock' : 'month'] };
+  }
+  if (id.startsWith('c:')) {
+    const c = byId(S.customers, id.slice(2)), all = Calc.bestClients(O, S.customers, 0, now).find(x => x.id === c.id), o = Calc.owes(O, S.customers, now).find(x => x.id === c.id), last = Math.max(0, ...O.filter(x => x.customer_id === c.id).map(x => ts(x.created_at)));
+    return { title: c.name, fig: money(all ? all.v : 0), say: [t('ask.a.cust', { n: all ? all.n : 0 }), last ? t('ask.a.custL', { d: ago(last, now) }) : '', o ? t('ask.a.custO', { v: money(o.v) }) : ''],
+      act: [t('ask.go.cust'), `data-act="go" data-href="#client/${c.id}"`], next: ['best', 'owe'] };
+  }
+  switch (id) {
+    case 'today': {
+      const p = Calc.progress(O, now, 'week'), n = O.filter(o => o.status === 'paid' && whenPaid(o) >= Calc.midnight(now)).length, w = Calc.byWeekday(O, now - 56 * DAY, now), d = Calc.dow(now), wk = weekBars(now);
+      return { fig: money(p.today), say: [t(n ? 'ask.a.today' : 'ask.a.today0', { n }), shop && w && w.avg[d] ? t('ask.a.usual', { d: weekdayName(d), v: money(Calc.roundNice(w.avg[d])) }) : ''],
+        chart: p.got ? colChart(wk.map(b => ({ label: cap1(fDate(b.day, { weekday: 'long' })), short: fDate(b.day, { weekday: 'short' }).replace('.', ''), v: b.v })), { fmt: money, axis: moneyK, hi: (x, i) => wk[i].today, label: t('home.byDay'), val: p.today ? d : null }) : '',
+        act: [t('ask.go.sales'), 'data-act="go-sales" data-f="all"'], next: ['month', 'fc'] };
+    }
+    case 'month': {
+      const p = Calc.progress(O, now, 'month'), by = {};
+      O.filter(o => o.status === 'paid' && whenPaid(o) >= p.from).forEach(o => { const k = Calc.midnight(whenPaid(o)); by[k] = (by[k] || 0) + amt(o); });
+      const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+      return { fig: money(p.got), say: [t('ask.a.month', { n: p.n }), p.before ? t(Math.abs(p.got - p.before) / p.before < 0.03 ? 'num.flat' : p.got > p.before ? 'num.up' : 'num.down', { p: pct(Math.abs(p.got - p.before) / p.before) }) + '.' : '',
+        top && p.n > 2 ? t('ask.a.monthD', { d: fDate(Number(top[0]), { weekday: 'long', day: 'numeric' }), v: money(top[1]) }) : ''], act: [t('ask.go.charts'), 'data-act="go" data-href="#analysis/charts"'], next: ['fc', 'top'] };
+    }
+    case 'fc': {
+      const kind = numKind(), f = Calc.forecast(O, now, kind);
+      if (!f) return { say: [t('fc.none')], next: ['today', 'month'] };
+      if (kind === 'month') return { fig: money(f.total), say: [t(f.due ? 'ask.a.fcM' : 'ask.a.fcM0', { v: money(f.got), d: money(f.due) })], act: f.due ? [t('ask.go.wait'), 'data-act="go-sales" data-f="pending"'] : null, next: ['owe', 'delay'] };
+      const wk = weekBars(now), d = Calc.dow(now);
+      return { fig: money(f.total), say: [t('ask.a.fc', { v: money(f.got), n: f.weeks })],
+        chart: colChart(wk.map((b, i) => ({ label: cap1(fDate(b.day, { weekday: 'long' })), short: fDate(b.day, { weekday: 'short' }).replace('.', ''), v: i > d ? f.usual[i] : b.v })), { fmt: v => money(Calc.roundNice(v)), axis: moneyK, hi: (x, i) => i <= d, label: t('ask.q.fc'), val: -1 })
+          + `<div class="legend"><span><i style="background:var(--brand)"></i>${T('ask.a.in')}</span><span><i style="background:var(--brand-soft)"></i>${T('ask.a.proj')}</span></div>`, next: ['day', 'today'] };
+    }
+    case 'day': {
+      const w = Calc.byWeekday(O, now - 56 * DAY, now);
+      return w ? { fig: cap1(weekdayName(w.best)), say: [t('ask.a.day', { v: money(Calc.roundNice(w.bestAvg)), o: money(Calc.roundNice(w.othersAvg)) })], next: ['hour', 'fc'],
+        chart: colChart(w.avg.map((v, i) => ({ label: cap1(weekdayName(i)), short: weekdayName(i, 'short').replace('.', ''), v })), { fmt: v => money(Calc.roundNice(v)), axis: moneyK, hi: (x, i) => i === w.best, label: t('ask.q.day') }), act: [t('ask.go.charts'), 'data-act="go" data-href="#analysis/charts"'] } : few;
+    }
+    case 'hour': {
+      const h = Calc.byHour(O, now - 56 * DAY, now);
+      if (!h) return few;
+      const used = h.n.map((n, i) => (n ? i : -1)).filter(i => i >= 0), a = used[0], z = used[used.length - 1];
+      return { fig: hoursTxt([h.h, h.h + 2]), say: [t('ask.a.hour', { s: pct(h.share), c: t('an.hr', { a: Math.max(0, h.h - 1) }) })], next: ['day', 'top'],
+        chart: colChart(h.n.slice(a, z + 1).map((v, i) => ({ label: t('an.hr', { a: a + i }), short: String(a + i), v })), { fmt: v => t('ask.a.paid', { n: v }), axis: v => nf(Math.round(v)), hi: (x, i) => a + i === h.h || a + i === h.h + 1, every: z - a > 9 ? 2 : 1, label: t('ask.q.hour'), val: -1 }) };
+    }
+    case 'top': {
+      const l = Calc.products(O, from, now).slice(0, 5), b = bars(l, x => x.v);
+      return l.length ? { say: [t('ask.a.top', { p: l[0].name, s: pct(l[0].share), n: days })], rows: l.map(p => ({ t: p.name, s: t('ask.a.sold', { n: p.n }), v: money(p.v), bar: b(p), at: p.id && byId(S.products, p.id) ? `data-act="ask" data-q="p:${p.id}"` : '' })), next: shop ? ['sleep', 'stock'] : ['best', 'month'] } : few;
+    }
+    case 'sleep': {
+      const l = Calc.asleep(S.products, O, now), v = sum(l, p => p.value);
+      return l.length ? { say: [t('ask.a.sleep', { v: money(v) })], rows: l.slice(0, 6).map(p => ({ t: p.name, s: p.last ? t('ask.a.lastSold', { d: short(p.last) }) : t('ask.a.never'), v: t('ask.a.inStock', { n: nf(p.stock) }), at: `data-act="prod-edit" data-id="${p.id}"` })), act: [t('ask.go.stock'), 'data-act="go" data-href="#stock"'], next: ['top', 'stock'] }
+        : { say: [t('ask.a.sleep0')], next: ['top', 'stock'] };
+    }
+    case 'stock': {
+      const l = Calc.restock(S.products, O, now);
+      return l.length ? { say: [t('ask.a.stock')], rows: l.slice(0, 8).map(p => ({ t: p.name, s: p.stock === 0 ? t('ask.a.out') : t('ask.a.left', { n: nf(p.stock) }) + (p.days == null ? '' : ', ' + t('ask.a.lasts', { n: Math.max(1, p.days) })), v: t('ask.a.buy', { n: nf(p.buy) }), at: `data-act="restock" data-id="${p.id}"`, bad: p.stock === 0 })), act: [t('ask.go.stock'), 'data-act="go" data-href="#stock"'], next: ['top', 'sleep'] }
+        : { say: [t('ask.a.stock0')], act: [t('ask.go.stock'), 'data-act="go" data-href="#stock"'], next: ['top', 'sleep'] };
+    }
+    case 'best': {
+      const l = Calc.bestClients(O, S.customers, from, now), all = sum(O.filter(o => o.status === 'paid' && whenPaid(o) >= from), amt), b = bars(l, x => x.v);
+      return l.length ? { say: [shop ? t('ask.a.best', { n: days }) : t('ask.a.best1', { c: l[0].name, s: pct(l[0].v / all) })], rows: l.slice(0, 5).map(c => ({ t: c.name, s: t('ask.a.paid', { n: c.n }), v: money(c.v), bar: b(c), at: client(c) })), next: ['lost', 'owe'] } : few;
+    }
+    case 'lost': {
+      const l = Calc.lost(O, S.customers, now, shop ? 30 : 60).slice(0, 6);
+      return l.length ? { say: [t('ask.a.lost', { n: l.length })], rows: l.map(c => ({ t: c.name, s: t('ask.a.seen', { d: ago(c.last, now) }), v: money(c.v), at: client(c) })), next: ['best', 'owe'] } : { say: [t('ask.a.lost0')], next: ['best', 'owe'] };
+    }
+    case 'owe': {
+      const l = Calc.owes(O, S.customers, now), late = sum(l, c => c.lateV);
+      return l.length ? { fig: money(sum(l, c => c.v)), say: [t('ask.a.owe', { n: l.length }), late ? t('ask.a.oweL', { v: money(late) }) : ''], rows: l.slice(0, 6).map(c => ({ t: c.name, s: c.late ? t('ask.a.lateD', { n: c.lateDays }) : c.due ? t('ask.a.due', { d: short(c.due) }) : '', v: money(c.v), bad: !!c.late, at: client(c) })),
+        act: [t('ask.go.wait'), 'data-act="go-sales" data-f="pending"'], next: ['wait', 'best'] } : { say: [t('ask.a.owe0')], next: ['wait', 'best'] };
+    }
+    case 'wait': {
+      const w = Calc.waiting(O, now);
+      return w.n ? { fig: money(w.v), say: [t('ask.a.wait', { n: w.n }), w.opened ? t('ask.a.waitO', { n: w.opened }) : ''], act: [t('ask.go.wait'), 'data-act="go-sales" data-f="pending"'], next: ['owe', shop ? 'why' : 'delay'] } : { say: [t('ask.a.wait0')], next: ['owe', 'today'] };
+    }
+    case 'why': {
+      const l = Calc.losses(O, now - 30 * DAY), b = bars(l.reasons, x => x.n);
+      return l.canceled ? { say: [t('ask.a.why', { n: l.canceled }) + ' ' + reasonLabel(l.reasons[0].k).toLowerCase() + '.'], rows: l.reasons.map(r => ({ t: reasonLabel(r.k), v: nf(r.n), bar: b(r) })), next: ['tips', 'wait'] } : { say: [t('ask.a.why0')], next: ['tips', 'wait'] };
+    }
+    case 'avg': {
+      const c = Calc.compare(O, now, days);
+      return c.now.n ? { fig: money(c.now.basket), say: [t('ask.a.avg', { n: c.now.n, d: days }), versus(c.now.basket, c.before.basket)], next: ['top', 'best'] } : few;
+    }
+    case 'delay': {
+      const d = Calc.delay(O, now - 90 * DAY);
+      return d ? { fig: t('ask.a.delayF', { n: Math.max(1, Math.round(d.days)) }), say: [t('ask.a.delay', { n: d.n }), d.slow ? t('ask.a.slow', { n: d.slow }) : ''], act: [t('ask.go.charts'), 'data-act="go" data-href="#analysis/charts"'], next: ['owe', 'best'] } : few;
+    }
+    case 'tips': return { say: [t('ask.a.tips')], html: adviceList((shop ? analyze() : analyzeServices()).advice.slice(0, 3)), next: ['top', 'best'] };
+  }
+  return few;
+}
+function askCard() {
+  return `<section class="sheet" aria-labelledby="ask-t"><h2 id="ask-t">${T('ask.t')}</h2><div class="cap">${T('ask.s')}</div>
+    <button class="ask-field" data-act="ask-open">${ic('search', 20, 2)}<span>${T('ask.ph')}</span></button>
+    <div class="asks">${ASKS().slice(0, 6).map(id => `<button class="askb" data-act="ask" data-q="${id}">${ic(ASK_IC[id], 22, 1.9)}<span>${esc(askTxt(id))}</span></button>`).join('')}</div></section>`;
+}
+function askRows(q) {
+  const all = askEntries(), list = q.trim() ? Calc.find(q, all).slice(0, 8) : all.filter(e => !e.sub);
+  return list.length ? list.map(e => `<button class="row askrow" data-act="ask" data-q="${e.id}"><span class="ic">${ic(e.icon, 20, 1.9)}</span><span class="main"><span class="t" style="display:block">${esc(e.text)}</span>${e.sub ? `<span class="s" style="display:block">${esc(e.sub)}</span>` : ''}</span>${ic('chevR', 18)}</button>`).join('') : `<p class="cap mt12">${T('ask.none')}</p>`;
+}
+function openAsk(focus) {
+  openSheet(sheetHead(t('ask.t')) + `<div class="search">${ic('search', 20, 2)}<input class="input" id="ask-q" type="search" enterkeyhint="search" autocomplete="off" aria-label="${T('ask.t')}" placeholder="${T('ask.ph')}"${focus ? ' autofocus' : ''}></div>
+    <div class="list flat" id="ask-list">${askRows('')}</div>`, { label: t('ask.t') });
+}
+function openAnswer(id) {
+  const a = answer(id), q = a.title || askTxt(id);
+  const rows = (a.rows || []).map(r => { const tag = r.at ? 'button' : 'div';
+    return `<${tag} class="row" ${r.at || ''}><span class="main"><span class="t" style="display:block">${esc(r.t)}</span>${r.s ? `<span class="s${r.bad ? ' down' : ''}" style="display:block">${esc(r.s)}</span>` : ''}${r.bar != null ? `<span class="bar"><i style="width:${Math.max(3, r.bar * 100)}%"></i></span>` : ''}</span><span class="amt">${esc(r.v)}</span>${r.at ? ic('chevR', 16) : ''}</${tag}>`; }).join('');
+  const box = openSheet(`<div class="ans-top"><button class="btn ghost" data-act="ask-open">${ic('chevL', 18, 2)}${T('ask.back')}</button><button class="btn ghost" data-act="close-sheet">${ic('x', 18, 2)}${T('close')}</button></div>
+    <h2 class="ans-q">${esc(q)}</h2>${a.fig ? `<div class="ans-fig fig fit" data-min="26">${esc(a.fig)}</div>` : ''}<p class="ans-say">${esc(a.say.filter(Boolean).join(' '))}</p>
+    ${a.chart || ''}${rows ? `<div class="list flat rank">${rows}</div>` : ''}${a.html || ''}
+    ${a.act ? `<button class="btn block mt16" ${a.act[1]}>${esc(a.act[0])}${ic('chevR', 18, 2.2)}</button>` : ''}
+    ${a.next ? `<div class="label">${T('ask.more')}</div><div class="chips wrap">${a.next.filter(x => ASKS().includes(x)).map(x => `<button class="chip" data-act="ask" data-q="${x}">${esc(askTxt(x))}</button>`).join('')}</div>` : ''}
+    <p class="note-auto">${ic('info', 14, 2)}<span>${T('ask.src')}</span></p>`, { label: q });
+  fitAll(box);
+  stepDone('ask');
+}
+
+/* ----- the two pages ----- */
+const kpi = (k, v, extra = '') => `<div class="kpi"><div class="k">${T(k)}</div><div class="v fit" data-min="15">${v}</div>${extra}</div>`;
+const periodSeg = (act, list, cur, key) => `<div class="part"><div class="label" id="per-l">${T('an.period')}</div>
+  <div class="seg" role="group" aria-labelledby="per-l">${list.map(d => `<button data-act="${act}" data-d="${d}" aria-pressed="${cur === d}">${T(key + d)}</button>`).join('')}</div></div>`;
+function whenCard(from) {
+  const h = Calc.heat(S.orders, from, Date.now());
+  return `<section class="sheet"><h2>${T('an.when')}</h2><div class="cap">${T('an.whenS')}</div>${h ? `<p class="find-say">${ic('star', 20, 2)}<span>${T('an.best', { d: weekdayName(h.best.d), h: hoursTxt(h.slots[h.best.k]) })}</span></p>${heatChart(h)}
+    ${dataTable('heat', [t('an.col.day'), t('an.col.best'), t('an.col.total')], h.grid.map((row, d) => { const b = row.reduce((m, c, k) => (c.v > row[m].v ? k : m), 0); return [cap1(weekdayName(d)), row[b].n ? hoursTxt(h.slots[b]) : '—', money(sum(row, c => c.v))]; }))}` : `<p class="cap">${T('an.noData')}</p>`}</section>`;
+}
+VIEWS.analysis = arg => {
+  if (!isShop()) return analysisServices(arg);
+  if (arg !== 'charts') { const A = analyze(); return numHead() + numCard() + todoCard(A.advice) + askCard() + scoreCard(A.score, A.scorePrev, 'score'); }
+  const P = S.anPeriod, D = series(P), C = Calc.compare(S.orders, Date.now(), P), a = C.now, b = C.before, none = `<p class="cap">${T('an.noData')}</p>`;
+  const rel = (x, y) => (x && y ? (x - y) / y : null);
+  return numHead(true) + periodSeg('period', [7, 30, 90], P, 'an.d') + `<div class="kpis">
+    ${kpi('kpi.rev', moneyParts(a.v), deltaTxt(rel(a.v, b.v)))}${kpi('kpi.paidSales', nf(a.n), b.n ? deltaTxt(a.n - b.n, 'n') : '')}
+    ${kpi('kpi.basket', a.basket == null ? '—' : moneyParts(a.basket), deltaTxt(rel(a.basket, b.basket)))}${kpi('kpi.success', a.rate == null ? '—' : pct(a.rate), a.rate != null && b.rate != null ? deltaTxt(a.rate - b.rate, 'pts') : '')}</div>
+    ${b.n ? `<p class="cap mt8">${T('an.cmp', { n: P })}</p>` : ''}
+    <section class="sheet"><h2>${T('an.revenue')}</h2><div class="cap">${T(P <= 30 ? 'an.byDay' : 'an.byWeek')}</div>${D.paidN ? colChart(D.rev, { fmt: money, axis: moneyK, hi: (d, i) => i === D.rev.length - 1, every: P <= 7 ? 1 : P <= 30 ? 5 : 2, label: t('an.revenue') }) : none}
       ${D.paidN ? dataTable('rev', [t(P <= 30 ? 'an.col.day' : 'an.col.week'), t('an.col.amount')], D.rev.map(d => [d.label, money(d.v)])) : ''}</section>
-    <section class="sheet"><h2>${T('an.hours')}</h2><div class="cap">${T('an.hoursSub')}</div>${hourChart}
-      ${D.paidN ? dataTable('hours', [t('an.col.hour'), t('an.col.count')], D.hours.filter(h => h.v).map(h => [h.label, nf(h.v)])) : ''}</section>
-    <section class="sheet"><h2>${T('an.top')}</h2><div class="cap">${T('an.topSub')}</div>${D.top.length ? hBars(D.top, money) : `<p class="cap">${T('an.noData')}</p>`}</section>
-    <section class="sheet"><h2>${T('an.outcomes')}</h2><div class="cap">${T('an.outcomesSub')}</div>${D.made ? tallSeg(D.outcomes) : `<p class="cap">${T('an.noData')}</p>`}
-      ${D.made ? dataTable('out', [t('an.col.outcome'), t('an.col.count')], D.outcomes.map(o => [o.label, nf(o.v)])) : ''}</section>
-    <section class="sheet"><h2>${T('an.reasons')}</h2><div class="cap">${T('an.reasonsSub')}</div>${D.reasons.length ? hBars(D.reasons, v => nf(v)) : `<p class="cap">${T('an.noData')}</p>`}</section>`;
+    ${whenCard(Date.now() - P * DAY)}
+    <section class="sheet"><h2>${T('an.top')}</h2><div class="cap">${T('an.topSub')}</div>${D.top.length ? hBars(D.top, money) : none}</section>
+    <section class="sheet"><h2>${T('an.outcomes')}</h2><div class="cap">${T('an.outcomesSub')}</div>${D.made ? tallSeg(D.outcomes) : none}</section>
+    <section class="sheet"><h2>${T('an.reasons')}</h2><div class="cap">${T('an.reasonsSub')}</div>${D.reasons.length ? hBars(D.reasons, v => nf(v)) : none}</section>`;
 };
 
 /* ----- new payment request: sale (shop), invoice, quick payment ----- */
@@ -2782,47 +3130,32 @@ function seriesServices(P) {
   const owed = Object.entries(owedBy).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, v]) => ({ label, v }));
   const due = S.orders.filter(o => o.kind === 'invoice' && o.due_at && ts(o.due_at) >= from && ts(o.due_at) < now && (o.status === 'paid' || o.status === 'pending'));
   const timing = [
-    { key: 'ontime', label: t('tm.ontime'), v: due.filter(o => o.status === 'paid' && whenPaid(o) <= ts(o.due_at)).length },
-    { key: 'latepaid', label: t('tm.latepaid'), v: due.filter(o => o.status === 'paid' && whenPaid(o) > ts(o.due_at)).length },
-    { key: 'late', label: t('tm.unpaid'), v: due.filter(o => o.status === 'pending').length },
+    { key: 'ontime', fill: 'paid', label: t('tm.ontime'), v: due.filter(o => o.status === 'paid' && whenPaid(o) <= ts(o.due_at)).length },
+    { key: 'latepaid', fill: 'pending', label: t('tm.latepaid'), v: due.filter(o => o.status === 'paid' && whenPaid(o) > ts(o.due_at)).length },
+    { key: 'late', fill: 'failed', label: t('tm.unpaid'), v: due.filter(o => o.status === 'pending').length },
   ];
   return { rev, clients, services, owed, timing, nDue: due.length, paidN: inP.length, verified: sum(inP.filter(isVerified), amt), total: sum(inP, amt) };
 }
 
 /* ----- screens ----- */
 const catLabel = () => (S.profile.type === 'digital' ? 'nav.products' : 'nav.catalog');
-function summaryServices(A) {
-  const m = A.month;
-  let say;
-  if (m.rev === 0) say = t('homeS.say.none');
-  else if (m.delta == null) say = t('homeS.say.first', { rev: money(m.rev) });
-  else if (Math.abs(m.delta) < 0.03) say = t('homeS.say.flat', { rev: money(m.rev) });
-  else say = t(m.delta > 0 ? 'homeS.say.up' : 'homeS.say.down', { rev: money(m.rev), pct: pct(Math.abs(m.delta)) });
-  const panel = `<section class="panel" aria-label="${T('homeS.kicker')}"><p class="kicker">${ic('bulb', 16, 2)}${T('homeS.kicker')}</p><p class="say">${esc(say)}</p></section>`;
-  const kpis = `<div class="kpis">
-    <div class="kpi"><div class="k">${T('kpiS.rev')}</div><div class="v">${money(m.rev)}</div>${m.prev || m.rev ? deltaTxt(m.delta, null, 'kpiS.vsPrev') : ''}</div>
-    <a class="kpi" href="#sales" data-act="go-sales" data-f="pending" style="text-decoration:none;color:inherit"><div class="k">${T('kpiS.owed')}</div><div class="v">${money(m.owed)}</div><div class="d flat">${T('kpiS.nInv', { n: m.nOwed })}</div></a>
-    <a class="kpi" href="#sales" data-act="go-sales" data-f="late" style="text-decoration:none;color:inherit"><div class="k">${T('kpiS.late')}</div><div class="v${m.nLate ? ' down' : ''}">${money(m.late)}</div><div class="d ${m.nLate ? 'down' : 'flat'}">${T('kpiS.nInv', { n: m.nLate })}</div></a>
-    <div class="kpi"><div class="k">${T('kpiS.delay')}</div><div class="v">${m.delay == null ? '—' : T('kpiS.days', { n: nf(Math.round(m.delay)) })}</div><div class="d flat">${T('kpiS.delaySub')}</div></div></div>`;
-  return panel + kpis + scoreCard(A.score, A.scorePrev, 'scoreS');
-}
-
-function analysisServices() {
-  const A = analyzeServices(), P = [30, 90, 365].includes(S.anPeriodS) ? S.anPeriodS : 90, D = seriesServices(P);
-  const none = `<p class="cap">${T('an.noData')}</p>`;
+function analysisServices(arg) {
+  const A = analyzeServices();
+  if (arg !== 'charts') return numHead() + numCard() + todoCard(A.advice) + askCard() + scoreCard(A.score, A.scorePrev, 'scoreS');
+  const P = [30, 90, 365].includes(S.anPeriodS) ? S.anPeriodS : 90, D = seriesServices(P), C = Calc.compare(S.orders, Date.now(), P), m = A.month, none = `<p class="cap">${T('an.noData')}</p>`;
   const revChart = D.paidN ? stackChart(D.rev, { fmt: money, axis: v => moneyK(v), every: P === 365 ? 2 : P === 90 ? 2 : 1, label: t('an.revenue'), la: t('proof.verifiedL'), lb: t('proof.declaredL') }) : none;
-  return `<h1>${T('an.title')}</h1><p class="lead">${T('anS.sub')}</p>
-    ${summaryServices(A)}
-    <div class="sheet">${adviceList(A.advice)}<p class="note-auto">${ic('info', 14, 2)}<span>${T('advice.auto')}</span></p></div>
-    <div class="part"><div class="label" id="per-l">${T('an.period')}</div>
-      <div class="seg" role="group" aria-labelledby="per-l" style="max-width:340px">${[30, 90, 365].map(d => `<button data-act="periodS" data-d="${d}" aria-pressed="${P === d}">${T('anS.d' + d)}</button>`).join('')}</div></div>
+  const link = (k, v, n, f, bad) => `<a class="kpi" href="#sales" data-act="go-sales" data-f="${f}"><div class="k">${T(k)}</div><div class="v fit${bad ? ' down' : ''}" data-min="15">${v}</div><div class="d ${bad ? 'down' : 'flat'}">${T('kpiS.nInv', { n })}</div></a>`;
+  return numHead(true) + periodSeg('periodS', [30, 90, 365], P, 'anS.d') + `<div class="kpis">
+    ${kpi('kpi.rev', moneyParts(C.now.v), C.before.v && C.now.v ? deltaTxt((C.now.v - C.before.v) / C.before.v) : '')}${link('kpiS.owed', moneyParts(m.owed), m.nOwed, 'pending')}
+    ${link('kpiS.late', moneyParts(m.late), m.nLate, 'late', !!m.nLate)}${kpi('kpiS.delay', m.delay == null ? '—' : T('kpiS.days', { n: nf(Math.round(m.delay)) }), `<div class="d flat">${T('kpiS.delaySub')}</div>`)}</div>
+    ${C.before.v ? `<p class="cap mt8">${T(P === 365 ? 'an.cmpY' : 'an.cmp', { n: P })}</p>` : ''}
     <section class="sheet"><h2>${T('anS.revenue')}</h2><div class="cap">${T(P === 365 ? 'anS.byMonth' : 'anS.byWeek')}</div>${revChart}
       ${D.paidN ? `<p class="cap mt8">${T('anS.verifiedShare', { s: pct(D.total ? D.verified / D.total : 0) })}</p>` + dataTable('revS', [t(P === 365 ? 'anS.col.month' : 'an.col.week'), t('proof.verifiedL'), t('proof.declaredL')], D.rev.map(d => [d.label, money(d.a), money(d.b)])) : ''}</section>
     <section class="sheet"><h2>${T('anS.owed')}</h2><div class="cap">${T('anS.owedSub')}</div>${D.owed.length ? hBars(D.owed, money) : `<p class="cap">${T('anS.owedNone')}</p>`}</section>
-    <section class="sheet"><h2>${T('anS.timing')}</h2><div class="cap">${T('anS.timingSub')}</div>${D.nDue ? tallSeg(D.timing) : none}
-      ${D.nDue ? dataTable('timing', [t('an.col.outcome'), t('an.col.count')], D.timing.map(o => [o.label, nf(o.v)])) : ''}</section>
+    <section class="sheet"><h2>${T('anS.timing')}</h2><div class="cap">${T('anS.timingSub')}</div>${D.nDue ? tallSeg(D.timing) : none}</section>
     <section class="sheet"><h2>${T('anS.clients')}</h2><div class="cap">${T('anS.clientsSub')}</div>${D.clients.length ? hBars(D.clients, money) : none}</section>
-    <section class="sheet"><h2>${T(S.profile.type === 'digital' ? 'anS.productsD' : 'anS.services')}</h2><div class="cap">${T('anS.servicesSub')}</div>${D.services.length ? hBars(D.services, money) : none}</section>`;
+    <section class="sheet"><h2>${T(S.profile.type === 'digital' ? 'anS.productsD' : 'anS.services')}</h2><div class="cap">${T('anS.servicesSub')}</div>${D.services.length ? hBars(D.services, money) : none}</section>
+    ${whenCard(Date.now() - P * DAY)}`;
 }
 
 VIEWS.catalog = () => {
@@ -2873,6 +3206,7 @@ async function startDemo(type, saved) {
     const res = isShop() ? await seedShop() : await seedServices();
     if (res.error) console.error(res.error.message);
     demoNotifs(be.db);
+    ['week', 'month'].forEach(k => { const g = Calc.suggestGoal(be.db.orders, Date.now(), k), key = 'nx_goal_demo_' + k; if (g) store.set(key, String(g)); else store.del(key); });
   }
   demoNames();
   if (!saved || !location.hash || route().name === 'home') history.replaceState(null, '', '#home');
@@ -4069,6 +4403,18 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'client-view': openClientView(id); break;
+    case 'ask': openAnswer(el.getAttribute('data-q')); break;
+    case 'ask-open': openAsk(el.classList.contains('ask-field')); break;
+    case 'todo-more': S.anMore = !S.anMore; render(); break;
+    case 'goal': openGoal(); break;
+    case 'goal-sug': { const f = $('#g-amt'); f.value = fmtDigits(el.getAttribute('data-v')); fitFigure(f, 28); $('#g-err').textContent = ''; break; }
+    case 'goal-save': {
+      const v = Number($('#g-amt').value.replace(/\D/g, ''));
+      if (!v) { $('#g-err').textContent = t('goal.bad'); $('#g-amt').focus(); break; }
+      store.set(goalKey(), String(v)); closeSheet(); render(); toast(t('goal.saved'), money(v), { icon: 'target' });
+      break;
+    }
+    case 'goal-del': store.del(goalKey()); closeSheet(); render(); break;
     case 'pw-eye': {
       const f = $('#a-pw'), show = f.type === 'password';
       f.type = show ? 'text' : 'password';
@@ -4082,8 +4428,8 @@ document.addEventListener('click', async e => {
       if (href) location.hash = href;
       break;
     }
-    case 'go-sales': e.preventDefault(); S.salesFilter = el.getAttribute('data-f'); S.salesQ = el.getAttribute('data-q') || ''; location.hash = '#sales'; render(); break;
-    case 'go-clients': S.clientFilter = el.getAttribute('data-f'); S.clientQ = ''; location.hash = '#clients'; render(); break;
+    case 'go-sales': e.preventDefault(); closeSheet(true); S.salesFilter = el.getAttribute('data-f'); S.salesQ = el.getAttribute('data-q') || ''; location.hash = '#sales'; render(); break;
+    case 'go-clients': closeSheet(true); S.clientFilter = el.getAttribute('data-f'); S.clientQ = ''; location.hash = '#clients'; render(); break;
     case 'new-charge': S.draft = null; break; // the link itself navigates to #new
     case 'period': S.anPeriod = Number(el.getAttribute('data-d')); render(); break;
     case 'periodS': S.anPeriodS = Number(el.getAttribute('data-d')); render(); break;
@@ -4208,6 +4554,12 @@ document.addEventListener('input', e => {
       return;
     }
     S.draft[k] = e.target.value;
+    return;
+  }
+  if (e.target.id === 'ask-q') { $('#ask-list').innerHTML = askRows(e.target.value); return; }
+  if (e.target.hasAttribute('data-digits')) { // an amount typed in a sheet
+    e.target.value = fmtDigits(e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_DIGITS));
+    fitFigure(e.target, 28);
     return;
   }
   if (e.target.id === 'sales-q' || e.target.id === 'clients-q') {
