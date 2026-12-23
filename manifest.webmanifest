@@ -1,7 +1,7 @@
 {
   "name": "NexaPay",
   "short_name": "NexaPay",
-  "description": "Prototype de démonstration : factures, paiements rapides, analyse financière automatique et dossier de revenus (paiements simulés).",
+  "description": "Prototype de démonstration : demander un paiement avec un QR, suivre ses clients et ses produits, comprendre ses chiffres (paiements simulés).",
   "lang": "fr",
   "id": "./index.html",
   "start_url": "./index.html",
@@ -28,6 +28,75 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "finance"
+  ],
+  "shortcuts": [
+    {
+      "name": "Encaisser",
+      "short_name": "Encaisser",
+      "description": "Demander un paiement avec un QR",
+      "url": "./index.html#new",
+      "icons": [
+        {
+          "src": "icons/shortcut-new.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Carnet de crédit",
+      "short_name": "Crédit",
+      "description": "Qui vous doit de l’argent",
+      "url": "./index.html#credits",
+      "icons": [
+        {
+          "src": "icons/shortcut-credits.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Historique",
+      "short_name": "Historique",
+      "description": "Tous vos paiements, jour par jour",
+      "url": "./index.html#sales",
+      "icons": [
+        {
+          "src": "icons/shortcut-history.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screen-home.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "L’argent reçu aujourd’hui et cette semaine (démonstration)"
+    },
+    {
+      "src": "icons/screen-qr.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Un montant, et le QR est prêt (démonstration)"
+    },
+    {
+      "src": "icons/screen-numbers.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Vos chiffres et quoi faire en premier (démonstration)"
     }
   ]
 }

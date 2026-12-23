@@ -32,6 +32,22 @@ Every screen you open is written to the **Journal** (audit log), which nobody ca
 or delete. Suspending a merchant or deleting their data still asks for a reason and a
 confirmation word.
 
+### What is on each page
+
+| Page | What you find |
+|---|---|
+| **Aperçu** | The money, the merchants and the payments of the platform; the sign-ups of each week; from sign-up to first payment; the best merchants; **À suivre** (late invoices, merchants never paid yet or gone quiet, suspended accounts). Tap a figure to open its list. |
+| **Marchands** | Search (with or without accents), sort, filter. Tap one for its products, customers, payments and income files, and to suspend or reactivate it, or erase its data. |
+| **Paiements** | Every payment, by period, status, merchant or text. Tap one to see it from start to end. |
+| **Journal** | Who did what, in plain words, day by day. |
+
+**Exporter** makes a file that opens in Excel. On a phone, the tables become cards.
+
+Two limits, because the database did not change:
+
+- the Journal shows that the list of merchants was opened, but not the words typed in its search;
+- exporting the list of merchants is not written as an export (exporting payments reads them again, so that reading is written).
+
 ## 2. Give a teammate access with their own account
 
 1. The teammate creates an account in the NexaPay app (email + password).
