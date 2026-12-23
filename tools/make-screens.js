@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..'), PORT = Number(process.env.PORT) || 8
   const page = await ctx.newPage();
   const shot = async name => { await page.waitForTimeout(1200); await page.screenshot({ path: path.join(ROOT, 'icons', `screen-${name}.jpg`), type: 'jpeg', quality: 82 }); console.log('wrote', `icons/screen-${name}.jpg`); };
   await page.goto(`http://localhost:${PORT}/index.html#demo`); await page.waitForSelector('.money');
-  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('nx_start_')) localStorage.removeItem(k); });
+  await page.click('[data-act="start-hide"]'); // the "things to try" card is for the demo, not for the pictures
   await shot('home');
   await page.evaluate(() => { location.hash = '#new'; }); await page.waitForSelector('#d-amount'); await page.fill('#d-amount', '2500'); await page.click('[data-act="create"]'); await page.waitForSelector('.qr-box svg');
   await page.waitForTimeout(3500); // the "link created" message goes away

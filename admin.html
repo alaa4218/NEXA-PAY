@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QuUBuRimM/Iwd+fs2x1x+qiD5CWRsJjWq4R1rJMBTR4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-F4rSABGS2303ar1t4TBCzoleTJi4uHCtLMp/kYYFKys='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9y0AEALJFl/8Kk2P+Qn/ZKaSqFPX5WcB5/loq2Ra1Ng=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-F4rSABGS2303ar1t4TBCzoleTJi4uHCtLMp/kYYFKys='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07101E" media="(prefers-color-scheme: dark)">
 <title>NexaPay · Admin (démonstration)</title>
@@ -1027,7 +1027,10 @@ document.addEventListener('click', async e => {
   const act = el.dataset.act, v = el.dataset.v, off = Math.max(0, Number(el.dataset.off) || 0);
   if (el.tagName === 'TR' && e.target.closest('a,button')) return; // the link inside the row handles it
   switch (act) {
-    case 'lang': LANG = v === 'en' ? 'en' : 'fr'; localStorage.setItem('nx_admin_lang', LANG); document.documentElement.lang = LANG; if (A.me) { shell(); if (A.cur) { paint(); markNav(); } else route(); } else gate(); break;
+    case 'lang': LANG = v === 'en' ? 'en' : 'fr'; localStorage.setItem('nx_admin_lang', LANG); document.documentElement.lang = LANG; if (A.me) { shell(); if (A.cur) { paint(); markNav(); } else route(); }
+      else if ($('#f-login')) { const typed = ['#em', '#pw'].map(s => [s, $(s).value]); showLogin(); typed.forEach(([s, x]) => { $(s).value = x; }); } // what was typed stays
+      else gate();
+      break;
     case 'pw': { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.setAttribute('aria-label', t(show ? 'hide_code' : 'show_code')); i.focus(); break; }
     case 'logout': logout('manual'); break;
     case 'to-login': A.bye = ''; showLogin(); break;

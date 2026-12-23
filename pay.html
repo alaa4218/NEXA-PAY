@@ -45,6 +45,7 @@ h1:focus{outline:none}
 .brand small{display:block;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:0;margin-top:1px}
 .lang{display:flex;gap:2px;padding:3px;background:var(--surface-2);border-radius:14px;margin-inline-start:auto}
 .lang button{border:0;background:none;font-size:14px;font-weight:600;padding:0 10px;color:var(--ink-2);min-height:44px;min-width:46px;border-radius:11px}
+@media (max-width:350px){.bar-in{gap:6px}.brand{gap:8px}.lang button{min-width:44px;padding:0 6px}}
 .lang button[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(11,27,51,.14)}
 main{max-width:480px;margin:0 auto;padding:8px 16px 32px}
 .fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em}
@@ -79,15 +80,15 @@ label,.lbl{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margi
 .input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:transparent}
 .input::placeholder{color:var(--ink-3)}
 /* the test card is a drawing, not a form: there is nothing to type into */
-.test-card{position:relative;overflow:hidden;aspect-ratio:1.8;max-width:360px;border-radius:18px;padding:14px 18px;margin:12px auto 0;display:flex;flex-direction:column;justify-content:space-between;
+.test-card{position:relative;container-type:inline-size;overflow:hidden;aspect-ratio:1.8;max-width:360px;border-radius:18px;padding:14px 18px;margin:12px auto 0;display:flex;flex-direction:column;justify-content:space-between;
   background:linear-gradient(135deg,#2358D8 0%,#0E2A66 60%,#081430 100%);color:#fff;box-shadow:0 14px 30px rgba(13,40,90,.28)}
 .test-card .wm{position:absolute;inset:-45% -25%;transform:rotate(-24deg);font:700 30px/1.6 var(--font);letter-spacing:.14em;word-spacing:20px;color:rgba(255,255,255,.08);text-align:center;pointer-events:none}
 .tc-top,.tc-num,.tc-bottom{position:relative}
 .tc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tc-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .tc-kind{font-size:13px;font-weight:600;background:#FFF3DC;color:#5E3D00;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.tc-num{font-size:21px;font-weight:600;font-variation-settings:"HEXP" 40;letter-spacing:.04em;white-space:nowrap}
-.tc-bottom{display:flex;gap:16px}
+.tc-num{font-size:20px;font-size:clamp(14px,7.6cqw,21px);font-weight:600;font-variation-settings:"HEXP" 40;letter-spacing:.04em;white-space:nowrap}
+.tc-bottom{display:flex;gap:14px}
 .tc-bottom div{display:flex;flex-direction:column;min-width:0}
 .tc-bottom div:first-child{flex:1}
 .tc-bottom small{font-size:13px;color:#C9D8F2}
@@ -211,7 +212,7 @@ const D = {
   phoneHint: ['Pour que {shop} puisse vous recontacter au sujet de votre commande.', 'So {shop} can contact you about your order.', 'حتى يتمكن {shop} من الاتصال بك بخصوص طلبك.'],
   phoneHintInv: ['Pour que {shop} puisse vous recontacter au sujet de cette facture.', 'So {shop} can contact you about this invoice.', 'حتى يتمكن {shop} من الاتصال بك بخصوص هذه الفاتورة.'],
   consent: ['J’accepte que {shop} conserve mon numéro pour me contacter au sujet de mes commandes.', 'I agree that {shop} may keep my number to contact me about my orders.', 'أوافق على أن يحتفظ {shop} برقمي للاتصال بي بخصوص طلباتي.'],
-  card: ['Carte de test', 'Test card', 'بطاقة تجريبية'], exp: ['Expiration', 'Expiry', 'تنتهي في'], cvv: ['Code (CVV)', 'Code (CVV)', 'الرمز (CVV)'], holder: ['Nom sur la carte', 'Name on card', 'الاسم على البطاقة'],
+  card: ['Carte de test', 'Test card', 'بطاقة تجريبية'], exp: ['Expiration', 'Expiry', 'تنتهي في'], cvv: ['Code (CVV)', 'Code (CVV)', 'الرمز (CVV)'], holder: ['Nom', 'Name', 'الاسم'],
   cardNote: ['Déjà remplie et bloquée : on ne peut pas taper une vraie carte ici.', 'Already filled in and locked: a real card can’t be typed here.', 'مملوءة مسبقًا ومقفلة: لا يمكن كتابة بطاقة حقيقية هنا.'],
   pay: ['Payer {amount}', 'Pay {amount}', 'ادفع {amount}'], cancel: ['Je ne veux plus payer', 'I don’t want to pay', 'لم أعد أريد الدفع'],
   'p.t': ['Paiement en cours…', 'Paying…', 'جارٍ الدفع…'], 'p.1': ['Carte de test vérifiée', 'Test card checked', 'تم التحقق من البطاقة التجريبية'],
@@ -517,7 +518,7 @@ function tick() {
     if (left <= 0) { if (busy) return; clearInterval(timer); load(true); return; }
     const s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60, [ud, uh, um] = UN[LANG];
     const txt = d > 0 ? `${d} ${ud} ${h} ${uh}` : h > 0 ? `${h} ${uh} ${String(m).padStart(2, '0')} ${um}` : m + ':' + String(sec).padStart(2, '0');
-    if (el) el.textContent = t('expiresIn', { t: txt });
+    if (el) el.textContent = t('expiresIn', { t: txt.replace(/ /g, '\u00a0') }); // "19 h 59 min" stays in one piece
     const box = $('#timer');
     if (box) box.classList.toggle('calm', left > 15 * 60000);
   };

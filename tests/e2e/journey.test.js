@@ -93,7 +93,13 @@ async function run({ scenario, lang }) {
     await fn(); const { result } = await c.send('Profiler.takePreciseCoverage'); await c.detach();
     return result.flatMap(s => s.functions).filter(f => f.functionName === 'render').reduce((n, f) => n + f.ranges[0].count, 0);
   };
+  // text wider than its own box: it would run into its neighbour
+  const spills = (p = page, sel = '#app *, .modal *') => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => !e.closest('svg, .sr, .tbl, .wm') && e.getClientRects().length && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).overflowX === 'visible').flatMap(e => {
+    const b = e.getBoundingClientRect(), r = document.createRange();
+    return [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim()).filter(n => { r.selectNodeContents(n); const x = r.getBoundingClientRect(); return x.width && (x.right > b.right + 1.5 || x.left < b.left - 1.5); }).map(n => 'text out of its box: ' + n.data.trim().slice(0, 30));
+  }).slice(0, 5), sel);
   const noOverflow = async () => {
+    const out = await spills(); if (out.length) throw new Error(out.join(' | '));
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
     if (w > 390) {
       const who = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > 391 && ![...e.children].some(c => c.getBoundingClientRect().right > 391)).slice(0, 6)
@@ -108,7 +114,7 @@ async function run({ scenario, lang }) {
     if (s.length) throw new Error('content cut/scrolls sideways: ' + s.join(' | '));
   };
   const smallTargets = async () => page.evaluate(() => [...document.querySelectorAll('#app button, #app a, .modal button, .modal a')]
-    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 44 || r.width < 44) && !e.closest('.tbl, .chart, .tt, details summary, .kv, .foot-note, p'); })
+    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 43.5 || r.width < 43.5) && !e.closest('.tbl, .chart, .tt, details summary, .kv, .foot-note, p'); }) // 43.5: a 44 px button placed between two pixels measures 43.99
     .map(e => (e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + ' ' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 30)));
   const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn, #notif-btn')]
     .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
@@ -145,7 +151,10 @@ async function run({ scenario, lang }) {
     if (!FR) await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(URL0);
     await page.waitForSelector('#em', { timeout: 6000 });
-    if (!FR) await page.click('[data-act="lang"][data-v="en"]');
+    if (!FR) await check('console: changing language on the sign-in page keeps what was typed', async () => {
+      await page.fill('#em', 'equipe@nexapay.test'); await page.click('[data-act="lang"][data-v="en"]'); await page.waitForFunction(() => /Email/.test(document.querySelector('form label').textContent), null, { timeout: 3000 });
+      same('e-mail', await page.inputValue('#em'), 'equipe@nexapay.test'); await page.fill('#em', '');
+    });
     await check('console: e-mail + access code form, code can be shown', async () => {
       same('labels', JSON.stringify(await page.$$eval('form label', l => l.map(x => x.textContent.trim()))), JSON.stringify(FR ? ['E-mail', 'Code d’accès'] : ['Email', 'Access code']));
       await page.click('[data-act="pw"]'); same('shown', await page.getAttribute('#pw', 'type'), 'text');
@@ -539,6 +548,7 @@ async function run({ scenario, lang }) {
       await page.unroute('**/rest/v1/orders**'); await page.click('[data-act="retry"]'); await page.waitForSelector('.money', { timeout: 6000 });
     }, /Failed to load resource|ERR_FAILED/));
     await check('very large amounts: nothing cut, on any screen, on two phone sizes', bigAmounts);
+    await check('customer page: every state fits the smallest phone, very large amounts too', payStates);
   };
 
   // Credit book: who owes what, a payment in parts, a new credit, reminders, receipts, the customer's card. Every write is checked in the data.
@@ -874,10 +884,29 @@ async function run({ scenario, lang }) {
           document.querySelectorAll('.card, .sheet, .kpi, .stats3>div, .money').forEach(b => { const box = b.getBoundingClientRect(); b.querySelectorAll('*').forEach(e => {
             if (e.children.length || !e.textContent.trim() || e.closest(free)) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) out.push('out of its card: ' + e.textContent.trim().slice(0, 40)); }); });
           return [...new Set(out)].slice(0, 3);
-        }, w)).map(x => `${w} ${h.split('/')[0]} ${x}`));
+        }, w)).concat(await spills()).map(x => `${w} ${h.split('/')[0]} ${x}`));
       }
     }
     await page.setViewportSize({ width: 390, height: 844 }); if (bad.length) throw new Error(bad.join(' | '));
+  };
+
+  // the customer page in each of its states, on a 320 px phone: the whole test card is seen, nothing cut, nothing too small to touch
+  const payStates = async () => {
+    const at = ms => new Date(Date.now() + ms).toISOString(), base = db.orders.find(o => o.status === 'pending'), bad = [], p = await ctx.newPage(); watch(p, 'states'); await p.setViewportSize({ width: 320, height: 640 });
+    const states = { open: { kind: 'order', quantity: 12, expires_at: at(716e5), due_at: null }, late: { kind: 'invoice', due_at: at(-5 * 864e5), expires_at: null }, paid: { status: 'paid', resolved_at: at(-6e5), method: 'card_simulation' },
+      failed: { status: 'failed', resolved_at: at(-6e5), method: 'card_simulation' }, expired: { status: 'expired', resolved_at: at(-6e5), expires_at: at(-6e5) }, canceled: { status: 'canceled', canceled_by: 'merchant', cancel_reason: 'merchant', resolved_at: at(-6e5) }, unknown: null };
+    for (const [k, o] of Object.entries(states)) {
+      const code = crypto.randomBytes(16).toString('hex'); if (o) db.orders.push(Object.assign({}, base, { id: crypto.randomUUID(), seq: 5000 + db.orders.length, ref_no: 'CMD-5' + db.orders.length, code, amount: 9990000 }, o));
+      await p.goto(`http://localhost:${PORT}/pay.html?c=${code}`); await p.waitForSelector('main h1, main .total', { timeout: 6000 }); await p.waitForTimeout(250);
+      bad.push(...(await p.evaluate(() => {
+        const out = [], n = document.querySelector('.tc-num'), hold = document.querySelector('.tc-bottom'); if (document.documentElement.scrollWidth > 320) out.push('sideways ' + document.documentElement.scrollWidth);
+        for (const e of [n, hold]) if (e) { const r = e.getBoundingClientRect(), c = e.closest('.test-card').getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(e); if (t.getBoundingClientRect().right > c.right - 8 || r.bottom > c.bottom - 6) out.push('test card cut: ' + e.className); }
+        document.querySelectorAll('button, main a').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5) && !e.closest('p')) out.push('small: ' + e.textContent.trim().slice(0, 20)); });
+        return out;
+      })).concat(await spills(p, 'body *')).map(x => k + ' ' + x));
+      if (k === 'open' && !await p.locator('.tc-num').count()) bad.push('no test card');
+    }
+    await p.close(); if (bad.length) throw new Error(bad.join(' | '));
   };
 
   // a small phone: getting paid needs no scrolling, and nothing touches in the product tiles

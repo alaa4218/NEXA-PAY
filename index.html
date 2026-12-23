@@ -296,9 +296,9 @@ textarea.input{min-height:96px;resize:vertical;line-height:1.45}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 /* clients */
-.stats3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr);gap:0;background:var(--surface);border-radius:var(--r-card);margin-top:12px;box-shadow:var(--sh-card)}
-.stats3.two-sums{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.2fr)}
-.stats3>div{padding:14px 10px;text-align:center}
+.stats3{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) minmax(0,1.7fr);gap:0;background:var(--surface);border-radius:var(--r-card);margin-top:12px;box-shadow:var(--sh-card)}
+.stats3.two-sums{grid-template-columns:minmax(min-content,.8fr) minmax(0,1.2fr) minmax(0,1.2fr)}
+.stats3>div{padding:14px 8px;text-align:center}
 .stats3>div+div{border-inline-start:1px solid var(--line-2)}
 .stats3 .v{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden}
 .stats3 .k{font-size:12px;color:var(--ink-2)}
@@ -829,7 +829,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .gauge b{position:absolute;inset-inline:0;bottom:-2px;text-align:center;font-size:36px;line-height:1}
 .score-word{font-size:18px;font-weight:600;margin:0 0 6px}
 .meters{gap:14px}
-.meter{grid-template-columns:104px 1fr 46px;font-size:14px}
+.meter{grid-template-columns:104px minmax(0,1fr) 52px;font-size:14px}
 .meter .na{grid-column:2/-1;color:var(--ink-2)}
 /* the answer to a question */
 .ans-top{display:flex;align-items:center;justify-content:space-between;margin:0 -8px}
@@ -859,8 +859,9 @@ a.kpi{text-decoration:none;color:inherit}
 .hbar .fill{display:block;height:100%;border-radius:0 var(--r-full) var(--r-full) 0;min-width:4px}
 [dir="rtl"] .hbar .fill{border-radius:var(--r-full) 0 0 var(--r-full)}
 .chart .bar.soft{fill:var(--brand-soft)}
-.heat{display:grid;grid-template-columns:36px repeat(var(--n),minmax(0,1fr));gap:3px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-2)}
-.heat .hx{font-size:12px;padding-inline-start:1px}
+.heat{display:grid;grid-template-columns:minmax(36px,max-content) repeat(var(--n),minmax(0,1fr));gap:3px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-2)}
+.heat>span{padding-inline-end:4px}
+.heat .hx{font-size:12px;padding-inline:1px 0}
 .heat i{height:30px;border-radius:6px;background:var(--surface-2)}
 .heat .q1,.heat-key .q1{background:var(--heat1)}.heat .q2,.heat-key .q2{background:var(--heat2)}.heat .q3,.heat-key .q3{background:var(--heat3)}.heat .q4,.heat-key .q4{background:var(--heat4)}
 .heat .best{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink);z-index:1}
@@ -1286,7 +1287,7 @@ const DICT = {
   'cd.noPhone': ['Pas de numéro : ce client ne l’a pas laissé au moment du paiement.', 'No number: this customer didn’t leave one when paying.'],
   'cd.notes': ['Notes', 'Notes'], 'cd.notesPh': ['Préférences, taille, adresse de livraison…', 'Preferences, size, delivery address…'],
   'cd.saveNotes': ['Enregistrer la note', 'Save note'], 'cd.notesSaved': ['Note enregistrée', 'Note saved'], 'cd.history': ['Historique', 'History'],
-  'cd.byName': ['Ce client a payé sans laisser de numéro : il est reconnu par son nom, ce qui peut regrouper deux personnes du même nom.', 'This customer paid without leaving a number: they’re matched by name, which can merge two people with the same name.'],
+  'cd.byName': ['Pas de numéro : ce client est reconnu par son nom, ce qui peut mélanger deux personnes du même nom.', 'No number: this customer is matched by name, which can mix up two people with the same name.'],
   'cd.notFound': ['Client introuvable.', 'Customer not found.'],
   'nt.title': ['Notifications', 'Notifications'], 'nt.markAll': ['Tout marquer comme lu', 'Mark all as read'],
   'nt.emptyT': ['Aucune alerte', 'No alerts yet'],
@@ -3048,7 +3049,7 @@ VIEWS.client = id => {
       <div><div class="v fit" data-min="12">${moneyParts(p.spent)}</div><div class="k">${T(shop ? 'cd.spent' : 'cdS.spent')}</div></div></div>
     ${insight && !debt ? `<div class="inline-alert ${warn ? 'warn' : 'info'}">${ic(warn ? 'alert' : 'bulb', 18, 2)}<span>${nobr(esc(insight))}</span></div>` : ''}
     <div class="cap mt12">${p.orders.length ? T(shop ? 'cd.last' : 'cdS.last', { t: ago(p.last) }) + '. ' : ''}${T('cd.since', { d: fDate(p.first, { day: 'numeric', month: 'long', year: 'numeric' }) })}.</div>
-    ${c.phone ? '' : `<div class="inline-alert info">${ic('info', 18, 2)}<span>${T('cd.noPhone')} ${p.paid ? T('cd.byName') : ''}</span></div>
+    ${c.phone ? '' : `<div class="inline-alert info">${ic('info', 18, 2)}<span>${T(p.paid ? 'cd.byName' : 'cd.noPhone')}</span></div>
       <button class="btn sec block mt12" data-act="cust-edit" data-id="${c.id}">${ic('phone', 18, 2)}${T('cd.addPhone')}</button>`}
     <div class="sheet"><div class="field mt0"><label for="c-notes">${T('cd.notes')}</label><textarea class="input" id="c-notes" maxlength="1000" placeholder="${T('cd.notesPh')}">${esc(c.notes || '')}</textarea></div>
       <button class="btn sec small mt8" data-act="save-notes" data-id="${c.id}">${ic('check', 18, 2.2)}${T('cd.saveNotes')}</button></div>
@@ -4312,7 +4313,7 @@ async function seedShop() {
     for (let k = Math.floor(n) + (r2() < n % 1 ? 1 : 0); k > 0; k--) {
       const t0 = new Date(day).setHours(hourPick(r2), Math.floor(r2() * 60), Math.floor(r2() * 60), 0), cash = r2() < 0.15 + 0.4 * age, pi = pickW(r2, [0, 1, 2, 3, 4, 5], [14, 32, 14, 12, 15, 13]);
       const st = cash ? 'paid' : pickW(r2, ['paid', 'canceled', 'failed', 'expired'], [78, 6, 4, 12]), pool = r2() < 0.3 ? gone : early;
-      orders.push({ kind: cash ? 'quick' : 'order', t0, pi, st, qty: (pi === 3 || pi === 5) && r2() < 0.2 ? 2 : 1, ttl: cash ? 30 : 1440, how: cash ? 'cash' : null, cust: cash || st === 'expired' ? null : pool[Math.floor(r2() * pool.length)],
+      orders.push({ kind: cash ? 'quick' : 'order', t0, pi, st, qty: (pi === 3 || pi === 5) && r2() < 0.2 ? 2 : 1, ttl: cash ? 30 : 1440, how: cash ? 'cash' : null, cust: cash || st === 'expired' ? null : pickW(r2, pool, pool.map(c => c.w || 1)),
         reason: st === 'canceled' ? pickW(r2, ['delivery', 'changed_mind', 'price', 'other'], [4, 3, 2, 1]) : null, opened: cash ? null : t0 + 4 * MIN, resolved: t0 + (st === 'expired' ? 1440 : cash ? 1 : 5 + r2() * 25) * MIN });
     }
   }

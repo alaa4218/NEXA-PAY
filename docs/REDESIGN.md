@@ -1,3 +1,70 @@
+# NexaPay v8: a prototype you can show to anyone
+
+Asked on 23 December 2026: "Improve the prototype. Take it as far as it can go." The database did not change. The colours, the Facettes logo, the five tabs, the bell and **Plus** stay where they were.
+Design notes: `docs/superpowers/specs/2026-12-23-nexapay-v8-design.md`.
+
+## How to show it in two minutes
+
+1. Open the app and tap **Voir la démo**. No account, no password. (`index.html#demo` opens it directly: handy for a link or a printed QR.)
+2. Tap **Encaisser**, type an amount, tap **Afficher le QR**.
+3. Tap **Côté client**: the customer's page opens on the same phone. Pay there, and the merchant's screen turns green. With a second phone, scan the QR instead.
+4. Open **Chiffres** and tap a question, for example "Qui me doit de l'argent ?".
+
+The demo lives in the phone's browser only. **Démo** at the top changes the activity (shop, services, freelance, digital), starts again, or leaves.
+
+## What is new
+
+| Part | What it does |
+|---|---|
+| **Demo without an account** | A shop with a full year of sales, credits and customers. It follows the same rules as the database (`demo.js`) and sends nothing to it. |
+| **Welcome screen** | "Voir la démo", "Créer un compte", "Se connecter", instead of a bare e-mail form. |
+| **Mes chiffres** | Two short pages. **Conseils**: a goal, a forecast, the first things to do, questions, a score. **Graphiques**: income, best days and hours, products, links. |
+| **Questions** | Ready questions, answered by rules from the merchant's own payments. The app says so; it is not an AI. |
+| **Carnet de crédit** | Who owes what and since when, late ones first, a WhatsApp reminder, payment in one go or in parts. It uses the invoices that already existed. |
+| **Receipts** | A picture to send or save, for the merchant and for the customer, marked as a demonstration. |
+| **Arabic** | The app and the customer page, from right to left, with Algerian month names. The bank PDF stays in French: its built-in font has no Arabic letters. |
+| **Phone comforts** | An eye that hides the amounts, sheets that follow the finger, a screen that stays on while the QR is shown, a voice that announces payments, lists found again where you left them. |
+| **Without internet** | Once opened, the app opens again without a connection, and its demo works from start to end. |
+| **On the phone's home screen** | Three shortcuts on the icon: Encaisser, Carnet de crédit, Historique. |
+| **Customer page** | One short screen in three languages, the receipt, and a clear message when a link is too old or already paid. |
+| **Team console** | Rebuilt for phones and computers: see `docs/ADMIN_SETUP.md`. |
+
+## What moved where
+
+| Before (v7) | Now (v8) |
+|---|---|
+| "Mes chiffres" was one long page | Two pages, **Conseils** and **Graphiques**, with a switch at the top |
+| Invoices not paid yet were only in Historique | Also in the **Carnet de crédit** (Plus, Clients, and each customer's page) |
+| All customers in one list | Thirty at a time, then **Voir plus** |
+| A customer's page listed every payment | The ten latest, then **Voir les … opérations** |
+| Language: Français, English | Français, English, **العربية** (Plus, the welcome screen, the customer page) |
+
+## Good to know
+
+- Payments are simulated and all data is made up. Every page says so.
+- Two phones in the demo: the order travels inside the QR, and the answer comes back through a temporary message of Supabase Realtime. Nothing is stored. If the message does not arrive, the customer's page says so and offers to try again.
+- The Arabic texts should be read by a native speaker before a public launch.
+- After changing a file of the app, change `VERSION` in `sw.js` (and in `tests/e2e/journey.test.js`), so phones that installed the app get the new one.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `demo.js` | the demo's backend, in the browser; the tests use the same one |
+| `insights.js` | the arithmetic of "Mes chiffres": goal, forecast, best hours, answers, who owes what |
+| `receipt.js` | draws the receipt |
+| `lang-ar.js` | the Arabic texts, loaded only when needed |
+| `sw.js`, `manifest.webmanifest`, `icons/` | the installed app: offline copy, shortcuts, pictures |
+| `tools/make-icons.js`, `tools/make-screens.js` | redraw the shortcut icons and retake the install pictures |
+
+## Tests
+
+- `node --test tests/unit/*.test.js`: the rules of the demo, the arithmetic, and that every text exists in the three languages.
+- `cd tests/e2e && npm install && node journey.test.js`: 16 journeys on a 390×844 phone (and the console from 320 to 1440 px), in French, English and Arabic. One of them: `node journey.test.js demo:fr`.
+- They also check readable text in light and dark, 44 px touch targets, an icon on every button, very large amounts, a phone without internet, and that the app does not redraw itself for nothing.
+
+---
+
 # NexaPay v7.1: colours "Bleu nuit & Ciel"
 
 Chosen on 17 December 2026 from six options (`docs/color-options/`). Deep navy replaces indigo, royal blue replaces violet for what you can tap, and sky blue replaces mint for today's money. Green, orange and red still mean paid, waiting and failed. Every text colour reaches at least 4.5:1, in light and in dark. The logo is the same mark recoloured, until a new one is chosen (`docs/logo-options/`).
