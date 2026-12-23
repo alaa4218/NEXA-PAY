@@ -12,7 +12,7 @@ const SHOPS = [ // name, city, activity, type, joined (days ago), weight, last p
   ['Garage El Bahdja', 'Blida', 'Réparation auto', 'services', 66, 2, 5], ['Photo Zohra', 'Annaba', 'Photo de mariage', 'freelance', 58, 2, 41],
   ['Dar El Hana', 'Béjaïa', 'Décoration', 'shop', 45, 1, 36], ['=HYPERLINK("http://x")', 'Oran', '<img src=x onerror=alert(1)>', 'digital', 30, 1, 3],
   ['Cours Rayan', 'Alger', 'Soutien scolaire', 'services', 21, 0, null], ['Librairie Nour', 'Batna', 'Livres', 'shop', 12, 0, null],
-  ['Kenza Traductions', '', '', 'freelance', 5, 0, null], ['Boutique test', 'Alger', '', 'shop', 2, 0, null],
+  ['Kenza Traductions', '', '', 'freelance', 5, 0, null], ['Boutique test', 'Alger', '', null, 2, 0, null], // signed up, nothing chosen yet
 ];
 const ITEMS = { shop: ['Robe d’été', 'Huile d’olive 1 L', 'Sac à main', 'Miel 500 g'], services: ['Maintenance de site', 'Vidange', 'Gestion des réseaux'], digital: ['Cours vidéo Excel', 'E-book cuisine'], freelance: ['Logo', 'Séance photo', 'Affiche A3'] };
 const PEOPLE = ['Karim Benali', 'Nadia Haddad', 'Yacine Mebarki', 'Lyna Amrane', 'Sofiane Kaci', 'Meriem Ziani', 'أمين بلقاسم', 'Rania Toumi'];
@@ -26,7 +26,7 @@ function makeTeam(now = Date.now()) {
       email_confirmed_at: iso(now - joined * D + H), suspended: i === 8, banned_until: i === 8 ? iso(now + 36500 * D) : null, is_admin: T.admins.includes(id) });
     if (i < 12) ITEMS[business_type].forEach((p, k) => T.products.push({ id: uuid(1000 + i * 10 + k), merchant_id: id, name: p, price: 900 + k * 1400, unit: business_type === 'shop' ? 'item' : 'package', track_stock: business_type === 'shop', stock: 12 - k * 4, reserved: k, sold: 20 - k, alert_level: 3, active: k !== 3, created_at: iso(now - joined * D + 2 * H) }));
     const people = PEOPLE.slice(0, weight).map((n, k) => { const c = { id: uuid(2000 + i * 10 + k), merchant_id: id, name: n, phone: k % 3 === 2 ? null : '21355012' + String(3400 + i * 10 + k).padStart(4, '0'), consent_at: k % 2 ? null : iso(now - 9 * D), notes: k === 1 ? 'Paie le jeudi' : null, created_at: iso(now - (joined - 3) * D), last_seen_at: iso(now - k * D) }; T.customers.push(c); return c; });
-    if (weight) T.reports.push({ id: uuid(3000 + i), merchant_id: id, created_at: iso(now - 8 * D), months: 6, consent_at: iso(now - 8 * D), expires_at: iso(now + 22 * D), revoked_at: i % 4 === 3 ? iso(now - 2 * D) : null, open_count: i, score: 50 + i * 3, total: 120000 * weight, avg_month: 20000 * weight });
+    if (weight) T.reports.push({ id: uuid(3000 + i), merchant_id: id, created_at: iso(now - 8 * D), months: 6, consent_at: iso(now - 8 * D), expires_at: iso(now + 22 * D), revoked_at: i % 4 === 3 ? iso(now - 2 * D) : null, open_count: i, score: String(50 + i * 3), total: String(120000 * weight), avg_month: String(20000 * weight) }); // text, as the database sends them
     for (let k = 0; k < weight * 11; k++) {
       const back = last + Math.floor(k * (Math.min(joined, 82) - last) / (weight * 11)), at = now - back * D - rnd(9) * H - 60000 * (5 + rnd(50));
       const kind = ['order', 'quick', 'order', 'invoice'][rnd(4)], c = kind === 'quick' ? null : people[rnd(people.length)], qty = 1 + rnd(3), item = ITEMS[business_type][rnd(ITEMS[business_type].length)];
@@ -43,6 +43,7 @@ function makeTeam(now = Date.now()) {
   T.orders.sort((a, b) => b.created_at.localeCompare(a.created_at));
   [['session.start', null, {}, 26], ['view.overview', null, {}, 26], ['view.orders', null, { status: 'late', from: null, to: null, search: '', offset: 0 }, 25.8], ['view.merchant', uuid(1), { found: true }, 25.5],
     ['action.suspend', uuid(9), { reason: 'Demande du marchand', sessions_revoked: 1 }, 25], ['session.end', null, { reason: 'manual' }, 24.9]].forEach(([a, m, d, h]) => log(T, a, m, d, now - h * H));
+  T.audit[T.audit.length - 2].admin_email = null; // a line written without an e-mail
   return T;
 }
 const log = (T, action, merchant_id, detail, at) => T.audit.unshift({ id: ++T.auditId, at: iso(at || Date.now()), admin_email: 'equipe@nexapay.test', action, merchant_id, detail });
