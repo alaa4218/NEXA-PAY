@@ -16,7 +16,7 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'admin:en', 'demo:fr', 'arabic:ar'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
+const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'admin:en', 'demo:fr', 'offline:fr', 'arabic:ar'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
 
 async function run({ scenario, lang }) {
   const db = makeDb(['admin', 'look', 'numbers', 'credit', 'comfort', 'arabic'].includes(scenario) ? 'shop' : scenario);
@@ -337,15 +337,15 @@ async function run({ scenario, lang }) {
     await check('logout returns to the sign-in form (this device knows an account)', async () => { await page.waitForSelector('#a-email', { timeout: 5000 }); });
 
     // service worker installed with the current version
-    await check('service worker v7 active', async () => {
+    await check('service worker v8 active', async () => {
       const r = await page.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
         const keys = await caches.keys();
-        const c = keys.includes('nexapay-v7-2') ? await caches.open('nexapay-v7-2') : null;
+        const c = keys.includes('nexapay-v8-1') ? await caches.open('nexapay-v8-1') : null;
         return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
       });
-      if (!/nexapay-v7-2/.test(r.keys) || !r.font) throw new Error(JSON.stringify(r));
+      if (r.keys !== 'nexapay-v8-1' || !r.font) throw new Error(JSON.stringify(r));
     });
   };
 
@@ -767,6 +767,64 @@ async function run({ scenario, lang }) {
     });
   };
 
+  // no internet at all: the installed app opens and its demo works from start to end; the icon's shortcuts; a network that does not answer
+  const offlineBody = async () => {
+    const root = `http://localhost:${PORT}/`, swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), kept = () => page.evaluate(async () => { const c = await caches.open((await caches.keys())[0]); return (await c.keys()).map(r => r.url); });
+    const refused = /ERR_INTERNET_DISCONNECTED|ERR_FAILED|Failed to fetch|WebSocket connection/; // what a browser writes by itself when the network is cut
+    await page.goto('about:blank'); await page.goto(root + 'index.html#demo'); await page.waitForSelector('.money', { timeout: 6000 });
+    await check('offline: everything the app needs is kept at the first visit', async () => {
+      await page.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return r && r.active && r.active.state === 'activated' && navigator.serviceWorker.controller; }, null, { timeout: 8000 });
+      const has = await kept(), local = [...swText.match(/const SHELL = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => new URL(m[1], root).href), libs = [...swText.match(/const LIBS = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+      const miss = local.concat(libs).filter(u => !has.includes(u)); if (miss.length || libs.length !== 2) throw new Error('missing: ' + miss.join(' '));
+      const used = ['index.html', 'pay.html'].flatMap(f => [...fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/(?:<script src=|loadScript\(|\.src = )["']([^"']+)["']/g)].map(m => new URL(m[1], root).href));
+      const forgotten = [...new Set(used)].filter(u => !has.includes(u)); if (forgotten.length || used.length < 6) throw new Error('used but not kept: ' + forgotten.join(' ') + ' of ' + used.length);
+    });
+    await check('manifest: shortcuts and pictures exist, with the sizes it says', async () => {
+      const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8')), out = [];
+      const png = b => [b.readUInt32BE(16), b.readUInt32BE(20)], jpg = b => { let i = 2; while (i < b.length) { const k = b[i + 1], n = b.readUInt16BE(i + 2); if (k >= 0xC0 && k <= 0xC3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + n; } return []; };
+      for (const x of m.icons.concat(m.screenshots, m.shortcuts.flatMap(k => k.icons))) { const b = fs.readFileSync(path.join(ROOT, x.src)), size = (x.type === 'image/png' ? png : jpg)(b).join('x'); if (size !== x.sizes) out.push(x.src + ' is ' + size); }
+      if (m.shortcuts.length !== 3) out.push('shortcuts ' + m.shortcuts.length); if (out.length) throw new Error(out.join(' | '));
+      for (const [k, sel] of m.shortcuts.map((x, i) => [x, ['#d-amount', '.debt, .kpis, #view .sheet', '.day-head, .order-row, #view .row'][i]])) {
+        await page.goto('about:blank'); await page.goto(new URL(k.url, root).href); await page.waitForSelector('#view h1', { timeout: 6000 }); await page.waitForSelector(sel, { timeout: 4000 });
+        const at = await page.evaluate(() => location.hash); if (at !== '#' + k.url.split('#')[1]) throw new Error(k.name + ' opened ' + at);
+      }
+    });
+    const before = errors.length;
+    await ctx.setOffline(true);
+    await check('offline: the app opens again on its demo', async () => {
+      await page.goto('about:blank'); await page.goto(root + 'index.html'); await page.waitForSelector('.money', { timeout: 6000 }); await expectText('.hello, #view h1', /Maison Lina/);
+      if (await page.evaluate(() => navigator.onLine)) throw new Error('the network is not cut'); if (!await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "Readex Pro"')))) throw new Error('the font is missing');
+    });
+    await shot('home');
+    await check('offline: a QR, the customer page, a payment', async () => {
+      await page.evaluate(() => { location.hash = '#new'; }); await page.waitForSelector('#d-amount'); await page.fill('#d-amount', '2500'); await page.click('[data-act="create"]'); await page.waitForSelector('.qr-box svg');
+      await page.click('[data-act="client-view"]'); const f = page.frameLocator('.cv iframe'); await f.locator('#b-pay').click({ timeout: 6000 }); await f.locator('.result h1.ok').waitFor({ timeout: 6000 });
+      await page.waitForSelector('.paid-screen.celebrate', { timeout: 6000 });
+    });
+    await shot('paid');
+    await check('offline: the receipt is drawn', async () => {
+      await page.click('.paid-screen [data-act="receipt"]'); await page.waitForSelector('.modal .rc-pic img', { timeout: 6000 }); await page.click('.modal [data-act="close-sheet"]');
+    });
+    await check('offline: Arabic too, with its letters', async () => {
+      await page.evaluate(() => { location.hash = '#more'; }); await page.click('[data-act="lang"][data-l="ar"]'); await page.waitForFunction(() => document.documentElement.dir === 'rtl', null, { timeout: 5000 });
+      if (!await page.evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "Readex Pro"', 'نص')))) throw new Error('the Arabic font is missing');
+      await page.click('[data-act="lang"][data-l="fr"]'); await page.waitForFunction(() => document.documentElement.dir === 'ltr');
+    });
+    await check('offline: the team console is not kept on the phone', async () => {
+      if ((await kept()).some(u => /admin/.test(u))) throw new Error('kept'); let opened = true; const p = await ctx.newPage(); try { await p.goto(root + 'admin.html'); } catch (_) { opened = false; } await p.close(); if (opened) throw new Error('opened without a network');
+    });
+    await ctx.setOffline(false);
+    errors.splice(before).filter(e => !refused.test(e)).forEach(e => errors.push(e));
+    await check('the secret code of an order is not kept on the phone', async () => {
+      const p = await ctx.newPage(); watch(p, 'customer'); await p.goto(root + 'pay.html?c=' + 'a'.repeat(32)); await p.waitForSelector('#demo'); await p.waitForTimeout(500); await p.close();
+      const bad = (await kept()).filter(u => /[?#]/.test(u)); if (bad.length) throw new Error(bad.join(' '));
+    });
+    await check('a network that does not answer: the kept copy opens after 4 seconds', async () => {
+      await page.goto('about:blank'); await ctx.route(root + '**', () => { /* never answered */ }); const t0 = Date.now();
+      await page.goto(root); await page.waitForSelector('.money', { timeout: 14000 }); const s = (Date.now() - t0) / 1000; if (s < 3.5 || s > 6.5) throw new Error(s + ' s'); await ctx.unroute(root + '**');
+    });
+  };
+
   // a small phone: getting paid needs no scrolling, and nothing touches in the product tiles
   const smallPhone = async (width, height) => {
     await page.setViewportSize({ width, height }); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(150);
@@ -892,6 +950,7 @@ async function run({ scenario, lang }) {
   const FR = lang === 'fr';
 
   if (scenario === 'demo') return demoBody();
+  if (scenario === 'offline') return offlineBody();
   if (scenario === 'arabic') return arabicBody();
 
   // ---- welcome screen, then sign in
