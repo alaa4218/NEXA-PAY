@@ -87,6 +87,12 @@ async function run({ scenario, lang }) {
     });
     if (typeof r === 'string' || !r.illu || r.h2 !== 1 || r.p !== 1 || !r.btn) throw new Error(JSON.stringify(r));
   };
+  // how many times the merchant app drew its screen while something happened (exact calls, whatever the speed of this machine)
+  const redraws = async fn => {
+    const c = await ctx.newCDPSession(page); await c.send('Profiler.enable'); await c.send('Profiler.startPreciseCoverage', { callCount: true, detailed: false });
+    await fn(); const { result } = await c.send('Profiler.takePreciseCoverage'); await c.detach();
+    return result.flatMap(s => s.functions).filter(f => f.functionName === 'render').reduce((n, f) => n + f.ranges[0].count, 0);
+  };
   const noOverflow = async () => {
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
     if (w > 390) {
@@ -532,6 +538,7 @@ async function run({ scenario, lang }) {
       const bad = (await lowContrast()).concat(await iconless()); if (bad.length) throw new Error(bad.join(' | '));
       await page.unroute('**/rest/v1/orders**'); await page.click('[data-act="retry"]'); await page.waitForSelector('.money', { timeout: 6000 });
     }, /Failed to load resource|ERR_FAILED/));
+    await check('very large amounts: nothing cut, on any screen, on two phone sizes', bigAmounts);
   };
 
   // Credit book: who owes what, a payment in parts, a new credit, reminders, receipts, the customer's card. Every write is checked in the data.
@@ -662,9 +669,8 @@ async function run({ scenario, lang }) {
     };
     const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('nx_demo')));
     await page.waitForSelector('.wel');
-    await page.click('[data-act="demo-start"]');
-    await check('demo: opens on a full Home, no account', async () => {
-      await page.waitForSelector('.money', { timeout: 6000 }); await page.waitForTimeout(900);
+    await check('demo: opens on a full Home, no account, without drawing it again for each example', async () => {
+      const n0 = await redraws(async () => { await page.click('[data-act="demo-start"]'); await page.waitForSelector('.money', { timeout: 6000 }); await page.waitForTimeout(900); }); if (n0 > 12) throw new Error(n0 + ' redraws');
       const n = Number((await page.locator('.money .money-v').innerText()).replace(/\D/g, '')); if (!(n > 0)) throw new Error('nothing received today: ' + n);
       await expectText('.hello, #view h1', /Maison Lina/); await expectText('#notif-btn .count', /^2$/);
     });
@@ -701,6 +707,30 @@ async function run({ scenario, lang }) {
       await page.click('.start-step[href="#analysis"]'); await page.waitForSelector('.askb'); await expectText('.goal-row', /objectif/);
       await page.click('.askb[data-q="stock"]'); await page.waitForSelector('.rank .row'); await expectText('.rank', /Foulard en soie/); await shot('answer-stock');
       await page.click('.modal [data-act="close-sheet"]'); await page.click('#tabs a[href="#home"]'); await page.waitForSelector('.start-card'); await expectText('.start-card', /compte/);
+    });
+    await check('demo: a whole year behind it, so the bank file is full', async () => {
+      await page.evaluate(() => { location.hash = '#income'; }); await page.waitForSelector('.score-big', { timeout: 4000 });
+      const n = parseInt(await page.locator('.score-big').innerText(), 10); if (!(n >= 80)) throw new Error('score ' + n); await expectText('.kpis', /12 sur 12/);
+      const o = (await saved()).tables.orders, paid = o.filter(x => x.status === 'paid'), months = new Set(paid.map(x => x.resolved_at.slice(0, 7))).size, cash = paid.filter(x => x.method === 'cash').length / paid.length;
+      if (months < 12 || o.length > 1000 || !(cash > 0.1 && cash < 0.5)) throw new Error(`${months} months, ${o.length} orders, ${cash} in cash`);
+      if (paid.some(x => Date.parse(x.resolved_at) < Date.parse(x.created_at) || Date.parse(x.resolved_at) > Date.now())) throw new Error('paid before it was made, or in the future'); await noOverflow(); await hiddenScroll();
+    });
+    await check('long lists: thirty customers at a time, and the same place after a look at one', async () => {
+      const n = () => page.locator('#clients-list a.row').count(), place = () => page.evaluate(() => Math.round(window.scrollY));
+      await page.click('#tabs a[href="#clients"]'); await page.waitForSelector('#clients-list a.row'); if (await n() !== 30) throw new Error('first ' + await n());
+      await page.click('[data-act="clients-more"]'); if (await n() !== 60) throw new Error('then ' + await n());
+      const who = page.locator('#clients-list a.row').nth(44); await who.scrollIntoViewIfNeeded(); const y = await place(); if (y < 600) throw new Error('not scrolled: ' + y);
+      await who.click(); await page.waitForSelector('.who h1'); if (await place() > 0) throw new Error('the customer does not open at the top');
+      await page.click('#view .back'); await page.waitForSelector('#clients-list a.row'); const y2 = await place(); if (await n() !== 60 || Math.abs(y2 - y) > 4) throw new Error(`${await n()} rows, at ${y2} instead of ${y}`);
+      await page.fill('#clients-q', 'nadia'); await page.waitForFunction(() => document.querySelectorAll('#clients-list a.row').length < 5, null, { timeout: 3000 });
+      await page.fill('#clients-q', ''); await page.click('#tabs a[href="#home"]'); await page.waitForSelector('.money'); await page.click('#tabs a[href="#clients"]'); await page.waitForSelector('#clients-list a.row');
+      if (await n() !== 30 || await place() > 0) throw new Error('a tab does not start at the top: ' + await n() + ' rows');
+    });
+    await check('a regular customer: ten operations, the others in the history', async () => {
+      await page.locator('#clients-list a.row').first().click(); await page.waitForSelector('.who h1'); const name = await page.locator('.who h1').innerText();
+      if (await page.locator('#view .list a.row').count() !== 10) throw new Error('rows'); await page.click('#view [data-act="go-sales"]'); await page.waitForSelector('#sales-list a.row');
+      if (await page.inputValue('#sales-q') !== name || await page.locator('#sales-list a.row').count() <= 10) throw new Error('history not filtered on ' + name);
+      await page.fill('#sales-q', ''); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForSelector('.money');
     });
     // another phone, with nothing but the link
     const url2 = await newQr('1800');
@@ -823,6 +853,31 @@ async function run({ scenario, lang }) {
       await page.goto('about:blank'); await ctx.route(root + '**', () => { /* never answered */ }); const t0 = Date.now();
       await page.goto(root); await page.waitForSelector('.money', { timeout: 14000 }); const s = (Date.now() - t0) / 1000; if (s < 3.5 || s > 6.5) throw new Error(s + ' s'); await ctx.unroute(root + '**');
     });
+  };
+
+  // a business with very large amounts: on every screen, on a normal and on a small phone, no figure is cut or leaves its card
+  const bigAmounts = async () => {
+    const most = 9990000; db.orders.forEach(o => { o.amount = Math.min(most, o.amount * 60); }); db.products.forEach(p => { p.price = Math.min(most, p.price * 60); });
+    await page.reload(); await page.waitForSelector('.money', { timeout: 6000 });
+    const one = f => (db.orders.find(f) || {}).id, best = db.customers.map(c => [c.id, db.orders.filter(o => o.customer_id === c.id).length]).sort((a, b) => b[1] - a[1])[0][0], pend = one(o => o.status === 'pending');
+    const screens = ['home', 'new', 'sales', 'order/' + one(o => o.status === 'paid'), 'order/' + pend, 'qr/' + pend, 'clients', 'client/' + best, 'stock', 'analysis', 'analysis/charts', 'credits', 'income', 'more', 'profile'], bad = [];
+    for (const w of [390, 320]) {
+      await page.setViewportSize({ width: w, height: 760 });
+      for (const h of screens) {
+        await page.evaluate(x => { location.hash = '#' + x; }, h); await page.waitForTimeout(h === 'home' ? 900 : 200); // the Home figure counts up to its value
+        bad.push(...(await page.evaluate(w => {
+          const out = [], free = '.chart, .tbl, .chips, .pchips, .sr, svg'; if (document.documentElement.scrollWidth > w) out.push('page ' + document.documentElement.scrollWidth);
+          document.querySelectorAll('#app *').forEach(e => {
+            const c = getComputedStyle(e); if (!e.clientWidth || e.scrollWidth <= e.clientWidth + 1 || c.overflowX === 'visible' || e.closest(free)) return;
+            if (c.textOverflow !== 'ellipsis' || /\d[\d\s,.]* DZD|DZD \d/.test(e.innerText)) out.push('cut: ' + e.innerText.trim().slice(0, 40));
+          });
+          document.querySelectorAll('.card, .sheet, .kpi, .stats3>div, .money').forEach(b => { const box = b.getBoundingClientRect(); b.querySelectorAll('*').forEach(e => {
+            if (e.children.length || !e.textContent.trim() || e.closest(free)) return; const r = e.getBoundingClientRect(); if (r.width && (r.right > box.right + 1 || r.left < box.left - 1)) out.push('out of its card: ' + e.textContent.trim().slice(0, 40)); }); });
+          return [...new Set(out)].slice(0, 3);
+        }, w)).map(x => `${w} ${h.split('/')[0]} ${x}`));
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 }); if (bad.length) throw new Error(bad.join(' | '));
   };
 
   // a small phone: getting paid needs no scrolling, and nothing touches in the product tiles
@@ -1026,6 +1081,12 @@ async function run({ scenario, lang }) {
       await noOverflow();
     });
     await shot('qr-long-name');
+    await check('examples in an account: hundreds of rows arrive together, the screen is not drawn for each one', async () => {
+      await page.click('.qr-top .close'); await page.waitForSelector('.money'); await page.evaluate(() => { location.hash = '#profile'; }); await page.waitForSelector('[data-act="seed"]'); await page.click('[data-act="seed"]');
+      const n = await redraws(async () => { await page.click('#overlay .modal .btn:not(.sec):not(.ghost)'); await page.waitForFunction(() => location.hash === '#home', null, { timeout: 8000 }); await page.waitForSelector('.week-total'); await page.waitForTimeout(1500); });
+      if (db.orders.length < 500 || n > db.orders.length / 8) throw new Error(`${n} redraws for ${db.orders.length} orders`);
+      const got = db.orders.filter(o => o.status === 'paid' && new Date(o.resolved_at).toDateString() === new Date().toDateString()).reduce((t, o) => t + Number(o.amount), 0); await digitsAre('.money .money-v', String(got));
+    });
     return;
   }
 
@@ -1051,6 +1112,7 @@ async function run({ scenario, lang }) {
     await go('#tabs a[href="#catalog"]', '#catalog');
     await check('services catalogue is a tab (no back button)', async () => { await expectText('#view', /Logo/); if (await page.locator('#view .back').count()) throw new Error('back shown'); });
     await numbersBody(false);
+    await check('services: very large amounts, nothing cut on any screen', bigAmounts);
     return;
   }
 
@@ -1601,13 +1663,14 @@ async function run({ scenario, lang }) {
       await p2.waitForTimeout(150);
     }
     await p2.waitForSelector('.toast', { timeout: 3000 });
+    await p2.waitForFunction(n => ((document.querySelector('#notif-btn .count') || {}).textContent || '0') !== n, before, { timeout: 1000 }).catch(() => { /* said below, with the figures */ });
     const r = await p2.evaluate(() => ({ osc: window.__osc || 0, count: (document.querySelector('#notif-btn .count') || {}).textContent || '0' }));
     await p2.close();
     if (r.osc || r.count === before) throw new Error(JSON.stringify(Object.assign(r, { before })));
   });
   await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
   await check('plus: six tiles, two per row, all the same height', async () => {
-    const r = await page.$$eval('nav.tiles .tile', ts => ts.map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
+    const r = await page.evaluate(() => [...document.querySelectorAll('nav.tiles .tile')].map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
     if (r.length !== 6 || [0, 2, 4].some(i => r[i].top !== r[i + 1].top) || r.some(x => x.h < 96 || Math.abs(x.h - r[0].h) > 1)) throw new Error(JSON.stringify(r));
   });
   await check('plus: profile card', async () => {

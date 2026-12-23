@@ -17,14 +17,14 @@
   src:url(fonts/readex-pro-arabic-full.woff2) format("woff2-variations"),url(fonts/readex-pro-arabic-full.woff2) format("woff2");
   unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
 :root{--paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#EBF0F7;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;
-  --brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--accent:#6FD3FF;
+  --seg-on:#FFFFFF;--brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--accent:#6FD3FF;
   --ok:#06734F;--ok-bg:#E3F7EE;--ok-strong:#087F5B;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--warn-line:#F0D894;--bad:#B42318;--bad-bg:#FDECEA;
   --muted:#4F5568;--muted-bg:#EDEFF4;--overlay:rgba(8,20,48,.5);
   --sh-card:0 1px 2px rgba(11,27,51,.04),0 8px 24px rgba(13,40,90,.07);
   --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 /* the customer's phone decides: dark when it is set to dark */
 @media (prefers-color-scheme:dark){:root{--paper:#07101E;--surface:#101B2E;--surface-2:#16243A;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;
-  --brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;
+  --seg-on:#2A4168;--brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;--warn-line:rgba(247,185,85,.3);--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);
   --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--overlay:rgba(2,6,14,.62);
   --sh-card:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.3);color-scheme:dark}}
@@ -45,7 +45,7 @@ h1:focus{outline:none}
 .brand small{display:block;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:0;margin-top:1px}
 .lang{display:flex;gap:2px;padding:3px;background:var(--surface-2);border-radius:14px;margin-inline-start:auto}
 .lang button{border:0;background:none;font-size:14px;font-weight:600;padding:0 10px;color:var(--ink-2);min-height:44px;min-width:46px;border-radius:11px}
-.lang button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(11,27,51,.14)}
+.lang button[aria-pressed="true"]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(11,27,51,.14)}
 main{max-width:480px;margin:0 auto;padding:8px 16px 32px}
 .fig{font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em}
 .fit{white-space:nowrap}

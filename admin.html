@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QuUBuRimM/Iwd+fs2x1x+qiD5CWRsJjWq4R1rJMBTR4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-fuXa1diPUpfRS7MvwyQ6q7sLVOqwdK/HUouNKmrJLDY='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QuUBuRimM/Iwd+fs2x1x+qiD5CWRsJjWq4R1rJMBTR4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-F4rSABGS2303ar1t4TBCzoleTJi4uHCtLMp/kYYFKys='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07101E" media="(prefers-color-scheme: dark)">
 <title>NexaPay · Admin (démonstration)</title>
@@ -21,7 +21,7 @@
   unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{
   --paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#EBF0F7;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;--field:#C5CEDD;
-  --brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--brand-soft:#C2D4FF;
+  --seg-on:#FFFFFF;--brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--brand-soft:#C2D4FF;
   --indigo:#081430;--indigo-2:#13305F;--on-indigo:#C9D8F2;--on-indigo-2:#9DB0D3;--accent:#6FD3FF;
   --ok:#06734F;--ok-bg:#E3F7EE;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--bad:#B42318;--bad-bg:#FDECEA;--bad-line:#F2C6C0;--muted:#4F5568;--muted-bg:#EDEFF4;
   --o-paid:#087F5B;--o-pending:#D9921A;--o-expired:#B9C4D6;--o-canceled:#64748F;--o-failed:#C8402F;
@@ -32,7 +32,7 @@
   --band:30px;--tabs:70px;--font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
   --paper:#07101E;--surface:#101B2E;--surface-2:#16243A;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;--field:#2A3A55;
-  --brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;--brand-soft:#264A86;
+  --seg-on:#2A4168;--brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;--brand-soft:#264A86;
   --indigo:#0C1A36;--indigo-2:#163463;
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:#2A2114;--warn-ink:#F7D49A;--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-line:rgba(255,122,110,.4);
   --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);
@@ -71,7 +71,7 @@ h1:focus{outline:none}
 .who{display:none;font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lang{display:flex;padding:2px;background:var(--surface-2);border-radius:12px}
 .lang button{border:0;background:none;font-size:13px;font-weight:600;padding:0 11px;color:var(--ink-2);min-height:44px;min-width:44px;border-radius:10px}
-.lang button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);box-shadow:0 1px 3px rgba(11,27,51,.12)}
+.lang button[aria-pressed="true"]{background:var(--seg-on);color:var(--brand-ink);box-shadow:0 1px 3px rgba(11,27,51,.12)}
 .nav{position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line-2);box-shadow:var(--sh-up);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:12.5px;border-radius:14px}
 .nav .ico{display:grid;place-items:center;width:54px;height:30px;border-radius:999px;transition:background-color .2s ease}
@@ -278,7 +278,7 @@ dl.kv dd{min-width:0;overflow-wrap:anywhere;text-align:end;font-weight:500}
 .ph-head+dl.kv{margin-top:16px}
 .seg{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:16px;margin-bottom:12px}
 .seg button{flex:1 1 auto;border:0;background:none;border-radius:12px;min-height:44px;font-weight:600;font-size:13.5px;color:var(--ink-2);padding:0 4px;line-height:1.2}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);box-shadow:0 1px 3px rgba(11,27,51,.12)}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--brand-ink);box-shadow:0 1px 3px rgba(11,27,51,.12)}
 .seg .num{display:block;font-size:12.5px;font-weight:500}
 .danger{margin-top:20px}
 .danger summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;list-style:none;color:var(--bad)}

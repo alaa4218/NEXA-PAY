@@ -203,16 +203,20 @@ function createBackend(opts = {}) {
     TABLES.forEach(k => { before[k] = db[k].map(r => Object.assign({}, r)); });
     const rows = {}; // keep the same row objects, so callers that hold the tables still see them
     TABLES.forEach(k => { rows[k] = db[k].slice(); });
-    try { const out = fn(); const ev = pending; pending = []; if (ev.length) setTimeout(() => tell(ev), 0); if (opts.onChange && (writes || ev.length)) opts.onChange(ev); return { data: clone(out === undefined ? null : out), error: null }; }
-    catch (e) {
+    try {
+      const out = fn(), ev = pending, to = [...channels].filter(ch => ch.live); pending = [];
+      if (ev.length && to.length) setTimeout(() => tell(ev, to), 0); // only who was listening when it happened, like the real service
+      if (opts.onChange && (writes || ev.length)) opts.onChange(ev);
+      return { data: clone(out === undefined ? null : out), error: null };
+    } catch (e) {
       if (!(e instanceof DbError)) throw e;
       pending = [];
       TABLES.forEach(k => { db[k].length = 0; rows[k].forEach((r, i) => { Object.keys(r).forEach(f => delete r[f]); db[k].push(Object.assign(r, before[k][i])); }); });
       return { data: null, error: { message: e.message, code: e.code, details: null, hint: null } };
     }
   }
-  function tell(events) {
-    events.forEach(ev => channels.forEach(ch => {
+  function tell(events, to) {
+    events.forEach(ev => to.forEach(ch => {
       if (ch.live) ch.on_.forEach(l => { if (l.table === ev.table && (l.event === '*' || l.event === ev.type)) l.cb({ schema: 'public', table: ev.table, eventType: ev.type, new: ev.row, old: ev.old || {}, commit_timestamp: iso(now()) }); });
     }));
   }
