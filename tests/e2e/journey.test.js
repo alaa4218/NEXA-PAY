@@ -547,6 +547,45 @@ async function run({ scenario, lang }) {
       const bad = (await lowContrast()).concat(await iconless()); if (bad.length) throw new Error(bad.join(' | '));
       await page.unroute('**/rest/v1/orders**'); await page.click('[data-act="retry"]'); await page.waitForSelector('.money', { timeout: 6000 });
     }, /Failed to load resource|ERR_FAILED/));
+    const waiting = async () => { // a new quick payment, its QR on screen
+      await page.evaluate(() => { location.hash = '#home'; }); await page.waitForSelector('.money'); await page.evaluate(() => { location.hash = '#new/quick'; });
+      await page.waitForSelector('#d-amount'); await page.fill('#d-amount', '1500'); await page.click('[data-act="create"]'); await page.waitForSelector('.qr-box svg'); return db.orders.reduce((a, b) => (Date.parse(b.created_at) > Date.parse(a.created_at) ? b : a));
+    };
+    const paidQuietly = o => Object.assign(o, { status: 'paid', method: 'card_simulation', customer_name: 'Nadia Amrani', resolved_at: new Date().toISOString() });
+    const sleep = async (p, ms) => { // the phone sleeps, then wakes up "ms" later
+      const look = v => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
+      await look('hidden'); await p.evaluate(ms => { const now = Date.now.bind(Date); Date.now = () => now() + ms; }, ms); await look('visible');
+    };
+    await check('live line cut without a word: the payment made meanwhile turns the QR green once it is back', async () => quiet(async () => {
+      const o = await waiting(); for (const s of [...hub.sockets]) s.ws.close({ code: 1001 }); paidQuietly(o);
+      await page.waitForSelector('.paid-screen.celebrate', { timeout: 7000 }); await expectText('.paid-screen', /Nadia Amrani/);
+    }, /WebSocket/));
+    await check('the phone wakes up with a dead line: news arrives again within seconds', async () => quiet(async () => {
+      const o = await waiting(); hub.sockets.length = 0; await sleep(page, 90000); // the old line stays open but hears nothing any more
+      for (let i = 0; i < 40 && !hub.sockets.some(s => s.channels.length); i++) await page.waitForTimeout(100);
+      if (!hub.sockets.some(s => s.channels.length)) throw new Error('still on the dead line'); await page.waitForTimeout(500);
+      pushRealtime('orders', 'UPDATE', paidQuietly(o)); await page.waitForSelector('.paid-screen.celebrate', { timeout: 3000 });
+    }, /WebSocket/));
+    await check('slow line: an old answer that arrives late replaces neither a new QR nor a payment', async () => {
+      const held = [], list = /\/rest\/v1\/orders\?select=/, late = async () => { for (let i = 0; i < 30 && !held.length; i++) await page.waitForTimeout(100); if (!held.length) throw new Error('nothing was read'); held.splice(0).forEach(f => f()); await page.waitForTimeout(500); };
+      let old = ''; const hold = async r => { if (r.request().method() !== 'GET') return r.fallback(); const body = old; await new Promise(ok => held.push(ok)); return r.fulfill({ body, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); };
+      await page.route(list, hold);
+      try {
+        old = JSON.stringify(db.orders); await sleep(page, 3000); const o = await waiting(); await page.waitForTimeout(250); await late();
+        if (!(await page.locator('.qr-box svg').count())) throw new Error('the QR went away: ' + (await page.locator('#view').innerText()).slice(0, 80));
+        old = JSON.stringify(db.orders); await sleep(page, 3000); await page.evaluate(() => { window.__osc = 0; });
+        pushRealtime('orders', 'UPDATE', paidQuietly(o)); await page.waitForSelector('.paid-screen.celebrate', { timeout: 3000 }); const notes = await page.evaluate(() => window.__osc); await late();
+        if (!(await page.locator('.paid-screen').count())) throw new Error('back to waiting'); const again = await page.evaluate(() => window.__osc) - notes; if (again) throw new Error('the sound played twice');
+      } finally { held.splice(0).forEach(f => f()); await page.unroute(list, hold); }
+      await sleep(page, 3000); await page.waitForTimeout(400); if (!(await page.locator('.paid-screen').count())) throw new Error('green screen lost on waking up');
+    });
+    await check('customer page: back on it after the merchant took cash, it says so', async () => {
+      const o = await waiting(), c = await ctx.newPage(); watch(c, 'pay'); await c.goto(`http://localhost:${PORT}/pay.html?c=${o.code}`); await c.waitForSelector('#b-pay'); await c.fill('#f-name', 'Nadia');
+      await sleep(c, 60000); await c.waitForTimeout(300); if (await c.inputValue('#f-name') !== 'Nadia' || !(await c.locator('#b-pay').count())) throw new Error('the form was lost');
+      Object.assign(o, { status: 'paid', method: 'cash', resolved_at: new Date().toISOString() }); await sleep(c, 60000);
+      await c.waitForSelector('.result', { timeout: 3000 }); if (!/Déjà réglé/.test(await c.locator('.result').innerText())) throw new Error(await c.locator('.result').innerText()); await c.close();
+    });
+    await page.goto('about:blank'); await page.goto(`http://localhost:${PORT}/index.html`); await page.waitForSelector('.money', { timeout: 6000 }); // its clock was moved
     await check('very large amounts: nothing cut, on any screen, on two phone sizes', bigAmounts);
     await check('customer page: every state fits the smallest phone, very large amounts too', payStates);
   };
@@ -770,6 +809,21 @@ async function run({ scenario, lang }) {
       await cust.goto(url3); await cust.waitForSelector('#b-pay'); await cust.fill('#f-name', 'Samir Kaci'); await cust.click('#b-pay');
       await cust.waitForSelector('.sent.no', { timeout: 10000 }); await cust.waitForSelector('#b-again');
       if (/a été informé/.test(await cust.locator('.result').innerText())) throw new Error('claims the merchant was told');
+    });
+    await cust.goto('about:blank'); await page.goto(`http://localhost:${PORT}/index.html`); await page.waitForSelector('.money', { timeout: 6000 });
+    const url4 = await newQr('700');
+    await check('two phones: the merchant’s phone slept or reloaded, the payment arrives by itself when it is back on Home', async () => {
+      await cust.goto(url4); await cust.waitForSelector('#b-pay'); await cust.fill('#f-name', 'Samir Kaci'); await page.waitForSelector('.live.open', { timeout: 5000 });
+      await page.goto('about:blank'); await cust.click('#b-pay'); await cust.waitForSelector('.sent'); if (await cust.locator('.sent.ok').count()) throw new Error('told too early');
+      await page.goto(`http://localhost:${PORT}/index.html#home`); await page.waitForSelector('.money', { timeout: 6000 });
+      await cust.waitForSelector('.sent.ok', { timeout: 6000 }); if (await cust.locator('#b-again').count()) throw new Error('still offers another try');
+      await expectText('#toasts', /700/); if (await page.locator('.qr-box').count()) throw new Error('left Home');
+    });
+    const url5 = await newQr('600');
+    await check('two phones: taken in cash while the customer’s page is open, the page says so by itself', async () => {
+      await cust.goto(url5); await cust.waitForSelector('#b-pay'); await page.waitForSelector('.live.open', { timeout: 5000 });
+      await page.click('[data-act="mark-paid"]'); await page.waitForTimeout(300); const go = page.locator('#mp-go'); if (await go.count()) await go.click(); await page.waitForSelector('.paid-screen', { timeout: 5000 });
+      await cust.waitForSelector('.result', { timeout: 5000 }); if (await cust.locator('#b-pay').count() || !/Déjà réglé/.test(await cust.locator('.result').innerText())) throw new Error(await cust.locator('.result').innerText());
     });
     await ctx2.close();
     await page.goto(`http://localhost:${PORT}/index.html`);

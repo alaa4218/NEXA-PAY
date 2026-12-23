@@ -413,15 +413,15 @@ function decodeLink(x) {
 }
 
 /* Two roads to the other screen: the same browser (BroadcastChannel) and another phone (Realtime broadcast, never stored).
-   onMessage(message, reply) is called once per message, whichever road it took. */
-function talk({ code, cloud, onMessage }) {
+   onMessage(message, reply) is called once per message, whichever road it took; onBack() each time a lost connection is found again. */
+function talk({ code, cloud, onMessage, onBack }) {
   const me = hex(4), seen = new Set();
-  let bc = null, ch = null, ready = Promise.resolve(false), closed = false;
+  let bc = null, ch = null, ready = Promise.resolve(false), joined = false, closed = false;
   const send = (type, body) => {
     if (closed) return;
     const m = Object.assign({}, body, { id: hex(4), from: me, code, type });
     if (bc) bc.postMessage(m);
-    if (ch) ready.then(ok => { if (ok && !closed) return ch.send({ type: 'broadcast', event: 'msg', payload: m }); }).catch(() => { /* the other phone will not hear it: the page says so */ });
+    if (ch) ready.then(() => { if (joined && !closed) return ch.send({ type: 'broadcast', event: 'msg', payload: m }); }).catch(() => { /* the other phone will not hear it: the page says so */ });
   };
   const take = m => {
     if (closed || !m || typeof m !== 'object' || m.from === me || m.code !== code || typeof m.id !== 'string' || seen.has(m.id)) return;
@@ -431,30 +431,51 @@ function talk({ code, cloud, onMessage }) {
   if (typeof BroadcastChannel !== 'undefined') { bc = new BroadcastChannel('nx-demo'); bc.onmessage = e => take(e.data); if (bc.unref) bc.unref(); }
   if (cloud) {
     ch = cloud.channel('nx-demo-' + code.slice(0, 16), { config: { broadcast: { self: false } } });
-    ready = new Promise(ok => { ch.on('broadcast', { event: 'msg' }, e => take(e.payload)).subscribe(st => { if (st === 'SUBSCRIBED') ok(true); else if (st !== 'CLOSED') ok(false); }); }).catch(() => false);
+    let first = true; // the library says SUBSCRIBED again after a phone that slept, or lost its network, has reconnected
+    ready = new Promise(ok => { ch.on('broadcast', { event: 'msg' }, e => take(e.payload)).subscribe(st => {
+      if (st === 'CLOSED' || closed) return;
+      const up = st === 'SUBSCRIBED', back = up && !first;
+      first = false; joined = joined || up; ok();
+      if (back) onBack();
+    }); }).catch(() => { /* no Realtime: this browser only */ });
   }
   return { send, close() { closed = true; if (bc) bc.close(); if (ch) cloud.removeChannel(ch); } };
 }
 
-/* merchant side: answers the customer page for one order of the demo shop */
+/* merchant side: answers the customer page for one order of the demo shop. "here" is said on arrival and after each cut:
+   a customer who paid while this phone was asleep sends it again. A page left open also hears when the merchant closes the order. */
 function serveLink(backend, code, cloud) {
-  return talk({ code, cloud, onMessage(m, reply) {
-    if (m.type === 'open') reply('state', { order: backend.rpc('get_order', { p_code: code, p_track: true }).data });
+  const state = track => line.send('state', { order: backend.rpc('get_order', { p_code: code, p_track: track }).data });
+  const line = talk({ code, cloud, onBack: () => line.send('here'), onMessage(m, reply) {
+    if (m.type === 'open') state(!m.again);
     else if (m.type === 'submit') {
       const name = String(m.name || '').slice(0, 80);
       reply('result', { data: backend.rpc('submit_payment', { p_code: code, p_action: m.action, p_name: name, p_reason: m.reason }).data });
     }
   } });
+  line.send('here');
+  const watch = backend.client.channel('link-' + code).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, pl => { if (pl.new.code === code && pl.new.status !== 'pending') state(false); }).subscribe();
+  return { send: line.send, close() { backend.client.removeChannel(watch); line.close(); } };
 }
 
-/* customer side: a client for pay.html made from the link alone. delivered() tells whether the merchant's screen answered, again() asks once more. */
-function openLink(x, { cloud, onChange, wait = 5000 } = {}) {
+/* customer side: a client for pay.html made from the link alone. onTold(state) follows the news on its way to the merchant's screen:
+   'wait', then 'ok' (it answered) or 'alone' (it did not). again() sends it once more; it also goes by itself when the merchant is back. */
+function openLink(x, { cloud, onChange, onTold, wait = 5000 } = {}) {
   const d = decodeLink(x);
   if (!d) return null;
   const own = createBackend({ tables: { profiles: [d.profile], orders: [d.order] } }), code = d.order.code;
-  let answer = null, sent = null, last = null;
-  const line = talk({ code, cloud, onMessage(m) {
-    if (m.type === 'result' && answer) answer(true);
+  let last = null, told = null, timer = null, heard = false;
+  const say = v => { if (v !== told) { told = v; if (onTold) onTold(v); } };
+  const tell = () => { if (!last) return; clearTimeout(timer); say('wait'); line.send('submit', last); timer = setTimeout(() => say('alone'), wait); };
+  const back = () => { if (!last) line.send('open', { again: heard }); else if (told !== 'ok') tell(); }; // the same page is counted once
+  const line = talk({ code, cloud, onBack: back, onMessage(m) {
+    if (m.type === 'here') back();
+    if (m.type === 'state') heard = true;
+    if (m.type === 'result' && last) {
+      const r = m.data || {}, other = !r.ok && r.status && r.status !== d.order.status; // the merchant had closed it otherwise (canceled, too late): their screen is right
+      clearTimeout(timer); say(other ? null : 'ok');
+      if (other) { last = null; d.order.status = 'pending'; back(); }
+    }
     // the merchant closed it meanwhile (paid in cash, canceled, already paid on another screen): show that instead
     if (m.type === 'state' && m.order && m.order.status !== 'pending' && d.order.status === 'pending' && ['paid', 'failed', 'canceled', 'expired'].includes(m.order.status)) {
       Object.assign(d.order, { status: m.order.status, resolved_at: m.order.resolved_at, canceled_by: m.order.canceled_by === 'merchant' ? 'merchant' : m.order.canceled_by ? 'customer' : null,
@@ -463,7 +484,6 @@ function openLink(x, { cloud, onChange, wait = 5000 } = {}) {
     }
   } });
   line.send('open');
-  const tell = () => { sent = new Promise(ok => { answer = ok; setTimeout(() => ok(false), wait); }); line.send('submit', last); return sent; };
   const client = Object.assign({}, own.client, { rpc: async (name, args) => {
     const res = await own.client.rpc(name, args);
     if (name === 'submit_payment' && res.data && res.data.ok) {
@@ -472,7 +492,7 @@ function openLink(x, { cloud, onChange, wait = 5000 } = {}) {
     }
     return res;
   } });
-  return { code, client, delivered: () => sent || Promise.resolve(false), again: () => (last ? tell() : Promise.resolve(false)), last: () => last, close: line.close };
+  return { code, client, again: tell, last: () => last, close() { clearTimeout(timer); line.close(); } };
 }
 
 return { createBackend, encodeLink, decodeLink, talk, serveLink, openLink, normPhone };

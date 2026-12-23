@@ -42,7 +42,8 @@ The demo lives in the phone's browser only. **Démo** at the top changes the act
 ## Good to know
 
 - Payments are simulated and all data is made up. Every page says so.
-- Two phones in the demo: the order travels inside the QR, and the answer comes back through a temporary message of Supabase Realtime. Nothing is stored. If the message does not arrive, the customer's page says so and offers to try again.
+- Two phones in the demo: the order travels inside the QR, and the answer comes back through a temporary message of Supabase Realtime. Nothing is stored. If the merchant's phone sleeps or loses its network, the customer's page says so, and the payment arrives by itself when that phone is back.
+- With an account too: when the phone wakes up or finds its network again, the app reads what it missed. A QR that was paid meanwhile turns green.
 - The Arabic texts should be read by a native speaker before a public launch.
 - After changing a file of the app, change `VERSION` in `sw.js` (and in `tests/e2e/journey.test.js`), so phones that installed the app get the new one.
 
@@ -62,6 +63,7 @@ The demo lives in the phone's browser only. **Démo** at the top changes the act
 - `node --test tests/unit/*.test.js`: the rules of the demo, the arithmetic, and that every text exists in the three languages.
 - `cd tests/e2e && npm install && node journey.test.js`: 16 journeys on a 390×844 phone (and the console from 320 to 1440 px), in French, English and Arabic. One of them: `node journey.test.js demo:fr`.
 - They also check readable text in light and dark, 44 px touch targets, an icon on every button, very large amounts, a phone without internet, and that the app does not redraw itself for nothing.
+- Checked on the real Supabase on 23 December 2026: two phones (payment, cancellation, cash, a phone that sleeps, a network cut), the team console, and every write of the app inside a cancelled transaction.
 
 ---
 

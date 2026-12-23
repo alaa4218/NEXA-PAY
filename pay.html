@@ -421,25 +421,22 @@ async function submit(action, reason) {
     if (field) showErrors([field]); else $('#e-global').textContent = t('err.net');
     return;
   }
-  if (link && data.ok) tell(link.delivered());
   await load(false);
   if (p) p.close();
   const h = $('.result h1'); if (h) h.focus({ preventScroll: true });
   scrollTo(0, 0);
 }
 /* demo link: was the merchant's screen there? If not, leave the news in this browser when the demo lives here, or offer to try again */
-async function tell(sent) {
-  told = 'wait';
-  let ok = await sent;
-  if (!ok) {
+function onTold(v) {
+  told = v;
+  if (v === 'alone') {
     let demo = null; try { demo = JSON.parse(store.get('nx_demo')); } catch (_) { /* no demo in this browser */ }
     if (demo && demo.tables && demo.tables.orders.some(o => o.code === code)) {
       let list; try { list = JSON.parse(store.get('nx_demo_inbox')) || []; } catch (_) { list = []; }
       store.set('nx_demo_inbox', JSON.stringify(list.concat(Object.assign({ code }, link.last())).slice(-20)));
-      ok = 'inbox';
+      told = 'inbox';
     }
   }
-  told = ok === 'inbox' ? 'inbox' : ok ? 'ok' : 'alone';
   const el = $('#sent'); if (el) { el.outerHTML = sentLine(); wireSent(); }
 }
 function sentLine() {
@@ -448,7 +445,7 @@ function sentLine() {
   return `<div id="sent" role="status"><p class="sent ${told === 'ok' ? 'ok' : told === 'alone' ? 'no' : ''}">${told === 'wait' ? '<span class="dot"></span>' : ic(told === 'ok' ? I.check : I.info, 16, 2.2)}<span>${T('dl.' + k, { shop })}</span></p>
     ${told === 'alone' ? `<div class="actions"><button class="btn sec" id="b-again" type="button">${ic(I.again, 18, 2)}${T('dl.again')}</button></div>` : ''}</div>`;
 }
-function wireSent() { const b = $('#b-again'); if (b) b.addEventListener('click', () => { const sent = link.again(); told = 'wait'; $('#sent').outerHTML = sentLine(); tell(sent); }); }
+function wireSent() { const b = $('#b-again'); if (b) b.addEventListener('click', () => link.again()); }
 function openCancel() {
   const ask = form.name.trim().length < 2; // the merchant is told who gave up
   const ov = document.createElement('div');
@@ -588,7 +585,7 @@ async function boot() {
   if (rcode) return loadReport();
   if (xcode) {
     try { await loadScript('demo.js'); } catch (_) { return problem(); }
-    link = NexaDemo.openLink(xcode, { cloud, onChange: () => { if (!busy) load(false); } });
+    link = NexaDemo.openLink(xcode, { cloud, onTold, onChange: () => { if (!busy) load(false); } });
     if (!link) { draw(); return; }
     sb = link.client; code = link.code;
   }
@@ -601,6 +598,22 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
   if (R && R.status === 'pending' && Object.values(D.sample).includes(form.name)) form.name = '';
   draw();
 }));
+/* A phone that slept or changed network may keep a dead line, and the library takes up to a minute to notice: start a new one at once. */
+function freshLine() {
+  const line = cloud && cloud.realtime.conn, lost = line && line.onclose;
+  if (!lost || line.readyState !== WebSocket.OPEN) return;
+  line.onclose = null; line.close(); lost.call(line, { code: 4000 });
+}
+addEventListener('online', freshLine);
+/* back on this page: the merchant may have closed the order meanwhile (a demo link asks by itself, see demo.js) */
+let awayAt = 0;
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible') { awayAt = Date.now(); return; }
+  if (link) { if (Date.now() - awayAt > 20000) freshLine(); return; }
+  if (busy || !R || R.status !== 'pending') return;
+  const { data } = await sb.rpc('get_order', { p_code: code, p_track: false });
+  if (data && !busy && data.status !== R.status) { R = data; draw(); }
+});
 boot();
 
 })();

@@ -165,15 +165,24 @@ test('demo link: survives the round trip, fits a QR, refuses anything malformed'
   for (const bad of ['', 'zz', x.slice(3), Buffer.from('[1]').toString('base64url'), Buffer.from(JSON.stringify([1, o.code, 'S', '', 0, 'CMD-1', 'P', 1, 0, 5, 0, 0, 1])).toString('base64url'), null]) assert.equal(Demo.decodeLink(bad), null);
 });
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const until = async (f, ms = 1500) => { for (const end = Date.now() + ms; !f(); await sleep(10)) if (Date.now() > end) assert.fail('waited too long for ' + f); };
+/* the customer's page for an order, and what it says about the merchant's screen */
+function customer(o, wait, cloud) {
+  const told = [], seen = { changes: 0 };
+  return { page: Demo.openLink(Demo.encodeLink(o, { name: 'Maison Lina' }), { wait, cloud, onTold: v => told.push(v), onChange: () => { seen.changes++; } }), told, seen };
+}
+const FAR = 60 * 24 * 3650;
+
 test('two screens: the customer page pays, the merchant side answers, both agree', async () => {
   const { be, sb } = shop();
   const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 4200, ttl_minutes: 60 * 24 * 3650 }).select().single());
-  const till = Demo.serveLink(be, o.code), page = Demo.openLink(Demo.encodeLink(o, { name: 'Maison Lina' }), { wait: 1500 });
-  await new Promise(r => setTimeout(r, 60));
+  const till = Demo.serveLink(be, o.code), { page, told } = customer(o, 1500);
+  await sleep(60);
   assert.equal(ok(await sb.from('orders').select('*').eq('id', o.id).single()).open_count, 1);
   assert.equal(ok(await page.client.rpc('get_order', { p_code: page.code, p_track: true })).status, 'pending');
   assert.equal(ok(await page.client.rpc('submit_payment', { p_code: page.code, p_action: 'pay', p_name: 'Nadia' })).status, 'paid');
-  assert.equal(await page.delivered(), true);
+  await until(() => told.includes('ok')); assert.deepEqual(told, ['wait', 'ok']);
   const r = ok(await sb.from('orders').select('*').eq('id', o.id).single());
   assert.deepEqual([r.status, r.method, r.customer_name], ['paid', 'card_simulation', 'Nadia']);
   till.close(); page.close();
@@ -182,8 +191,66 @@ test('two screens: the customer page pays, the merchant side answers, both agree
 test('two screens: when the merchant side is closed, the customer page still ends and says it was not heard', async () => {
   const { sb } = shop();
   const o = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500, ttl_minutes: 60 * 24 * 3650 }).select().single());
-  const page = Demo.openLink(Demo.encodeLink(o, { name: 'Maison Lina' }), { wait: 50 });
+  const { page, told } = customer(o, 50);
   assert.equal(ok(await page.client.rpc('submit_payment', { p_code: page.code, p_action: 'pay', p_name: 'Nadia' })).status, 'paid');
-  assert.equal(await page.delivered(), false);
+  await until(() => told.length > 1); assert.deepEqual(told, ['wait', 'alone']);
   page.close();
+});
+
+test('two screens: a payment made while the merchant’s phone slept arrives by itself when it is back', async () => {
+  const { be, sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500, ttl_minutes: FAR }).select().single());
+  const { page, told } = customer(o, 40);
+  await page.client.rpc('submit_payment', { p_code: page.code, p_action: 'pay', p_name: 'Nadia' });
+  await until(() => told.includes('alone'));
+  const till = Demo.serveLink(be, o.code); // the phone wakes up: nobody taps anything
+  await until(() => told.includes('ok')); assert.deepEqual(told, ['wait', 'alone', 'wait', 'ok']);
+  assert.deepEqual([be.db.orders[0].status, be.db.orders[0].customer_name], ['paid', 'Nadia']);
+  till.close(); page.close();
+});
+
+test('two screens: canceled by the merchant meanwhile, their version is the one shown', async () => {
+  const { be, sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 4200, ttl_minutes: FAR }).select().single());
+  const { page, told, seen } = customer(o, 40);
+  await page.client.rpc('submit_payment', { p_code: page.code, p_action: 'pay', p_name: 'Nadia' });
+  await sb.from('orders').update({ status: 'canceled', canceled_by: 'merchant', cancel_reason: 'merchant' }).eq('id', o.id).select();
+  const till = Demo.serveLink(be, o.code);
+  await until(() => seen.changes > 0);
+  const r = ok(await page.client.rpc('get_order', { p_code: page.code, p_track: false }));
+  assert.deepEqual([r.status, r.canceled_by, be.db.orders[0].status, told[told.length - 1]], ['canceled', 'merchant', 'canceled', null]);
+  till.close(); page.close();
+});
+
+test('two screens: paid in cash while the customer’s page is open, the page says so by itself', async () => {
+  const { be, sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500, ttl_minutes: FAR }).select().single());
+  const till = Demo.serveLink(be, o.code), { page, told, seen } = customer(o, 40);
+  await sleep(40); assert.equal(seen.changes, 0);
+  ok(await sb.rpc('mark_order_paid', { p_order_id: o.id, p_method: 'cash' }));
+  await until(() => seen.changes > 0);
+  const r = ok(await page.client.rpc('get_order', { p_code: page.code, p_track: false }));
+  assert.deepEqual([r.status, r.paid_online, told.length], ['paid', false, 0]);
+  assert.equal(be.db.orders[0].open_count, 1);
+  till.close(); page.close();
+});
+
+test('two screens: the merchant’s phone comes and goes, the same page is counted as one opening', async () => {
+  const { be, sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 4200, ttl_minutes: FAR }).select().single());
+  const { page } = customer(o, 40); await sleep(20); // opened while nobody listened
+  for (let i = 0; i < 3; i++) { const till = Demo.serveLink(be, o.code); await sleep(20); till.close(); }
+  assert.deepEqual([be.db.orders[0].open_count, be.db.notifications.filter(n => n.type === 'opened').length], [1, 1]);
+  page.close();
+});
+
+test('two phones: a first try without network, then a cut, and the link still works each time', async () => {
+  const { be, sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500, ttl_minutes: FAR }).select().single());
+  let status; const sent = [], ch = { on() { return ch; }, subscribe(f) { status = f; return ch; }, send(m) { sent.push(m.payload.type); return Promise.resolve('ok'); } };
+  const till = Demo.serveLink(be, o.code, { channel: () => ch, removeChannel() { /* fake */ } });
+  status('CHANNEL_ERROR'); await sleep(5); assert.deepEqual(sent, []);              // no network yet: nothing goes out, nothing breaks
+  status('SUBSCRIBED'); await sleep(5); assert.deepEqual(sent, ['here']);            // found: the merchant says so
+  status('CHANNEL_ERROR'); status('SUBSCRIBED'); await sleep(5); assert.deepEqual(sent, ['here', 'here']); // cut, found again
+  till.close(); status('SUBSCRIBED'); await sleep(5); assert.equal(sent.length, 2);  // closed for good
 });

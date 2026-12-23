@@ -3531,7 +3531,7 @@ const readDemo = () => { try { const d = JSON.parse(store.get('nx_demo')); retur
 let demoOn = false; // true from the tap on "Voir la démo" until the person leaves it: sign-in events wait
 function writeDemo() {
   const d = S.demo;
-  if (d) store.set('nx_demo', JSON.stringify({ type: d.type, lang: d.lang, day: d.day, steps: d.steps, auto: d.auto, tables: d.be.db }));
+  if (d) store.set('nx_demo', JSON.stringify({ type: d.type, lang: d.lang, day: d.day, steps: d.steps, auto: d.auto, links: [...d.links.keys()], tables: d.be.db }));
 }
 const saveDemo = () => { clearTimeout(saveDemo.t); saveDemo.t = setTimeout(writeDemo, 250); };
 addEventListener('pagehide', writeDemo);
@@ -3559,6 +3559,7 @@ async function startDemo(type, saved) {
   if (!saved || !location.hash || route().name === 'home') history.replaceState(null, '', '#home');
   await start({ user: { id: 'demo' } });
   drainInbox();
+  (saved && saved.links || []).forEach(code => serveDemoLink({ code })); // a phone that slept answers its customers again, whatever the screen
   writeDemo();
 }
 function endDemo() {
@@ -3623,6 +3624,7 @@ function serveDemoLink(o) {
   if (links.has(o.code)) return;
   links.set(o.code, NexaDemo.serveLink(S.demo.be, o.code, cloud));
   if (links.size > 6) { const [first, l] = links.entries().next().value; l.close(); links.delete(first); }
+  saveDemo();
 }
 /* what a customer page of this browser did while the app was closed */
 async function drainInbox() {
@@ -3822,8 +3824,11 @@ const DEMO_SVC = {
 };
 
 /* ---------- data, live updates and user actions ---------- */
+/* On a slow line answers cross: a row written here or heard live after a question was asked is newer than its answer. */
+let tick = 0, shown = 0;
+const touched = new Map(); // id of a row -> when it last changed here
 async function loadAll() {
-  const uid = S.user.id;
+  const uid = S.user.id, asked = ++tick;
   const [pr, pd, cu, od, nt] = await Promise.all([
     sb.from('profiles').select('*').eq('id', uid).maybeSingle(),
     sb.from('products').select('*').order('created_at', { ascending: true }),
@@ -3833,6 +3838,8 @@ async function loadAll() {
   ]);
   const err = pd.error || cu.error || od.error || nt.error;
   if (err) throw err;
+  if (asked < shown || !S.user || S.user.id !== uid) return; // a newer answer is on screen already, or someone else signed in
+  shown = asked;
   const meta = S.user.user_metadata || {};
   if (pr.data) S.profile = { name: pr.data.name || '', city: pr.data.city || '', activity: pr.data.activity || '', type: TYPES.includes(pr.data.business_type) ? pr.data.business_type : null };
   else {
@@ -3840,10 +3847,14 @@ async function loadAll() {
     S.profile = { name, city: '', activity: '', type: null };
     await sb.from('profiles').upsert({ id: uid, name });
   }
-  S.products = pd.data; S.customers = cu.data; S.orders = od.data; S.notifs = nt.data;
+  for (const [key, res] of [['products', pd], ['customers', cu], ['orders', od], ['notifs', nt]]) {
+    const mine = S[key].filter(x => touched.get(x.id) > asked);
+    S[key] = res.data; mine.forEach(x => upsertLocal(S[key], x, res === od || res === nt));
+  }
   S.loaded = true; S.loadedAt = Date.now();
 }
 function upsertLocal(arr, row, sortNewest) {
+  touched.set(row.id, ++tick);
   const i = arr.findIndex(x => x.id === row.id);
   if (i >= 0) arr[i] = row;
   else if (!sortNewest) arr.push(row);
@@ -3852,7 +3863,7 @@ function upsertLocal(arr, row, sortNewest) {
 /* news about a row this phone already has (its own change coming back): nothing to draw again */
 const sameRow = (a, b) => !!a && Object.keys(b).every(k => a[k] === b[k] || (a[k] != null && b[k] != null && (String(a[k]) === String(b[k]) || ts(a[k]) === ts(b[k]))));
 function subscribe() {
-  const uid = S.user.id, f = 'merchant_id=eq.' + uid;
+  const uid = S.user.id, f = 'merchant_id=eq.' + uid; let again = false;
   const onRow = (key, newest) => pl => {
     const known = pl.eventType !== 'DELETE' && sameRow(byId(S[key], pl.new.id), pl.new);
     if (pl.eventType === 'DELETE') { S[key] = S[key].filter(x => x.id !== (pl.old && pl.old.id)); }
@@ -3873,7 +3884,7 @@ function subscribe() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'products', filter: f }, onRow('products'))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'customers', filter: f }, onRow('customers'))
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: f }, pl => {
-      if (!S.notifs.some(n => n.id === pl.new.id)) S.notifs.unshift(pl.new);
+      if (!byId(S.notifs, pl.new.id)) upsertLocal(S.notifs, pl.new, true);
       // the order on screen shows the news itself (QR status, green paid screen): no toast on top of it
       if (!(pl.new.order_id && location.hash === '#qr/' + pl.new.order_id)) {
         const n = notifText(pl.new);
@@ -3884,7 +3895,22 @@ function subscribe() {
       }
       softRender();
     })
-    .subscribe();
+    .subscribe(st => { if (st !== 'SUBSCRIBED') return; if (again) catchUp(); again = true; }); // back after a cut: nothing is sent twice
+}
+/* what happened while the phone slept or the line was cut is read again; the QR on screen still turns green if it was paid meanwhile */
+async function catchUp() {
+  if (!S.user || !S.loaded) return;
+  const { name, arg } = route(), was = name === 'qr' && byId(S.orders, arg);
+  try { await drainInbox(); await loadAll(); } catch (_) { return; } // still offline: the next change or visit reads again
+  const o = was && was.status === 'pending' && byId(S.orders, arg);
+  if (o && o.status === 'paid' && S.celebrating !== o.id) { S.celebrate = o.id; stepDone('pay'); goalCheck(o); }
+  sweepExpired(); softRender();
+}
+/* A phone that slept or changed network may keep a dead line, and the library takes up to a minute to notice: start a new one at once. */
+function freshLine() {
+  const line = cloud && cloud.realtime.conn, lost = line && line.onclose;
+  if (!lost || line.readyState !== WebSocket.OPEN) return;
+  line.onclose = null; line.close(); lost.call(line, { code: 4000 });
 }
 /* re-render unless the merchant is typing or a sheet is open; news that arrives together (hundreds of rows when the examples are loaded) is drawn once */
 function softRender() { if (!S.soon) S.soon = setTimeout(softRenderNow, 30); }
@@ -3919,7 +3945,7 @@ function openNotifs() {
 }
 async function markAllRead() {
   const now = new Date().toISOString();
-  S.notifs.forEach(n => { if (!n.read_at) n.read_at = now; });
+  S.notifs.forEach(n => { if (!n.read_at) { n.read_at = now; touched.set(n.id, ++tick); } });
   paintHeader();
   const { error } = await sb.from('notifications').update({ read_at: now }).is('read_at', null);
   if (error) toast(errMsg(error), '', { icon: 'alert' });
@@ -4727,11 +4753,10 @@ function paintNet() {
   if (off) el.innerHTML = ic('cloudOff', 20, 2) + `<span>${T('net.off', { t: fTime(S.loadedAt) })}</span>`;
 }
 addEventListener('offline', paintNet);
-addEventListener('online', async () => {
-  paintNet();
+addEventListener('online', () => {
+  paintNet(); freshLine();
   if (!S.user || S.demo) return;
-  if (!S.loaded) return firstLoad();
-  try { await loadAll(); softRender(); } catch (_) { /* the next change or visit loads again */ }
+  if (S.loaded) catchUp(); else firstLoad();
 });
 function paintHeader() {
   const unread = S.notifs.filter(n => !n.read_at).length;
@@ -5075,8 +5100,11 @@ async function sweepExpired() {
   if (!error && data > 0) { await loadAll(); softRender(); }
 }
 setInterval(sweepExpired, 20000);
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && S.user && S.loaded) { try { await drainInbox(); await loadAll(); sweepExpired(); softRender(); } catch (_) { /* offline */ } }
+let awayAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') { awayAt = Date.now(); return; }
+  if (Date.now() - awayAt > 20000) freshLine();
+  catchUp();
 });
 
 /* ----- install (PWA) ----- */
