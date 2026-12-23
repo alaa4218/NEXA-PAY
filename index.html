@@ -840,6 +840,7 @@ const DICT = {
   'new.noLimitHint': ['Le lien reste valable jusqu’à ce que vous l’annuliez, et l’unité reste réservée.', 'The link stays valid until you cancel it, and the unit stays reserved.'],
   'new.create': ['Créer le QR de paiement', 'Create payment QR'],
   'new.err.item': ['Choisissez un article.', 'Choose an item.'], 'new.err.name': ['Indiquez le nom de l’article.', 'Enter the item name.'],
+  'err.max': ['Le maximum est {a} par paiement.', 'The maximum is {a} per payment.'],
   'new.err.amount': ['Le montant doit être d’au moins 100 DZD.', 'The amount must be at least DZD 100.'],
   'new.err.stock': ['Stock épuisé pour {p}. Renouvelez le stock pour créer un nouveau QR.', '{p} is sold out. Restock it to create a new QR.'],
   'new.err.qty': [['Il ne reste que {n} unité de {p}.', 'Il ne reste que {n} unités de {p}.'], ['Only {n} unit of {p} left.', 'Only {n} units of {p} left.']],
@@ -1391,6 +1392,7 @@ const sb = window.supabase && window.supabase.createClient ? window.supabase.cre
 let sheetCloseHook = null;
 function openSheet(html, { onClose, label } = {}) {
   closeSheet(true);
+  $$('.overlay.closing').forEach(x => x.remove()); // a sheet still sliding away has the same field ids
   const ov = document.createElement('div');
   ov.className = 'overlay';
   ov.id = 'overlay';
@@ -1399,7 +1401,8 @@ function openSheet(html, { onClose, label } = {}) {
   document.body.appendChild(ov);
   sheetCloseHook = onClose || null;
   const f = ov.querySelector('[autofocus]') || ov.querySelector('button, input, textarea, select');
-  if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
+  // focus moves into the sheet, unless the person has already tapped one of its fields (slow phones)
+  if (f) setTimeout(() => { if (!ov.contains(document.activeElement)) f.focus({ preventScroll: true }); }, 30);
   return ov.querySelector('.modal');
 }
 function closeSheet(silent) {
@@ -2045,7 +2048,7 @@ function stepBar(step) {
   return `<ol class="stepbar" aria-label="${T('get.steps')}">${[1, 2].map(n => `<li class="${n < step ? 'done' : n === step ? 'on' : ''}"${n === step ? ' aria-current="step"' : ''}><b>${n < step ? ic('check', 14, 3) : n}</b>${T('get.step' + n)}</li>`).join('')}</ol>`;
 }
 /* the amount field keeps digits only (the phone shows its number keyboard); leading zeros are dropped, 9 digits at most */
-const MAX_DIGITS = 9;
+const MAX_AMOUNT = 1e7, MAX_DIGITS = 8; // the database refuses more than 10 000 000 DZD in one payment
 const fmtDigits = digits => (digits ? nf(Number(digits)) : '');
 /* products as an even grid, most sold first: up to 9 tiles, past that 8 and "Tous"; the chosen one always shows */
 function gridProducts() {
@@ -2903,6 +2906,7 @@ async function createOrder() {
   if (sel && tracks(sel) && sel.stock === 0) return fail(t('new.err.stock', { p: sel.name }));
   if (sel && tracks(sel) && d.qty > sel.stock) return fail(t('new.err.qty', { n: sel.stock, p: sel.name }));
   if (!(amount >= 100)) return fail(t('new.err.amount'));
+  if (amount > MAX_AMOUNT) return fail(t('err.max', { a: money(MAX_AMOUNT) }));
   if (d.kind !== 'quick' && !name) { d.more = true; return fail(t(inv ? 'inv.err.name' : 'new.err.name')); }
   if (inv && !c) { d.more = true; return fail(t('inv.err.customer')); }
   // "quick" = paid now, in front of the merchant (QR valid 30 min); "order" = a link to send; "invoice" = with a due date
@@ -3116,6 +3120,7 @@ function openProductForm(id) {
     const name = $('#pf-name').value.trim(), price = Number($('#pf-price').value), stock = Number($('#pf-stock').value || 0), alert_level = Number($('#pf-alert').value || 0), err = $('#pf-err');
     if (!name) { err.textContent = t(shop ? 'pf.err.name' : 'sf.err.name'); return; }
     if (!(price >= 100)) { err.textContent = t('pf.err.price'); return; }
+    if (price > MAX_AMOUNT) { err.textContent = t('err.max', { a: money(MAX_AMOUNT) }); return; }
     if (track && (!Number.isInteger(stock) || stock < 0 || stock > 100000)) { err.textContent = t('pf.err.stock'); return; }
     const row = { name, price, unit, track_stock: track };
     if (track) Object.assign(row, { stock, alert_level: Math.max(0, Math.round(alert_level)) });

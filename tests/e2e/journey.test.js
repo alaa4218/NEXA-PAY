@@ -2,6 +2,7 @@
 //
 // Run:   cd tests/e2e && npm install && node journey.test.js            (all scenarios)
 //        node journey.test.js shop:fr new:fr                             (only some)
+//        JOBS=3 node journey.test.js                                     (three scenarios at a time)
 // Needs Playwright with Chromium on the machine (not listed in package.json): npm i -g playwright && npx playwright install chromium
 // Prints PASS/FAIL lines, then "TOTAL problems: N" (failed checks + browser errors/warnings); exit code 1 when N > 0.
 // Screenshots: tests/e2e/shots/
@@ -14,7 +15,7 @@ const { makeDb, attachMocks } = require('./mock-backend');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
-const PORT = 8766;
+const PORT = Number(process.env.PORT) || 8766;
 const SCENARIOS = [{ scenario: 'shop', lang: 'fr' }, { scenario: 'shop', lang: 'en' }, { scenario: 'new', lang: 'fr' }, { scenario: 'services', lang: 'en' }, { scenario: 'admin', lang: 'fr' }];
 
 async function run({ scenario, lang }) {
@@ -30,6 +31,7 @@ async function run({ scenario, lang }) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) { const make = AC.prototype.createOscillator; AC.prototype.createOscillator = function () { window.__osc = (window.__osc || 0) + 1; return make.call(this); }; }
   });
+  ctx.setDefaultTimeout(10000);
   const errors = [];
   const watch = (page, name) => {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
@@ -433,7 +435,7 @@ async function run({ scenario, lang }) {
   await check('long amount fits', async () => {
     await page.fill('#d-amount', '9999999999');
     const r = await page.evaluate(() => { const e = document.querySelector('#d-amount'); return { digits: e.value.replace(/\D/g, ''), sw: e.scrollWidth, cw: e.clientWidth }; });
-    if (r.digits !== '999999999' || r.sw > r.cw) throw new Error(JSON.stringify(r));
+    if (r.digits !== '99999999' || r.sw > r.cw) throw new Error(JSON.stringify(r));
     await noOverflow();
   });
   await shot('getpaid-long');
@@ -451,6 +453,9 @@ async function run({ scenario, lang }) {
   // validation: too small
   await check('amount < 100 refused with a plain message', async () => {
     await page.fill('#d-amount', '50'); await page.click('[data-act="create"]'); await expectText('#d-err', /100/);
+  });
+  await check('more than 10 000 000 DZD (the database limit) is refused with a plain message', async () => {
+    await page.fill('#d-amount', '10000001'); await page.click('[data-act="create"]'); await expectText('#d-err', /10[\s\u202f\u00a0,]?000[\s\u202f\u00a0,]?000/);
   });
   await check('Enter on the keyboard creates the QR, once even when pressed twice', async () => {
     await page.fill('#d-amount', '1500');
@@ -576,6 +581,17 @@ async function run({ scenario, lang }) {
   });
   await page.locator('.ptile', { hasText: 'Miel' }).click({ force: true }); // tap again = no product
   await check('tap again removes the product', async () => { const n = await page.locator('.ptile[aria-pressed="true"]').count(); if (n) throw new Error('still selected'); });
+  await check('a sheet does not take the focus back from the field being typed in', async () => {
+    await go('#tabs a[href="#stock"]', '#stock');
+    const r = await page.evaluate(async () => {
+      document.querySelector('#view [data-act="prod-new"]').click();
+      const price = document.querySelector('#pf-price'); price.focus(); // before the sheet's own delayed focus
+      await new Promise(r => setTimeout(r, 120));
+      return document.activeElement === price;
+    });
+    await page.click('[data-act="close-sheet"]'); await page.waitForSelector('#overlay', { state: 'detached' });
+    if (!r) throw new Error('focus moved');
+  });
   await check('more than 9 products: 8 tiles + "Tous (10)"', async () => {
     for (const [name, price] of [['Couscous fin 1 kg', '250'], ['Lben 1 L', '120']]) {
       await go('#tabs a[href="#stock"]', '#stock');
@@ -703,7 +719,7 @@ async function run({ scenario, lang }) {
   });
   await check('long amount fits on QR', async () => {
     await go('#tabs a[href="#new"]', '#new');
-    await page.fill('#d-amount', '999999999');
+    await page.fill('#d-amount', '9999999');
     await page.click('[data-act="create"]');
     await page.waitForFunction(() => location.hash.startsWith('#qr/'));
     await page.waitForSelector('.qr-amount', { timeout: 4000 });
@@ -909,15 +925,16 @@ async function run({ scenario, lang }) {
   const only = process.argv.slice(2);
   const todo = SCENARIOS.filter(c => !only.length || only.includes(`${c.scenario}:${c.lang}`));
   if (!todo.length) { console.error('unknown scenario; use one of: ' + SCENARIOS.map(c => `${c.scenario}:${c.lang}`).join(' ')); process.exit(2); }
-  const server = startServer(ROOT, PORT);
+  const server = startServer(ROOT, PORT), queue = todo.slice();
   let fail = 0;
-  for (const cfg of todo) {
-    const r = await run(cfg);
-    console.log(`\n=== ${cfg.scenario} / ${cfg.lang} ===`);
-    r.ok.forEach(l => console.log(l));
-    console.log('console errors/warnings:', r.errors.length ? '\n  ' + r.errors.join('\n  ') : 'none');
-    fail += r.ok.filter(l => l.startsWith('FAIL')).length + r.errors.length;
-  }
+  const worker = async () => {
+    for (let cfg; (cfg = queue.shift());) {
+      const r = await run(cfg);
+      console.log([`\n=== ${cfg.scenario} / ${cfg.lang} ===`, ...r.ok, 'console errors/warnings: ' + (r.errors.length ? '\n  ' + r.errors.join('\n  ') : 'none')].join('\n'));
+      fail += r.ok.filter(l => l.startsWith('FAIL')).length + r.errors.length;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Number(process.env.JOBS) || 1) }, worker));
   server.close();
   console.log('\nTOTAL problems:', fail);
   process.exit(fail ? 1 : 0);

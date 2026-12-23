@@ -1,9 +1,11 @@
 // In-memory stand-in for the NexaPay Supabase backend (REST, RPC, Auth, Realtime) for the browser tests.
-// Same table shapes as the real project; nothing here talks to the real database.
+// Tables, rules and functions come from demo.js, the same copy of the database rules the "demo without an account" uses;
+// this file adds HTTP, sign-in, the live websocket, the admin functions and the test data. Nothing here talks to the real database.
 // CDN files (supabase-js, QR library, font) are served from node_modules, pinned to the versions the pages load.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { createBackend } = require('../../demo.js');
 
 const NM = path.join(__dirname, 'node_modules');
 const CDN = [
@@ -13,7 +15,6 @@ const CDN = [
 ];
 
 const UID = '7d7c3b1e-1111-4a2b-9c3d-000000000001';
-const PRODUCT_DEFAULTS = { stock: 0, reserved: 0, sold: 0, alert_level: 3, active: true, unit: 'item', track_stock: true };
 const uuid = () => crypto.randomUUID();
 const iso = ms => new Date(ms).toISOString();
 const H = 36e5, D = 864e5;
@@ -94,21 +95,28 @@ function makeDb(kind) {
   return db;
 }
 
-/* The PostgREST filter subset the app uses. */
-function applyFilters(rows, q) {
-  let out = rows.slice();
-  for (const [k, v] of q.entries()) {
-    if (['select', 'order', 'limit', 'columns', 'on_conflict', 'offset'].includes(k)) continue;
-    const [op, ...rest] = v.split('.'); const val = rest.join('.');
-    if (op === 'eq') out = out.filter(r => String(r[k]) === val);
-    else if (op === 'is') out = out.filter(r => (val === 'null' ? r[k] == null : String(r[k]) === val));
-    else if (op === 'in') { const set = val.replace(/^\(|\)$/g, '').split(','); out = out.filter(r => set.includes(String(r[k]))); }
+/* A PostgREST request (the subset the app uses) as a query for the demo backend. */
+function toQuery(req, u, table) {
+  const m = req.method(), prefer = req.headers()['prefer'] || '';
+  const q = { table, op: { GET: 'select', POST: prefer.includes('merge-duplicates') ? 'upsert' : 'insert', PATCH: 'update', DELETE: 'delete' }[m], filters: [], sorts: [], max: null,
+    cols: '*', back: prefer.includes('return=representation'), mode: (req.headers()['accept'] || '').includes('vnd.pgrst.object') ? 'one' : 'many' };
+  for (const [k, v] of u.searchParams) {
+    if (k === 'order') v.split(',').forEach(x => { const [c, dir] = x.split('.'); q.sorts.push([c, dir !== 'desc']); });
+    else if (k === 'limit') q.max = Number(v);
+    else if (k === 'select') q.cols = v;
+    else if (!['columns', 'on_conflict', 'offset'].includes(k)) {
+      const [op, ...rest] = v.split('.'), val = rest.join('.');
+      if (op === 'eq') q.filters.push(r => String(r[k]) === val);
+      else if (op === 'is') q.filters.push(r => (val === 'null' ? r[k] == null : String(r[k]) === val));
+      else if (op === 'in') { const set = val.replace(/^\(|\)$/g, '').split(','); q.filters.push(r => set.includes(String(r[k]))); }
+      else throw new Error('mock: unknown filter ' + k + '=' + v);
+    }
   }
-  const ord = q.get('order');
-  if (ord) { const [col, dir] = ord.split('.'); out.sort((a, b) => (a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0) * (dir === 'desc' ? -1 : 1)); }
-  if (q.get('limit')) out = out.slice(0, Number(q.get('limit')));
-  return out;
+  if (m === 'POST') q.rows = [].concat(JSON.parse(req.postData() || '[]'));
+  if (m === 'PATCH') q.patch = JSON.parse(req.postData() || '{}');
+  return q;
 }
+const HTTP_STATUS = { 23505: 409, 42501: 403, PGRST116: 406, PGRST202: 404, '42P01': 404 };
 
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -116,9 +124,10 @@ function jwt() {
   return b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub: UID, role: 'authenticated', aal: 'aal1', session_id: uuid(), email: 'marchand@example.invalid', exp: now + 3600, iat: now }) + '.sig';
 }
 
-/* Routes the CDN, Supabase REST/RPC/Auth and the Realtime websocket of one browser context to the in-memory db. */
-async function attachMocks(ctx, db) {
-  const sockets = [];
+/* Routes the CDN, Supabase REST/RPC/Auth and the Realtime websocket of one browser context to the in-memory db.
+   A second phone (another browser context) shares the first one's live connections: pass its hub. */
+async function attachMocks(ctx, db, hub = { sockets: [] }) {
+  const sockets = hub.sockets;
   let joins = 0; // how many times the app joined its own live channel (realtime:nx-…)
   const user = () => ({ id: UID, aud: 'authenticated', role: 'authenticated', email: 'marchand@example.invalid', app_metadata: { provider: 'email' }, user_metadata: { shop_name: 'Épicerie Amel' }, created_at: '2026-01-01T00:00:00Z' });
   const session = () => ({ access_token: jwt(), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r' + Math.random(), user: user() });
@@ -131,6 +140,8 @@ async function attachMocks(ctx, db) {
       }
     }
   };
+  // like Postgres changes: every write is announced on the live channel a moment later
+  const be = createBackend({ tables: db, uid: UID, onChange: evs => setTimeout(() => evs.forEach(e => pushRealtime(e.table, e.type, e.row)), 50) });
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
 
   await ctx.route('https://cdn.jsdelivr.net/**', r => {
@@ -152,6 +163,10 @@ async function attachMocks(ctx, db) {
         reply({ status: 'ok', response: { postgres_changes: bindings.map((b, i) => Object.assign({}, b, { id: i + 1 })) } });
       } else if (m.event === 'phx_leave') { s.channels = s.channels.filter(c => c.topic !== m.topic); reply(); }
       else if (m.event === 'heartbeat') reply();
+      else if (m.event === 'broadcast') { // to every other phone on the same channel
+        for (const o of sockets) if (o !== s && o.channels.some(c => c.topic === m.topic)) o.ws.send(JSON.stringify({ topic: m.topic, event: 'broadcast', payload: m.payload, ref: null }));
+        reply();
+      }
     });
     ws.onClose(() => { const i = sockets.indexOf(s); if (i >= 0) sockets.splice(i, 1); });
   });
@@ -169,8 +184,6 @@ async function attachMocks(ctx, db) {
     if (p === '/auth/v1/logout') return r.fulfill({ status: 204, headers: cors });
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = p.split('/').pop(), a = JSON.parse(req.postData() || '{}');
-      const byCode = c => db.orders.find(o => o.code === c);
-      if (fn === 'expire_due_orders') return json(0);
       // ---- admin console (admin.html): the same JSON shapes as the private.admin_* functions
       if (fn.startsWith('admin_')) {
         if (db.adminDenied) return json({ code: '42501', message: 'ACCES_REFUSE', details: null, hint: null }, 403);
@@ -198,12 +211,7 @@ async function attachMocks(ctx, db) {
         if (fn === 'admin_orders') return json({ total: db.orders.length, amount: S(db.orders, o => o.amount), paid_amount: S(paid, o => o.amount), rows: db.orders.map(oj) });
         if (fn === 'admin_audit_log') return json({ total: 1, rows: [{ id: 1, at: iso(Date.now() - 60000), admin_email: 'equipe@nexapay.test', action: 'session.start', merchant_id: null, merchant_name: null, detail: {} }] });
       }
-      if (fn === 'mark_order_paid') {
-        const o = db.orders.find(x => x.id === a.p_order_id);
-        Object.assign(o, { status: 'paid', method: a.p_method, resolved_at: iso(Date.now()) });
-        return json(o);
-      }
-      if (fn === 'income_preview') {
+      if (fn === 'income_preview' && db.orders.length) { // the test data covers two weeks: fixed figures, so the screen does not depend on the date
         const months = a.p_months;
         const monthly = Array.from({ length: months }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - months + i); return { month: d.toISOString().slice(0, 7), verified: 12000 + i * 900, declared: 3000 + (i % 3) * 700 }; });
         const total = monthly.reduce((s, x) => s + x.verified + x.declared, 0), ver = monthly.reduce((s, x) => s + x.verified, 0);
@@ -211,65 +219,18 @@ async function attachMocks(ctx, db) {
           score: { total: 71, activity: 20, regularity: 17, collection: 18, diversity: 16 }, invoices: { paid_rate: 0.9, n_due: 10, n_overdue: 1, avg_delay_days: 4 },
           clients: { n: 14, top_share: 0.22, returning: 6 }, monthly });
       }
-      if (fn === 'get_order') {
-        const o = byCode(a.p_code);
-        if (!o) return json(null);
-        if (a.p_track && o.status === 'pending') { o.open_count++; o.opened_at = iso(Date.now()); }
-        const pr = db.profiles[0] || {};
-        return json({ ref_no: o.ref_no, kind: o.kind, product_name: o.product_name, quantity: o.quantity, unit: o.unit, description: o.description, amount: o.amount, status: o.status,
-          expires_at: o.expires_at, due_at: o.due_at, resolved_at: o.resolved_at, merchant_name: pr.name || 'NexaPay', merchant_city: pr.city || null, billed_to: o.kind === 'invoice' ? o.customer_name : null,
-          customer_name: o.customer_name, canceled_by: o.canceled_by, paid_online: o.method === 'card_simulation', server_now: iso(Date.now()) });
-      }
-      if (fn === 'submit_payment') {
-        const o = byCode(a.p_code);
-        if (!o || o.status !== 'pending') return json({ ok: false, error: 'not_pending' });
-        if (!a.p_name || a.p_name.trim().length < 2) return json({ ok: false, error: 'name_required' });
-        const st = { pay: 'paid', decline: 'failed', cancel: 'canceled' }[a.p_action];
-        Object.assign(o, { status: st, method: st === 'paid' ? 'card_simulation' : null, resolved_at: iso(Date.now()), customer_name: o.customer_name || a.p_name,
-          canceled_by: st === 'canceled' ? 'customer' : null, cancel_reason: a.p_reason || null });
-        const n = { id: uuid(), merchant_id: UID, type: st, order_id: o.id, product_id: null, data: { ref: o.ref_no, amount: o.amount, customer: a.p_name, reason: a.p_reason }, read_at: null, created_at: iso(Date.now()) };
-        db.notifications.unshift(n);
-        setTimeout(() => { pushRealtime('orders', 'UPDATE', o); pushRealtime('notifications', 'INSERT', n); }, 50);
-        return json({ ok: true, status: st });
-      }
-      return json({ code: 'PGRST202', message: 'mock: unknown rpc ' + fn }, 404);
+      const r = be.rpc(fn, a);
+      return r.error ? json(r.error, HTTP_STATUS[r.error.code] || 400) : json(r.data);
     }
     if (p.startsWith('/rest/v1/')) {
-      const table = p.split('/').pop(), rows = db[table];
-      if (!rows) return json({ message: 'unknown table' }, 404);
-      const single = (req.headers()['accept'] || '').includes('vnd.pgrst.object');
-      const prefer = req.headers()['prefer'] || '';
-      const out = list => (prefer.includes('return=representation') || m === 'GET'
-        ? (single ? json(list[0] || null, list.length === 1 ? 200 : 406) : json(list))
-        : r.fulfill({ status: m === 'POST' ? 201 : 204, headers: cors }));
-      if (m === 'GET') return out(applyFilters(rows, u.searchParams));
-      if (m === 'POST') {
-        let body = JSON.parse(req.postData() || '[]'); if (!Array.isArray(body)) body = [body];
-        const made = body.map(b => {
-          if (prefer.includes('merge-duplicates') && b.id) { const ex = rows.find(x => x.id === b.id); if (ex) return Object.assign(ex, b); }
-          const row = Object.assign({ id: uuid(), merchant_id: UID, created_at: iso(Date.now()) }, b);
-          if (table === 'profiles') { row.id = b.id || UID; delete row.merchant_id; row.order_seq = row.order_seq || 0; }
-          if (table === 'orders') {
-            const pr = db.profiles[0]; pr.order_seq = (pr.order_seq || 0) + 1;
-            const pd = b.product_id && db.products.find(x => x.id === b.product_id);
-            Object.assign(row, { seq: pr.order_seq, ref_no: { order: 'CMD-', invoice: 'FAC-', quick: 'PR-' }[b.kind] + String(pr.order_seq).padStart(4, '0'), code: crypto.randomBytes(16).toString('hex'),
-              status: 'pending', expires_at: b.ttl_minutes ? iso(Date.now() + b.ttl_minutes * 60000) : null, open_count: 0, method: null, resolved_at: null, demo: false, stock_reserved: !!(pd && pd.track_stock) });
-            if (pd && pd.track_stock) pd.reserved += b.quantity || 1;
-          }
-          if (table === 'customers') Object.assign(row, { consent_at: null, notes: null, last_seen_at: null });
-          // the column defaults of public.products in the real project
-          if (table === 'products') Object.keys(PRODUCT_DEFAULTS).forEach(k => { if (row[k] === undefined) row[k] = PRODUCT_DEFAULTS[k]; });
-          rows.unshift(row); return row;
-        });
-        return out(made);
-      }
-      if (m === 'PATCH') { const body = JSON.parse(req.postData() || '{}'); const hit = applyFilters(rows, u.searchParams); hit.forEach(x => Object.assign(x, body)); return out(hit); }
-      if (m === 'DELETE') { const hit = applyFilters(rows, u.searchParams); db[table] = rows.filter(x => !hit.includes(x)); return out(hit); }
+      const q = toQuery(req, u, p.split('/').pop()), r = be.run(q);
+      if (r.error) return json(r.error, HTTP_STATUS[r.error.code] || 400);
+      return q.op === 'select' || q.back ? json(r.data, q.op === 'insert' ? 201 : 200) : json(undefined, q.op === 'insert' ? 201 : 204);
     }
     return json({ message: 'mock: unhandled ' + m + ' ' + p }, 404);
   });
 
-  return { pushRealtime, realtimeJoins: () => joins, resetJoins: () => { joins = 0; } };
+  return { pushRealtime, hub, realtimeJoins: () => joins, resetJoins: () => { joins = 0; } };
 }
 
 module.exports = { UID, makeDb, attachMocks };

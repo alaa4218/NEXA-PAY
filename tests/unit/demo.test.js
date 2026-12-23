@@ -1,0 +1,176 @@
+// The demo backend must follow the same rules as the database (see the functions nx_orders_* and nx_income_summary there).
+// Run: node --test tests/unit/*.test.js
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Demo = require('../../demo.js');
+
+const T0 = Date.parse('2026-12-23T10:00:00Z');
+function shop(clock = { t: T0 }) {
+  const be = Demo.createBackend({ now: () => clock.t });
+  be.run({ table: 'profiles', op: 'insert', rows: [{ id: 'demo', name: 'Maison Lina', city: 'Oran' }], filters: [], cols: '*' });
+  return { be, sb: be.client, clock };
+}
+const ok = r => { assert.equal(r.error, null, r.error && r.error.message); return r.data; };
+const tick = () => new Promise(r => setTimeout(r, 5));
+
+test('references are counted per kind and codes are 32 hex characters', async () => {
+  const { sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 4200, ttl_minutes: 60 }).select().single());
+  assert.equal(o.ref_no, 'CMD-0001');
+  assert.match(o.code, /^[0-9a-f]{32}$/);
+  assert.equal(o.expires_at, new Date(T0 + 3600e3).toISOString());
+  const q = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500 }).select().single());
+  assert.equal(q.ref_no, 'PR-0001');
+  const two = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Sac', amount: 900 }).select().single());
+  assert.equal(two.ref_no, 'CMD-0002');
+});
+
+test('an invoice needs a customer, never expires, and is due after 15 days by default', async () => {
+  const { sb } = shop();
+  const bad = await sb.from('orders').insert({ kind: 'invoice', product_name: 'Robe', amount: 4200 }).select().single();
+  assert.equal(bad.error.message, 'CLIENT_REQUIS');
+  const o = ok(await sb.from('orders').insert({ kind: 'invoice', product_name: 'Robe', amount: 4200, customer_name: 'Karim', ttl_minutes: 60 }).select().single());
+  assert.equal(o.expires_at, null);
+  assert.equal(o.due_at, new Date(T0 + 15 * 864e5).toISOString());
+});
+
+test('stock: a link reserves it, payment sells it, cancel and expiry give it back', async () => {
+  const { sb, clock } = shop();
+  const p = ok(await sb.from('products').insert({ name: 'Robe', price: 4200, stock: 3, alert_level: 1 }).select().single());
+  const read = async () => ok(await sb.from('products').select('*').eq('id', p.id).single());
+  const make = async q => sb.from('orders').insert({ kind: 'order', product_id: p.id, product_name: 'Robe', amount: 4200 * q, quantity: q, ttl_minutes: 60 }).select().single();
+  const a = ok(await make(2));
+  assert.deepEqual([(await read()).stock, (await read()).reserved], [1, 2]);
+  const no = await make(2);
+  assert.equal(no.error.message, 'STOCK_EPUISE');
+  assert.deepEqual([(await read()).stock, (await read()).reserved], [1, 2], 'a refused order changes nothing');
+  ok(await sb.rpc('mark_order_paid', { p_order_id: a.id, p_method: 'cash' }));
+  assert.deepEqual([(await read()).stock, (await read()).reserved, (await read()).sold], [1, 0, 2]);
+  const b = ok(await make(1));
+  assert.equal((await read()).stock, 0);
+  ok(await sb.from('orders').update({ status: 'canceled' }).eq('id', b.id).select().single());
+  assert.deepEqual([(await read()).stock, (await read()).reserved], [1, 0]);
+  ok(await make(1));
+  clock.t += 2 * 3600e3;
+  assert.equal(ok(await sb.rpc('expire_due_orders')), 1);
+  assert.deepEqual([(await read()).stock, (await read()).reserved], [1, 0]);
+  const types = ok(await sb.from('notifications').select('*').order('created_at')).map(n => n.type);
+  assert.ok(types.includes('low_stock') && types.includes('out_of_stock'), types.join());
+});
+
+test('a closed order cannot be reopened, repriced or paid twice', async () => {
+  const { sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500 }).select().single());
+  ok(await sb.from('orders').update({ amount: 9 }).eq('id', o.id).select().single());
+  assert.equal(ok(await sb.from('orders').select('*').eq('id', o.id).single()).amount, 500);
+  assert.equal((await sb.rpc('mark_order_paid', { p_order_id: o.id, p_method: 'card_simulation' })).error.message, 'METHODE_INVALIDE');
+  ok(await sb.rpc('mark_order_paid', { p_order_id: o.id, p_method: 'cash' }));
+  assert.equal((await sb.rpc('mark_order_paid', { p_order_id: o.id, p_method: 'cash' })).error.message, 'COMMANDE_DEJA_CLOTUREE');
+  assert.equal((await sb.from('orders').update({ status: 'pending' }).eq('id', o.id).select().single()).error.message, 'COMMANDE_DEJA_CLOTUREE');
+});
+
+test('customer page: checks, customer file, notifications and live events', async () => {
+  const { sb } = shop();
+  const seen = [];
+  sb.channel('x').on('postgres_changes', { event: '*', table: 'orders' }, e => seen.push(e.eventType + ':' + e.new.status)).subscribe();
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 4200, ttl_minutes: 60 }).select().single());
+  const pay = a => sb.rpc('submit_payment', Object.assign({ p_code: o.code, p_action: 'pay' }, a)).then(ok);
+  assert.equal(ok(await sb.rpc('get_order', { p_code: 'zz', p_track: true })), null);
+  assert.equal(ok(await sb.rpc('get_order', { p_code: o.code, p_track: true })).merchant_name, 'Maison Lina');
+  assert.equal((await pay({ p_name: ' ' })).error, 'name_required');
+  assert.equal((await pay({ p_name: 'Nadia', p_phone: '12' })).error, 'phone_invalid');
+  assert.equal((await pay({ p_name: 'Nadia', p_phone: '0550123456' })).error, 'consent_required');
+  assert.equal((await pay({ p_name: 'Nadia', p_phone: '0550 12 34 56', p_consent: true })).status, 'paid');
+  assert.equal((await pay({ p_name: 'Nadia' })).error, 'closed');
+  const c = ok(await sb.from('customers').select('*'));
+  assert.deepEqual([c.length, c[0].phone, c[0].name], [1, '213550123456', 'Nadia']);
+  assert.deepEqual(ok(await sb.from('notifications').select('*')).map(n => n.type), ['opened', 'paid']);
+  await tick();
+  assert.deepEqual(seen, ['INSERT:pending', 'UPDATE:pending', 'UPDATE:paid']);
+});
+
+test('only an order can be canceled by the customer, with a known reason', async () => {
+  const { sb } = shop();
+  const q = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500 }).select().single());
+  assert.equal(ok(await sb.rpc('submit_payment', { p_code: q.code, p_action: 'cancel', p_name: 'Nadia' })).error, 'not_allowed');
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 500 }).select().single());
+  ok(await sb.rpc('submit_payment', { p_code: o.code, p_action: 'cancel', p_name: 'Nadia', p_reason: 'nonsense' }));
+  const r = ok(await sb.from('orders').select('*').eq('id', o.id).single());
+  assert.deepEqual([r.status, r.canceled_by, r.cancel_reason, r.method], ['canceled', 'customer', 'other', null]);
+});
+
+test('two customers cannot share a phone number, and deleting a product keeps its orders', async () => {
+  const { sb } = shop();
+  ok(await sb.from('customers').insert({ name: 'A', phone: '213550123456' }).select());
+  assert.equal((await sb.from('customers').insert({ name: 'B', phone: '213550123456' }).select()).error.code, '23505');
+  const p = ok(await sb.from('products').insert({ name: 'Robe', price: 100, stock: 5 }).select().single());
+  ok(await sb.from('orders').insert({ kind: 'order', product_id: p.id, product_name: 'Robe', amount: 100 }).select());
+  ok(await sb.from('products').delete().eq('id', p.id));
+  const o = ok(await sb.from('orders').select('*'))[0];
+  assert.deepEqual([o.product_id, o.product_name], [null, 'Robe']);
+});
+
+test('income summary: whole months only, verified and declared apart, score out of 100', async () => {
+  const { sb } = shop();
+  const row = (d, amount, method, who, extra) => Object.assign({ demo: true, kind: 'order', product_name: 'X', amount, status: 'paid', method, customer_name: who, created_at: d, resolved_at: d }, extra);
+  ok(await sb.from('orders').insert([
+    row('2026-11-10T10:00:00Z', 6000, 'card_simulation', 'A'), row('2026-11-12T10:00:00Z', 2000, 'cash', 'B'),
+    row('2026-10-10T10:00:00Z', 8000, 'card_simulation', 'C'), row('2026-09-10T10:00:00Z', 8000, 'card_simulation', 'A'),
+    row('2026-11-30T23:30:00Z', 5000, 'cash', 'B'),   // 00:30 on 1 December in Algiers: the current month, not counted
+    row('2026-12-10T10:00:00Z', 9999, 'cash', 'B'),   // current month
+    row('2026-10-01T10:00:00Z', 1000, 'transfer', 'B', { kind: 'invoice', due_at: '2026-10-05T10:00:00Z', resolved_at: '2026-10-09T10:00:00Z' }),
+  ]).select('id'));
+  const s = ok(await sb.rpc('income_preview', { p_months: 6 }));
+  assert.deepEqual([s.from, s.to, s.monthly.length], ['2026-06-01', '2026-11-30', 6]);
+  assert.deepEqual([s.total, s.verified, s.declared, s.n_paid, s.active_months], [25000, 22000, 3000, 5, 3]);
+  assert.deepEqual(s.monthly.map(m => m.verified + m.declared), [0, 0, 0, 8000, 9000, 8000]);
+  assert.equal(s.verified_share, 0.88);
+  assert.deepEqual([s.invoices.n_due, s.invoices.n_on_time, s.invoices.paid_rate, s.invoices.avg_delay_days], [1, 0, 1, 8]);
+  assert.deepEqual([s.clients.n, s.clients.returning, s.clients.top_share], [3, 2, 0.56]);
+  // activity 12.5, regularity 0 (cv > 1), collection 25, diversity 12
+  assert.deepEqual([s.score.activity, s.score.regularity, s.score.collection, s.score.diversity, s.score.total], [12.5, 0, 25, 12, 50]);
+});
+
+test('income report: needs consent, can be checked, then revoked', async () => {
+  const { sb } = shop();
+  assert.equal((await sb.rpc('create_income_report', { p_months: 12, p_consent: false })).error.message, 'ACCORD_REQUIS');
+  const r = ok(await sb.rpc('create_income_report', { p_months: 12, p_consent: true }));
+  assert.equal(ok(await sb.rpc('get_income_report', { p_code: r.code })).status, 'valid');
+  ok(await sb.rpc('revoke_income_report', { p_id: r.id }));
+  const v = ok(await sb.rpc('get_income_report', { p_code: r.code }));
+  assert.deepEqual([v.status, v.snapshot], ['revoked', null]);
+});
+
+test('demo link: survives the round trip, fits a QR, refuses anything malformed', async () => {
+  const { sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe d’été', amount: 4200, quantity: 2, unit: 'item', ttl_minutes: 1440 }).select().single());
+  const x = Demo.encodeLink(o, { name: 'Maison Lina', city: 'Oran' });
+  assert.ok(x.length < 230, 'length ' + x.length);
+  const d = Demo.decodeLink(x);
+  assert.deepEqual([d.profile.name, d.order.product_name, d.order.amount, d.order.quantity, d.order.code, d.order.ref_no], ['Maison Lina', 'Robe d’été', 4200, 2, o.code, 'CMD-0001']);
+  assert.ok(Math.abs(Date.parse(d.order.expires_at) - Date.parse(o.expires_at)) < 1000);
+  for (const bad of ['', 'zz', x.slice(3), Buffer.from('[1]').toString('base64url'), Buffer.from(JSON.stringify([1, o.code, 'S', '', 0, 'CMD-1', 'P', 1, 0, 5, 0, 0, 1])).toString('base64url'), null]) assert.equal(Demo.decodeLink(bad), null);
+});
+
+test('two screens: the customer page pays, the merchant side answers, both agree', async () => {
+  const { be, sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'order', product_name: 'Robe', amount: 4200, ttl_minutes: 60 * 24 * 3650 }).select().single());
+  const till = Demo.serveLink(be, o.code), page = Demo.openLink(Demo.encodeLink(o, { name: 'Maison Lina' }), { wait: 1500 });
+  await new Promise(r => setTimeout(r, 60));
+  assert.equal(ok(await sb.from('orders').select('*').eq('id', o.id).single()).open_count, 1);
+  assert.equal(ok(await page.client.rpc('get_order', { p_code: page.code, p_track: true })).status, 'pending');
+  assert.equal(ok(await page.client.rpc('submit_payment', { p_code: page.code, p_action: 'pay', p_name: 'Nadia' })).status, 'paid');
+  assert.equal(await page.delivered(), true);
+  const r = ok(await sb.from('orders').select('*').eq('id', o.id).single());
+  assert.deepEqual([r.status, r.method, r.customer_name], ['paid', 'card_simulation', 'Nadia']);
+  till.close(); page.close();
+});
+
+test('two screens: when the merchant side is closed, the customer page still ends and says it was not heard', async () => {
+  const { sb } = shop();
+  const o = ok(await sb.from('orders').insert({ kind: 'quick', product_name: 'Paiement', amount: 500, ttl_minutes: 60 * 24 * 3650 }).select().single());
+  const page = Demo.openLink(Demo.encodeLink(o, { name: 'Maison Lina' }), { wait: 50 });
+  assert.equal(ok(await page.client.rpc('submit_payment', { p_code: page.code, p_action: 'pay', p_name: 'Nadia' })).status, 'paid');
+  assert.equal(await page.delivered(), false);
+  page.close();
+});
