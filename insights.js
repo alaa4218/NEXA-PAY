@@ -99,9 +99,9 @@ function byHour(orders, from, now) {
 }
 /* what sells, best first; quick payments without a product are left out */
 function products(orders, from, now) {
-  const m = new Map(), list = paidIn(orders, from, now + 1), all = total(list);
+  const m = new Map(), list = paidIn(orders, from, now + 1), all = total(list), known = new Map(orders.filter(o => o.product_id).map(o => [o.product_name, o.product_id]));
   list.filter(o => o.product_id || o.kind !== 'quick').forEach(o => {
-    const k = o.product_id || 'n:' + o.product_name, e = m.get(k) || { id: o.product_id || null, name: o.product_name, v: 0, n: 0 };
+    const id = o.product_id || known.get(o.product_name) || null, k = id || 'n:' + o.product_name, e = m.get(k) || { id, name: o.product_name, v: 0, n: 0 };
     e.v += amount(o); e.n += Number(o.quantity) || 1; m.set(k, e);
   });
   return [...m.values()].sort((a, b) => b.v - a.v).map(e => Object.assign(e, { share: all ? e.v / all : 0 }));
@@ -149,11 +149,31 @@ function lost(orders, customers, now, days) {
     .filter(c => now - c.last > days * DAY).sort((a, b) => b.v - a.v);
 }
 /* the credit book: unpaid invoices by customer, late ones first, then the largest debt */
+/* a part payment closes a credit and opens one for the rest, whose note ends with the first one's number: follow it back */
+function origin(o, orders) {
+  let cur = o;
+  for (let i = 0; i < 30; i++) {
+    const m = /\b(FAC-\d+)$/.exec(cur.description || ''), from = m && orders.find(x => x.ref_no === m[1] && x.kind === 'invoice');
+    if (!from || from === cur || from === o) break;
+    cur = from;
+  }
+  return cur;
+}
+/* a sum received against a list of credits: the oldest due dates first, then a part of the next one.
+   bad: 'none' (no sum), 'over' (more than the debt), 'part' or 'rest' (a piece under the 100 DZD the database accepts) */
+function settle(list, sum) {
+  const full = []; let left = sum, part = null;
+  for (const o of list.slice().sort((a, b) => at(a.due_at) - at(b.due_at) || at(a.created_at) - at(b.created_at))) {
+    if (left <= 0) break;
+    if (left >= amount(o)) { full.push(o.id); left -= amount(o); } else { part = { id: o.id, paid: left, rest: amount(o) - left }; left = 0; }
+  }
+  return { full, part, rest: Math.max(0, total(list) - sum), bad: !(sum > 0) ? 'none' : left > 0 ? 'over' : part && part.paid < 100 ? 'part' : part && part.rest < 100 ? 'rest' : null };
+}
 function owes(orders, customers, now) {
   return group(orders.filter(o => o.kind === 'invoice' && o.status === 'pending'), customers).map(c => {
     c.list.sort((a, b) => at(a.due_at) - at(b.due_at));
     const late = c.list.filter(o => isLate(o, now));
-    return Object.assign(c, { late: late.length, lateV: total(late), since: Math.min(...c.list.map(o => at(o.created_at))), due: at(c.list[0].due_at) || null, lateDays: late.length ? Math.max(1, Math.floor((now - at(late[0].due_at)) / DAY)) : 0 });
+    return Object.assign(c, { late: late.length, lateV: total(late), since: Math.min(...c.list.map(o => at(origin(o, orders).created_at))), due: at(c.list[0].due_at) || null, lateDays: late.length ? Math.max(1, Math.floor((now - at(late[0].due_at)) / DAY)) : 0 });
   }).sort((a, b) => b.lateDays - a.lateDays || b.v - a.v);
 }
 /* why sales are lost */
@@ -198,5 +218,5 @@ function find(q, entries) {
   return hit.filter(x => x.score >= hit[0].score * 0.6).map(x => x.e);
 }
 
-return { DAY, paidAt, amount, isLate, midnight, plusDays, weekStart, monthStart, dow, span, roundNice, progress, forecast, suggestGoal, heat, byWeekday, byHour, products, daysLeft, restock, asleep, bestClients, lost, owes, losses, waiting, compare, delay, fold, find };
+return { DAY, paidAt, amount, isLate, midnight, plusDays, weekStart, monthStart, dow, span, roundNice, progress, forecast, suggestGoal, heat, byWeekday, byHour, products, daysLeft, restock, asleep, bestClients, lost, owes, origin, settle, losses, waiting, compare, delay, fold, find };
 });

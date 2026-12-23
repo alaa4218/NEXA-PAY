@@ -131,17 +131,17 @@ async function attachMocks(ctx, db, hub = { sockets: [] }) {
   let joins = 0; // how many times the app joined its own live channel (realtime:nx-…)
   const user = () => ({ id: UID, aud: 'authenticated', role: 'authenticated', email: 'marchand@example.invalid', app_metadata: { provider: 'email' }, user_metadata: { shop_name: 'Épicerie Amel' }, created_at: '2026-01-01T00:00:00Z' });
   const session = () => ({ access_token: jwt(), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r' + Math.random(), user: user() });
-  const pushRealtime = (table, type, record) => {
+  const pushRealtime = (table, type, record, old) => {
     for (const s of sockets) for (const ch of s.channels) {
       const ids = ch.bindings.map((b, i) => ({ b, id: i + 1 })).filter(({ b }) => b.table === table && (b.event === '*' || b.event === type)).map(x => x.id);
       if (ids.length) {
         s.ws.send(JSON.stringify({ topic: ch.topic, event: 'postgres_changes', ref: null,
-          payload: { ids, data: { type, schema: 'public', table, commit_timestamp: iso(Date.now()), columns: [], record, old_record: type === 'UPDATE' ? { id: record.id } : undefined, errors: null } } }));
+          payload: { ids, data: { type, schema: 'public', table, commit_timestamp: iso(Date.now()), columns: [], record, old_record: type === 'INSERT' ? undefined : old || { id: record.id }, errors: null } } }));
       }
     }
   };
   // like Postgres changes: every write is announced on the live channel a moment later
-  const be = createBackend({ tables: db, uid: UID, onChange: evs => setTimeout(() => evs.forEach(e => pushRealtime(e.table, e.type, e.row)), 50) });
+  const be = createBackend({ tables: db, uid: UID, onChange: evs => setTimeout(() => evs.forEach(e => pushRealtime(e.table, e.type, e.row, e.old)), 50) });
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' };
 
   await ctx.route('https://cdn.jsdelivr.net/**', r => {

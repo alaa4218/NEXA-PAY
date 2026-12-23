@@ -149,3 +149,31 @@ test('search: a few words, accents or spelling left aside, in three languages', 
 });
 
 test('rounded figures', () => { assert.equal(I.roundNice(96437), 96000); assert.equal(I.roundNice(1240), 1200); assert.equal(I.roundNice(183200), 185000); });
+
+test('a payment on a credit closes the oldest debts first, then a part of the next one', () => {
+  const credit = (id, due, amount) => order({ id, kind: 'invoice', status: 'pending', amount, due_at: day(due).toISOString(), customer_id: 'k' });
+  const list = [credit('late', -4, 3000), credit('soon', 2, 5000), credit('far', 20, 1000)];
+  assert.deepEqual(I.settle(list, 9000), { full: ['late', 'soon', 'far'], part: null, rest: 0, bad: null });
+  assert.deepEqual(I.settle(list, 3000), { full: ['late'], part: null, rest: 6000, bad: null });
+  assert.deepEqual(I.settle(list, 4000), { full: ['late'], part: { id: 'soon', paid: 1000, rest: 4000 }, rest: 5000, bad: null });
+  assert.deepEqual(I.settle([list[2], list[0], list[1]], 500), { full: [], part: { id: 'late', paid: 500, rest: 2500 }, rest: 8500, bad: null }); // whatever the order given
+  // what cannot be written down: too much, nothing, or a piece under the 100 DZD minimum
+  assert.equal(I.settle(list, 9001).bad, 'over'); assert.equal(I.settle(list, 0).bad, 'none');
+  assert.equal(I.settle(list, 3050).bad, 'part'); assert.equal(I.settle(list, 2950).bad, 'rest');
+});
+
+test('the rest of a credit keeps the date of the first one and stays with its product', () => {
+  const people = [{ id: 'k', name: 'Karim', phone: '213550000000' }], inv = (ref, days, more) => order(Object.assign({ ref_no: ref, kind: 'invoice', customer_id: 'k', created_at: day(-days).toISOString(), due_at: day(10 - days).toISOString() }, more));
+  const orders = [
+    inv('FAC-0004', 30, { status: 'canceled', product_id: 'p', product_name: 'Sac', amount: 9000 }),
+    inv('FAC-0007', 12, { status: 'canceled', product_name: 'Sac', amount: 6000, description: 'Avec boîte · Reste de FAC-0004' }),
+    inv('FAC-0009', 1, { status: 'pending', product_name: 'Sac', amount: 2000, description: 'Avec boîte · Reste de FAC-0007' }),
+    paid(day(-1), 7000, { product_id: 'p', product_name: 'Sac', customer_id: 'k' }), paid(day(-1), 500, { kind: 'invoice', product_name: 'Sac', customer_id: 'k' }),
+  ];
+  assert.equal(I.owes(orders, people, NOW)[0].since, Date.parse(orders[0].created_at));
+  assert.equal(I.origin(orders[2], orders).ref_no, 'FAC-0004'); assert.equal(I.origin(orders[3], orders), orders[3]);
+  const top = I.products(orders, NOW - 30 * I.DAY, NOW);
+  assert.deepEqual(top.map(x => [x.id, x.v]), [['p', 7500]]); // one line, not two called "Sac"
+  const loop = inv('FAC-0011', 1, { status: 'pending', description: 'Reste de FAC-0011', amount: 500 });
+  assert.equal(I.origin(loop, [loop]).ref_no, 'FAC-0011'); // a note that names itself does not hang
+});

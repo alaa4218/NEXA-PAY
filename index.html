@@ -174,8 +174,9 @@ details.how li{margin:4px 0}
   background:none;border-inline:0;border-bottom:0;text-align:start}
 .list>.row:first-child,.list>.group-label+.row{border-top:0}
 .row .main{flex:1;min-width:0}
-.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .s{font-size:14px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t,.row .s{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.3}
+.row .t{font-weight:600}
+.row .s{font-size:14px;color:var(--ink-2)}
 .row .end{text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .row .amt{font-weight:620;font-variation-settings:"HEXP" 40;font-variant-numeric:tabular-nums;white-space:nowrap}
 .row .chev{color:var(--ink-3)}
@@ -534,7 +535,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .profile-card .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .profile-card b{font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-card .edit{display:inline-flex;align-items:center;gap:6px;color:var(--link);font-weight:600;min-height:48px;flex:none}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;margin-top:12px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:16px;border:0;border-radius:var(--r-card);
   background:var(--surface);box-shadow:var(--sh-card);text-align:start;text-decoration:none;color:var(--ink);font:inherit;transition:transform .08s ease}
 .tile:active{transform:scale(.98)}
@@ -774,6 +775,65 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .advice .act{margin-top:2px}
 .btn[aria-expanded]>svg:last-child{transition:transform .2s ease}.btn[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
 .sheet>.btn.ghost.block{margin-top:4px;border-top:1px solid var(--line-2);border-radius:0;min-height:52px}
+
+/* ---------- v8: people, credit book, quick actions, receipts, help ---------- */
+.avatar.a1{background:#DDF2FC;color:#0B4F6C}.avatar.a2{background:#DDF3EC;color:#0A5A4B}.avatar.a3{background:#FBEFD6;color:#6B4700}.avatar.a4{background:#FCE8E2;color:#8A2F1B}.avatar.a5{background:#E6ECF5;color:#334B6E}
+[data-theme="dark"] .avatar.a1{background:#0F3A4F;color:#BFEAFB}[data-theme="dark"] .avatar.a2{background:#123F38;color:#BFEBDD}[data-theme="dark"] .avatar.a3{background:#43320F;color:#F6DDA8}[data-theme="dark"] .avatar.a4{background:#4B261E;color:#F9CFC4}[data-theme="dark"] .avatar.a5{background:#24344F;color:#D5DEEC}
+.who{display:flex;align-items:center;gap:14px;margin-top:4px}
+.who .main{flex:1;min-width:0}
+.who h1{margin:0;overflow-wrap:anywhere}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:16px}
+.acts .qr-act{min-height:78px;font-size:13px;text-decoration:none}
+.on-green .qr-act{background:rgba(0,0,0,.18);box-shadow:none;color:#fff}
+.on-green .qr-act svg{color:#fff}
+.two-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.debt{margin-top:12px;padding:4px 16px 16px}
+.debt .row{border:0;background:none;text-align:start;padding:14px 0 12px}
+.debt .main{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.debt .t{display:block;max-width:100%}
+.teaser.book{padding:14px 16px;margin-top:14px}
+.teaser.book .tile-ic{margin:0;flex:none}
+.search+.chips{margin-top:12px}
+.seg.even{flex-wrap:nowrap}
+.seg.even button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:14px;white-space:nowrap}
+.debt-sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 12px}
+.debt-sum span{color:var(--ink-2)}
+.debt-sum b{font-size:30px;line-height:1.1}
+.split{display:flex;gap:2px;height:10px;margin-top:16px;border-radius:var(--r-full);overflow:hidden}
+.split i{display:block;min-width:6px;background:var(--accent)}
+.split i.l{background:#FF9C8F}
+.split-l{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:14px;color:var(--on-indigo)}
+.split-l span{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
+.split-l i{width:10px;height:10px;border-radius:3px;background:var(--accent);flex:none}
+.split-l i.l{background:#FF9C8F}
+.split-l b{color:#fff;font-weight:600}
+.pb-say{min-height:24px;margin:12px 0 0;font-weight:600;text-align:center}
+.pb-say.bad{color:var(--bad)}
+.pb-say.ok{color:var(--ok)}
+.seg.ics button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;font-size:14px}
+.noted{text-align:center;padding:10px 0 4px}
+.noted .done-ic{margin:0 auto 12px}
+.noted h2{font-size:24px}
+.noted p{margin:6px 0 0;color:var(--ink-2);line-height:1.45}
+.for-line{display:flex;align-items:center;gap:10px;margin-top:12px;padding:6px 6px 6px 14px;border-radius:var(--r-ctl);background:var(--brand-tint);color:var(--brand-ink);font-weight:600}
+[dir="rtl"] .for-line{padding:6px 14px 6px 6px}
+.for-line span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.for-line .icon-btn{color:inherit;background:none}
+.rc-pic{display:grid;place-items:center;min-height:260px;border-radius:18px;background:var(--surface-2);overflow:hidden}
+.rc-pic img{display:block;max-width:100%;max-height:min(52dvh,520px);width:auto;height:auto}
+.qa{border-top:1px solid var(--line-2)}
+.qa:first-of-type{border-top:0}
+.qa summary{display:flex;align-items:center;gap:12px;min-height:64px;cursor:pointer;font-weight:600;line-height:1.3;list-style:none}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary .tile-ic{width:38px;height:38px;border-radius:12px;margin:0;flex:none}
+.qa summary span.q{flex:1;min-width:0}
+.qa summary>svg{color:var(--ink-3);transition:transform .2s ease;flex:none}
+.qa[open] summary>svg{transform:rotate(180deg)}
+.qa .a{padding:0 0 18px 50px;color:var(--ink-2);line-height:1.5}
+[dir="rtl"] .qa .a{padding:0 50px 18px 0}
+.qa .a p{margin:0 0 10px}
+.qa .a ol{margin:0 0 12px;padding-inline-start:20px;display:grid;gap:6px}
+.qa .a .btn{margin-top:2px}
 .asks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .amount-card.flat{box-shadow:none;border:1.5px solid var(--line)}
 .askb{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:104px;padding:14px;border:0;border-radius:18px;background:var(--surface-2);color:var(--ink);text-align:start;font-size:15px;line-height:1.3;font-weight:500;transition:transform .12s ease}
@@ -943,6 +1003,66 @@ const DICT = {
   'more.an': ['Mes chiffres et conseils', 'My numbers and advice'], 'more.anS': ['Ventes, score et conseils', 'Sales, score and advice'],
   'more.incS': ['Montrer vos revenus à une banque', 'Show your income to a bank'],
   'more.edit': ['Modifier', 'Edit'],
+  'more.credits': ['Carnet de crédit', 'Credit book'], 'more.creditsS': ['Qui vous doit de l’argent, et depuis quand', 'Who owes you money, and since when'],
+  'more.unpaid': ['Factures à encaisser', 'Unpaid invoices'], 'more.unpaidS': ['Qui doit encore payer, les retards en premier', 'Who still has to pay, late ones first'],
+  'more.help': ['Aide', 'Help'], 'more.helpS': ['Comment ça marche, en mots simples', 'How it works, in plain words'],
+  /* ---------- v8: credit book ---------- */
+  'cred.title': ['Carnet de crédit', 'Credit book'], 'credS.title': ['Factures à encaisser', 'Unpaid invoices'],
+  'cred.lead': ['Un client prend maintenant et paie plus tard ? Tout est noté ici.', 'A customer takes now and pays later? It’s all written down here.'],
+  'credS.lead': ['Qui doit encore vous payer, les retards en premier.', 'Who still has to pay you, late ones first.'],
+  'cred.total': ['On vous doit', 'You are owed'], 'cred.lateL': ['En retard', 'Late'], 'cred.soonL': ['Pas encore dû', 'Not due yet'],
+  'cred.add': ['Ajouter un crédit', 'Add a credit'], 'credS.add': ['Nouvelle facture', 'New invoice'], 'cred.short': ['Crédit', 'Credit'], 'credS.short': ['Facture', 'Invoice'],
+  'cred.late': [['En retard de {n} jour', 'En retard de {n} jours'], ['{n} day late', '{n} days late']], 'cred.due': ['À payer le {d}', 'Due {d}'], 'cred.was': ['Attendu le {d}', 'Was due {d}'],
+  'cred.since': ['depuis le {d}', 'since {d}'], 'cred.n': [['{n} crédit', '{n} crédits'], ['{n} credit', '{n} credits']], 'credS.n': [['{n} facture', '{n} factures'], ['{n} invoice', '{n} invoices']],
+  'cred.remind': ['Relancer', 'Remind'], 'cred.paid': ['A payé', 'Has paid'], 'cred.owes': ['Vous doit', 'Owes you'], 'cred.see': ['Voir le détail', 'See details'],
+  'cred.empty.t': ['Personne ne vous doit d’argent', 'Nobody owes you money'],
+  'cred.empty.p': ['Quand un client paie plus tard, notez-le ici : vous saurez toujours qui doit combien.', 'When a customer pays later, write it here: you’ll always know who owes what.'],
+  'credS.empty.p': ['Vos factures pas encore payées apparaîtront ici.', 'Your unpaid invoices will show up here.'],
+  'cred.done': ['Derniers crédits réglés', 'Latest credits paid'], 'credS.done': ['Dernières factures réglées', 'Latest invoices paid'],
+  'cred.none': ['Notez qui vous paiera plus tard', 'Write down who will pay later'],
+  'cred.sum': [['{v} chez {n} client', '{v} chez {n} clients'], ['{v} from {n} customer', '{v} from {n} customers']],
+  'cred.who': ['Qui paiera plus tard ?', 'Who will pay later?'], 'cred.already': ['Vous doit déjà {v}', 'Already owes you {v}'], 'cred.alreadyL': ['Vous doit déjà {v}, en retard', 'Already owes you {v}, late'],
+  'cred.how': ['Combien ?', 'How much?'], 'cred.what': ['Pour quoi ? (facultatif)', 'What for? (optional)'], 'cred.whatPh': ['Ex. : courses de la semaine', 'E.g. this week’s groceries'], 'cred.item': ['Achat à crédit', 'Bought on credit'],
+  'cred.when': ['À payer quand ?', 'To be paid when?'], 'cred.eom': ['Fin du mois', 'End of month'], 'cred.by': ['Au plus tard le {d}.', 'By {d} at the latest.'],
+  'cred.save': ['Noter le crédit', 'Write it down'], 'cred.noted': ['C’est noté', 'Written down'], 'cred.now': ['{name} vous doit maintenant {v}.', '{name} now owes you {v}.'],
+  'cred.send': ['Envoyer la note sur WhatsApp', 'Send the note on WhatsApp'], 'common.done': ['Terminé', 'Done'],
+  'cred.rest': ['Reste de {ref}', 'Rest of {ref}'], 'cred.part': ['Versement sur {ref}', 'Part payment on {ref}'], 'status.replaced': ['Remplacée', 'Replaced'], 'cred.changed': ['Ce crédit vient de changer. Rien n’a été modifié : réessayez.', 'This credit just changed. Nothing was modified: try again.'],
+  'cred.replaced': ['Payée en partie. Le reste est noté dans {ref}.', 'Partly paid. The rest is in {ref}.'],
+  'pb.title': ['Paiement reçu', 'Payment received'], 'pb.sub': ['{name} vous doit {v}. Combien avez-vous reçu ?', '{name} owes you {v}. How much did you receive?'],
+  'pb.how': ['Payé comment ?', 'Paid how?'], 'pb.all': ['Tout est réglé.', 'All paid off.'], 'pb.left': ['Il restera {v} à payer.', '{v} will be left to pay.'],
+  'pb.over': ['C’est plus que ce qu’on vous doit ({v}).', 'That’s more than you are owed ({v}).'], 'pb.none': ['Entrez le montant reçu.', 'Enter the amount received.'],
+  'pb.part': ['Le minimum est de {v}.', 'The minimum is {v}.'], 'pb.rest': ['Il resterait {r}, moins que le minimum de {v}. Changez un peu le montant.', 'That would leave {r}, less than the {v} minimum. Change the amount a little.'],
+  'pb.save': ['Noter le paiement', 'Record the payment'], 'pb.doneL': ['{name} vous doit encore {v}.', '{name} still owes you {v}.'], 'pb.done0': ['{name} ne vous doit plus rien.', '{name} no longer owes you anything.'],
+  'pb.note': ['Noté par vous : ce paiement compte dans vos revenus, sans preuve NexaPay.', 'Recorded by you: it counts in your income, without NexaPay proof.'],
+  'pb.half': ['Le reste est à jour, mais le paiement de {v} n’a pas été noté. Notez-le dans Encaisser.', 'The rest is up to date, but the {v} payment wasn’t recorded. Record it in Get paid.'],
+  'wa.tpl.remindCredit': ['Rappel de paiement', 'Payment reminder'], 'wa.tpl.credit': ['Crédit noté', 'Credit written down'],
+  'wa.credit': ['Bonjour{name}, c’est {shop}. J’ai noté {amount} sur votre compte ({product}), à régler avant le {due}. Vous pouvez aussi payer ici :\n{link}\nMerci !', 'Hello{name}, it’s {shop}. I wrote down {amount} on your account ({product}), to be paid by {due}. You can also pay here:\n{link}\nThank you!'],
+  'wa.remindCredit': ['Bonjour{name}, c’est {shop}. Petit rappel : il vous reste {total} à régler.\n{lines}\nMerci !', 'Hello{name}, it’s {shop}. A quick reminder: you have {total} left to pay.\n{lines}\nThank you!'],
+  'wa.lineIs': ['{amount} avant le {d} : {link}', '{amount} by {d}: {link}'], 'wa.lineWas': ['{amount} depuis le {d} : {link}', '{amount} since {d}: {link}'],
+  /* ---------- v8: receipts, customers ---------- */
+  'rc.title': ['Reçu', 'Receipt'], 'rc.btn': ['Reçu', 'Receipt'], 'rc.send': ['Envoyer le reçu', 'Send the receipt'], 'rc.kind': ['Reçu de démonstration', 'Demo receipt'], 'rc.stamp': ['DÉMONSTRATION', 'DEMO RECEIPT'],
+  'rc.note': ['Démonstration : aucun montant n’a été débité. Ce reçu n’a aucune valeur.', 'Demo: no money was taken. This receipt has no value.'],
+  'rc.share': ['Partager', 'Share'], 'rc.save': ['Enregistrer l’image', 'Save the picture'], 'rc.saved': ['Reçu enregistré', 'Receipt saved'],
+  'rc.fail': ['Image impossible à créer sur cet appareil.', 'This device couldn’t create the picture.'], 'rc.paid': ['Paiement reçu', 'Payment received'], 'rc.decl': ['Paiement noté', 'Payment recorded'],
+  'rc.shop': ['Commerçant', 'Merchant'], 'rc.ref': ['Référence', 'Reference'], 'rc.date': ['Date', 'Date'], 'rc.by': ['Payé par', 'Paid by'], 'rc.left': ['Reste à payer', 'Left to pay'],
+  'rc.alt': ['Reçu {ref}, {a}', 'Receipt {ref}, {a}'],
+  'cd.wa': ['WhatsApp', 'WhatsApp'], 'cd.pay': ['Encaisser', 'Get paid'], 'cd.edit': ['Modifier la fiche', 'Edit customer'], 'cd.addPhone': ['Ajouter son numéro', 'Add their number'],
+  'cd.save': ['Enregistrer', 'Save'], 'cd.saved': ['Fiche enregistrée', 'Customer saved'], 'cd.del': ['Supprimer ce client', 'Delete this customer'],
+  'cd.delConfirm': ['Supprimer {name} de vos clients ? Ses paiements restent dans l’historique.', 'Delete {name} from your customers? Their payments stay in the history.'], 'cd.delYes': ['Oui, supprimer', 'Yes, delete'], 'cd.deleted': ['Client supprimé', 'Customer deleted'],
+  'cd.delOwes': ['Ce client vous doit encore de l’argent : notez le paiement ou annulez le crédit d’abord.', 'This customer still owes you money: record the payment or cancel the credit first.'],
+  'new.for': ['Pour {name}', 'For {name}'], 'new.forClear': ['Retirer le client', 'Remove the customer'],
+  /* ---------- v8: help ---------- */
+  'help.lead': ['Touchez une question pour lire la réponse.', 'Tap a question to read the answer.'], 'help.try': ['Essayer maintenant', 'Try it now'],
+  'help.pay.q': ['Comment me faire payer ?', 'How do I get paid?'],
+  'help.pay.1': ['Touchez « Encaisser » et tapez le montant.', 'Tap “Get paid” and type the amount.'], 'help.pay.2': ['Montrez le QR à votre client : il le scanne avec l’appareil photo de son téléphone.', 'Show the QR to your customer: they scan it with their phone camera.'], 'help.pay.3': ['Dès qu’il paie, votre écran devient vert.', 'As soon as they pay, your screen turns green.'],
+  'help.cash.q': ['Et s’il paie en espèces ?', 'What if they pay cash?'], 'help.cash.a': ['Encaissez comme d’habitude, puis touchez « Payé en espèces » sous le QR. La vente compte dans vos chiffres.', 'Get paid as usual, then tap “Paid in cash” under the QR. The sale counts in your numbers.'],
+  'help.link.q': ['Mon client n’est pas devant moi', 'My customer isn’t in front of me'], 'help.link.a': ['Dans « Encaisser », ouvrez « Plus d’options » et choisissez un lien ou une facture. Envoyez-le ensuite par WhatsApp : votre client paie quand il veut.', 'In “Get paid”, open “More options” and pick a link or an invoice. Then send it on WhatsApp: your customer pays when they like.'],
+  'help.credit.q': ['Un client paiera plus tard', 'A customer will pay later'], 'help.credit.a': ['Notez-le dans le carnet de crédit. Vous verrez qui doit combien, vous pourrez relancer sur WhatsApp et noter un paiement, même en plusieurs fois.', 'Write it in the credit book. You’ll see who owes what, remind them on WhatsApp and record a payment, even in several parts.'], 'help.credit.go': ['Ouvrir le carnet', 'Open the credit book'],
+  'help.proof.q': ['« Vérifié » ou « déclaré » ?', '“Verified” or “declared”?'], 'help.proof.a': ['Vérifié : le client a payé par le QR ou le lien, NexaPay l’a vu. Déclaré : vous avez noté vous-même un paiement en espèces ou par virement.', 'Verified: the customer paid with the QR or the link, NexaPay saw it. Declared: you wrote down a cash or bank payment yourself.'],
+  'help.real.q': ['Est-ce du vrai argent ?', 'Is this real money?'], 'help.real.a': ['Non. NexaPay est une démonstration : les paiements sont simulés et aucune vraie carte n’est utilisée.', 'No. NexaPay is a demonstration: payments are simulated and no real card is used.'],
+  'help.data.q': ['Qui voit mes chiffres ?', 'Who sees my numbers?'], 'help.data.a': ['Vous, et l’équipe NexaPay qui s’occupe de cette démonstration. Les autres commerçants ne voient rien.', 'You, and the NexaPay team running this demonstration. Other merchants see nothing.'],
+  'help.data.demo': ['Personne. Dans cette démo, tout reste dans ce téléphone.', 'Nobody. In this demo, everything stays on this phone.'],
+  'help.app.q': ['Mettre NexaPay sur mon téléphone', 'Put NexaPay on my phone'],
   'more.profile': ['Mon profil', 'My profile'], 'more.profileS': ['Nom, ville, installer l’app, données de démo', 'Name, city, install the app, demo data'],
   'wa.pickTitle': ['À qui écrire ?', 'Who to write to?'], 'wa.noClient': ['Sans client : choisir dans WhatsApp', 'No customer: choose in WhatsApp'],
   'get.step1': ['Montant', 'Amount'], 'get.step2': ['QR', 'QR code'], 'get.steps': ['Étapes', 'Steps'],
@@ -1046,7 +1166,7 @@ const DICT = {
   'ask.a.pStock': ['En stock : {n}.', 'In stock: {n}.'], 'ask.a.pLasts': [['De quoi tenir environ {n} jour.', 'De quoi tenir environ {n} jours.'], ['Enough for about {n} day.', 'Enough for about {n} days.']],
   'ask.a.cust': [['{n} paiement en tout.', '{n} paiements en tout.'], ['{n} payment in total.', '{n} payments in total.']], 'ask.a.custL': ['Dernier passage {d}.', 'Last visit {d}.'], 'ask.a.custO': ['Doit encore {v}.', 'Still owes {v}.'],
   'ask.go.stock': ['Voir mes produits', 'See my products'], 'ask.go.sales': ['Voir l’historique', 'See the history'], 'ask.go.wait': ['Voir les paiements en attente', 'See waiting payments'],
-  'ask.go.owe': ['Voir qui doit payer', 'See who owes'], 'ask.go.cust': ['Ouvrir la fiche client', 'Open the customer’s file'], 'ask.go.prod': ['Ouvrir le produit', 'Open the product'], 'ask.go.charts': ['Voir les graphiques', 'See the charts'],
+  'ask.go.owe': ['Voir qui doit payer', 'See who owes'], 'ask.go.book': ['Ouvrir le carnet de crédit', 'Open the credit book'], 'ask.go.bookS': ['Voir les factures à encaisser', 'See unpaid invoices'], 'ask.go.cust': ['Ouvrir la fiche client', 'Open the customer’s file'], 'ask.go.prod': ['Ouvrir le produit', 'Open the product'], 'ask.go.charts': ['Voir les graphiques', 'See the charts'],
   'ask.see': ['Voir la réponse', 'See the answer'],
   'an.when': ['Quand vendez-vous ?', 'When do you sell?'], 'an.whenS': ['Montant encaissé selon le jour et l’heure', 'Amount collected by day and hour'], 'an.best': ['Votre meilleur moment : {d}, {h}.', 'Your best time: {d}, {h}.'],
   'an.little': ['peu', 'little'], 'an.lot': ['beaucoup', 'a lot'], 'an.col.best': ['Meilleur moment', 'Best time'], 'an.col.total': ['Total', 'Total'], 'an.hrs': ['{a}\u00a0h\u00a0–\u00a0{b}\u00a0h', '{a}:00\u00a0–\u00a0{b}:00'], 'an.hr': ['{a} h', '{a}:00'],
@@ -1151,7 +1271,7 @@ const DICT = {
   'qr.demoNote': ['QR de démonstration : il ouvre la page de paiement simulée. Aucune banque n’est connectée.', 'Demo QR: it opens the simulated payment page. No bank is connected.'],
   'qr.cancelConfirm': ['Annuler ce lien ? Le client ne pourra plus payer et l’unité revient en stock.', 'Cancel this link? The customer won’t be able to pay and the unit goes back to stock.'],
   'qr.cancelYes': ['Oui, annuler le lien', 'Yes, cancel the link'], 'qr.keep': ['Garder le lien', 'Keep the link'],
-  'qr.canceledToast': ['Lien annulé', 'Link canceled'], 'qr.thank': ['Remercier sur WhatsApp', 'Say thanks on WhatsApp'],
+  'qr.canceledToast': ['Lien annulé', 'Link canceled'], 'qr.thankS': ['Remercier', 'Say thanks'], 'qr.details': ['Détails', 'Details'],
   'qr.viewOrder': ['Voir la commande', 'View order'], 'qr.when': ['Heure', 'Time'], 'qr.copyFail': ['Copie impossible : sélectionnez le lien à la main.', 'Couldn’t copy: select the link by hand.'],
 
   'wa.title': ['Message WhatsApp', 'WhatsApp message'],
@@ -1569,6 +1689,7 @@ function countdown(ms) {
   return m + ':' + String(sec).padStart(2, '0');
 }
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const avatar = (name, lg) => `<span class="avatar a${[...String(name || '')].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 9973, 7) % 6}${lg ? ' lg' : ''}" aria-hidden="true">${esc(initials(name))}</span>`;
 
 /* phone numbers: stored as international digits (213550123456) */
 function normPhone(p) {
@@ -1589,6 +1710,9 @@ function fmtPhone(p) {
 
 /* icons (24px grid, stroke) */
 const ICONS = {
+  book: '<path d="M6.500 3H18a1.500 1.500 0 0 1 1.500 1.500v15A1.500 1.500 0 0 1 18 21H6.500A2.500 2.500 0 0 1 4 18.500v-13A2.500 2.500 0 0 1 6.500 3zM8.500 3v18"/><path d="M12 8.500h4M12 12.500h4"/>',
+  help: '<circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.300a2.800 2.800 0 1 1 4.200 2.500c-.9.5-1.500 1.100-1.500 2.200M12 17.300h.01"/>',
+  share: '<path d="M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12.500V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.500"/>',
   eyeOff: '<path d="M4 4l16 16M9.9 5.2A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.3 4M6.1 6.9A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.300 10.300 0 0 0 4.400-1M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
   mobile: '<rect x="7" y="2.5" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
   play: '<path d="M7 4.500v15l12-7.500z" fill="currentColor"/>', voice: '<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M9 21h6"/>',
@@ -1645,7 +1769,7 @@ const stLabel = s => `<span class="st ${s}">${ic(STATUS_IC[s] || 'info', 13, 2.4
 /* an unpaid invoice past its due date is shown as "late" (it can still be paid) */
 const isLate = (o, now = Date.now()) => o.kind === 'invoice' && o.status === 'pending' && !!o.due_at && ts(o.due_at) < now;
 const stOf = o => (isLate(o) ? 'late' : o.status);
-const stLabelO = o => stLabel(stOf(o));
+const stLabelO = o => stLabel(stOf(o)), replacedSt = () => `<span class="st canceled">${ic('file', 13, 2.4)}${T('status.replaced')}</span>`;
 const isVerified = o => o.status === 'paid' && o.method === 'card_simulation';
 
 /* ---------- business type and catalogue units ---------- */
@@ -1930,7 +2054,7 @@ function buildAdvice({ now, profiles, paid, pending, d30, week }) {
   }
   // customers who took goods on credit and are past the date
   const lateC = Calc.owes(S.orders, S.customers, now).filter(c => c.late);
-  if (lateC.length) add('important', 'cal', 90, t('adv.credit.t', { n: lateC.length }), t('adv.credit.b', { name: lateC[0].name, v: money(lateC[0].lateV), n: lateC[0].lateDays }), { label: t('ask.go.owe'), ask: 'owe' });
+  if (lateC.length) add('important', 'cal', 90, t('adv.credit.t', { n: lateC.length }), t('adv.credit.b', { name: lateC[0].name, v: money(lateC[0].lateV), n: lateC[0].lateDays }), { label: t(isShop() ? 'ask.go.book' : 'ask.go.bookS'), go: '#credits' });
   // products that customers cancel or fail to pay
   const recent = S.orders.filter(o => ts(o.created_at) >= d30 && ['paid', 'failed', 'canceled'].includes(o.status) && o.canceled_by !== 'merchant');
   const byProd = {};
@@ -2168,22 +2292,18 @@ const deltaTxt = (d, kind) => {
   return `<div class="d ${d > 0 ? 'up' : 'down'}">${ic(d > 0 ? 'up' : 'down', 15, 2.4)}${esc(val)}</div>`;
 };
 const methodTxt = o => t('method.' + (o.method || 'other'));
-/* second line of a payment row: what, and when it is due or was created */
-function rowSub(o) {
-  const bits = [itemTxt(o)];
-  if (o.kind === 'invoice' && o.status === 'pending') bits.push(T(isLate(o) ? 'row.lateSince' : 'row.due', { d: fDate(o.due_at, { day: 'numeric', month: 'short' }) }));
-  else bits.push(fTime(eventTime(o)));
+/* A payment row. Title: the customer, or what was sold when nobody is known. Second line: what, and when.
+   'own': on the customer's own page, where the name would repeat; 'dated': in lists that are not grouped by day (the hour for today, the date before that). */
+function orderRow(o, mode) {
+  const who = mode === 'own' ? '' : custName(o), st = stOf(o), bits = who ? [itemTxt(o)] : [], day = v => fDate(v, { day: 'numeric', month: 'short' });
+  if (!who && o.kind === 'quick' && mode !== 'own') bits.push(t('sales.onSite'));
+  if (o.kind === 'invoice' && o.status === 'pending') bits.push(t(isLate(o) ? 'row.lateSince' : 'row.due', { d: day(o.due_at) }));
+  else bits.push(mode && new Date(eventTime(o)).toDateString() !== new Date().toDateString() ? day(eventTime(o)) : fTime(eventTime(o)));
   if (o.status === 'paid' && !isVerified(o)) bits.push(methodTxt(o).toLowerCase());
-  return bits.map((b, i) => (i ? b : esc(b))).join(', ');
-}
-
-function orderRow(o) {
-  const who = custName(o), st = stOf(o);
   return `<a class="row" href="#order/${o.id}">
     <span class="dot-ic st ${st}" style="padding:0">${ic(o.kind === 'quick' && st === 'paid' ? 'zap' : o.kind === 'invoice' && st === 'pending' ? 'file' : STATUS_IC[st], 18, 2)}</span>
-    <span class="main"><span class="t" style="display:block">${who ? esc(who) : `<span class="muted" style="font-weight:500">${T(o.kind === 'quick' ? 'sales.onSite' : 'sales.unknown')}</span>`}</span>
-      <span class="s" style="display:block">${rowSub(o)}</span></span>
-    <span class="end"><span class="amt">${money(o.amount)}</span>${stLabel(st)}</span></a>`;
+    <span class="main"><span class="t" style="display:block">${esc(who || itemTxt(o))}</span><span class="s" style="display:block">${esc(bits.join(', '))}</span></span>
+    <span class="end"><span class="amt">${money(o.amount)}</span>${replacedBy(o) ? replacedSt() : stLabel(st)}</span></a>`;
 }
 function adviceList(items) {
   return `<ul class="advice">${items.map(a => {
@@ -2226,6 +2346,7 @@ document.addEventListener('scroll', e => { const el = e.target; if (el.classList
 const fitAll = root => $$('.fit', root || document).forEach(el => fitFigure(el, Number(el.dataset.min) || 24));
 /* small drawings for empty screens (0 0 120 96): iris line (currentColor), mint and pale-iris fills */
 const ILLU = {
+  credit: '<ellipse cx="60" cy="88" rx="38" ry="5" style="fill:var(--brand-tint)"/><path d="M34 14h46a6 6 0 0 1 6 6v56a6 6 0 0 1-6 6H34z" style="fill:var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 14h8v68h-8a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z" style="fill:var(--brand-tint)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M52 30h24M52 42h24M52 54h12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="82" cy="62" r="13" style="fill:var(--accent)" stroke="currentColor" stroke-width="2.5"/><path d="M76.500 62l4 4 7-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
   sales: '<ellipse cx="60" cy="88" rx="38" ry="5" style="fill:var(--brand-tint)"/><path d="M38 10h44v70l-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4-5.5-4-5.5 4z" style="fill:var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M47 26h26M47 36h26M47 46h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="58" r="13" style="fill:var(--accent)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m76 58 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
   stock: '<ellipse cx="60" cy="88" rx="38" ry="5" style="fill:var(--brand-tint)"/><path d="M24 40l36-14 36 14v34L60 88 24 74z" style="fill:var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40l36 14 36-14M60 54v34" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40 13 28l36-14 11 12zM96 40l11-12-36-14-11 12z" style="fill:var(--accent)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
   clients: '<ellipse cx="60" cy="88" rx="38" ry="5" style="fill:var(--brand-tint)"/><circle cx="78" cy="36" r="10" style="fill:var(--brand-tint)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 82v-4c0-12 6-20 14-20s16 8 16 20v4z" style="fill:var(--brand-tint)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="46" cy="32" r="12" style="fill:var(--accent)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 82c0-15 10-26 22-26s22 11 22 26z" style="fill:var(--surface)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -2317,7 +2438,7 @@ function waitCard() {
 function recentCard() {
   const list = S.orders.slice().sort((a, b) => eventTime(b) - eventTime(a)).slice(0, 3);
   return `<section class="recent card" aria-labelledby="rc-t"><h2 id="rc-t">${T('home.recent')}</h2>
-    ${list.length ? `<div class="recent-list">${list.map(orderRow).join('')}</div><a class="see-all" href="#sales">${ic('sales', 18, 2)}<span>${T('home.seeAll')}</span>${ic('chevR', 18, 2)}</a>`
+    ${list.length ? `<div class="recent-list">${list.map(o => orderRow(o, 'dated')).join('')}</div><a class="see-all" href="#sales">${ic('sales', 18, 2)}<span>${T('home.seeAll')}</span>${ic('chevR', 18, 2)}</a>`
     : `<p class="cap recent-empty">${T('home.firstTip')}</p>`}
   </section>`;
 }
@@ -2481,8 +2602,8 @@ function answer(id) {
     }
     case 'owe': {
       const l = Calc.owes(O, S.customers, now), late = sum(l, c => c.lateV);
-      return l.length ? { fig: money(sum(l, c => c.v)), say: [t('ask.a.owe', { n: l.length }), late ? t('ask.a.oweL', { v: money(late) }) : ''], rows: l.slice(0, 6).map(c => ({ t: c.name, s: c.late ? t('ask.a.lateD', { n: c.lateDays }) : c.due ? t('ask.a.due', { d: short(c.due) }) : '', v: money(c.v), bad: !!c.late, at: client(c) })),
-        act: [t('ask.go.wait'), 'data-act="go-sales" data-f="pending"'], next: ['wait', 'best'] } : { say: [t('ask.a.owe0')], next: ['wait', 'best'] };
+      return l.length ? { fig: money(sum(l, c => c.v)), say: [t('ask.a.owe', { n: l.length }), late ? t('ask.a.oweL', { v: money(late) }) : ''], rows: l.slice(0, 6).map(c => ({ t: c.name, s: c.late ? t('ask.a.lateD', { n: c.lateDays }) : c.due ? t('ask.a.due', { d: short(c.due) }) : '', v: money(c.v), bad: !!c.late, at: `data-act="debt" data-k="${esc(c.key)}"` })),
+        act: [t(shop ? 'ask.go.book' : 'ask.go.bookS'), 'data-act="go" data-href="#credits"'], next: ['wait', 'best'] } : { say: [t('ask.a.owe0')], act: [t(shop ? 'ask.go.book' : 'ask.go.bookS'), 'data-act="go" data-href="#credits"'], next: ['wait', 'best'] };
     }
     case 'wait': {
       const w = Calc.waiting(O, now);
@@ -2571,7 +2692,7 @@ const dueDate = n => endOfDay(Date.now() + n * DAY);
 function customerBox(d, required) {
   const cust = d.cid && byId(S.customers, d.cid);
   return `<div class="label">${T(required ? 'inv.customer' : 'new.customer')}</div>
-    ${cust ? `<div class="row" style="border:0;padding:4px 0"><span class="avatar">${esc(initials(cust.name))}</span><span class="main"><span class="t" style="display:block">${esc(cust.name)}</span><span class="s" style="display:block">${cust.phone ? esc(fmtPhone(cust.phone)) : T('cl.noPhone')}</span></span><button class="btn ghost" data-act="cust-clear">${ic('x', 16, 2)}${T('cp.remove')}</button></div>`
+    ${cust ? `<div class="row" style="border:0;padding:4px 0">${avatar(cust.name)}<span class="main"><span class="t" style="display:block">${esc(cust.name)}</span><span class="s" style="display:block">${cust.phone ? esc(fmtPhone(cust.phone)) : T('cl.noPhone')}</span></span><button class="btn ghost" data-act="cust-clear">${ic('x', 16, 2)}${T('cp.remove')}</button></div>`
       : `<button class="btn sec block" data-act="cust-pick">${ic('user', 18)}${T(required ? 'inv.addCustomer' : 'new.addCustomer')}</button><div class="hint">${T('new.custHint')}</div>`}`;
 }
 /* step 1 = the amount (a product is optional), step 2 = the QR code (VIEWS.qr) */
@@ -2655,7 +2776,7 @@ VIEWS.new = arg => {
     <div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="d-amount" data-draft="amount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" autocomplete="off" dir="ltr" placeholder="0" value="${esc(fmtDigits(d.amount))}"><span class="cur">DZD</span></div>
     ${sel ? `<div class="amt-sel">${ic('check', 14, 2.6)}<span>${esc(itemTxt({ product_name: sel.name, unit: sel.unit, quantity: d.qty }))}</span></div>` : ''}${outErr}
   </div>
-  ${grid}
+  ${d.cid && !d.more && byId(S.customers, d.cid) ? `<div class="for-line">${ic('user', 18, 2)}<span>${T('new.for', { name: byId(S.customers, d.cid).name })}</span><button type="button" class="icon-btn" data-act="cust-clear" aria-label="${T('new.forClear')}">${ic('x', 18, 2.2)}</button></div>` : ''}${grid}
   <button type="button" class="opts-btn" data-act="more-opts" aria-expanded="${!!d.more}">${ic('edit', 20, 2)}<span class="grow">${T('get.more')}<small>${T('get.moreHint')}</small></span>${ic('chevD', 20, 2)}</button>
   ${opts}
   <div class="err" role="alert" id="d-err">${esc(d.err)}</div>
@@ -2692,14 +2813,13 @@ function qrScreen(o) {
     : esc(quick && !o.product_id ? o.product_name : itemTxt(o));
   const timer = inv ? '' : `<div class="qr-timer">${o.expires_at ? `${ic('clock', 16, 2)}<span data-cd="${esc(o.expires_at)}">${T('qr.expiresIn', { t: countdown(ts(o.expires_at) - Date.now()) })}</span>` : T('qr.noLimit')}</div>`;
   const share = quick ? '' : `<button class="btn block" data-act="wa-order" data-id="${o.id}" data-tpl="${inv ? 'invoice' : 'link'}">${ic('msg', 18, 2)}${T(inv ? 'qr.shareInv' : 'qr.share')}</button>`;
-  const act = (icon, label, attrs, hi) => `<button type="button" class="qr-act${hi ? ' hi' : ''}" ${attrs}>${ic(icon, 22, 2)}<span>${T(label)}</span></button>`;
   return `${qrTop(o)}
   ${stepBar(2)}${quick ? `<h1 class="qr-title">${T('qr.step2')}</h1>` : ''}
   <div class="qr-head"><div class="shop">${esc(S.profile.name || 'NexaPay')}</div><div class="qr-amount fig fit">${esc(money(o.amount))}</div><div class="qr-sub">${sub}</div></div>
   <div class="qr-card"><div class="qr-box">${qrSvg(url)}</div><p class="qr-scan">${ic('qr', 18, 2)}${T('qr.scanToPay')}</p></div>
   ${liveBox(o)}${timer}
   <div class="stack mt16">${share}
-    <div class="qr-acts">${act('mobile', 'cv.btn', `data-act="client-view" data-id="${o.id}"`, true)}${act('copy', 'qr.copyS', `data-act="copy" data-url="${esc(url)}"`)}${act('cash', quick ? 'qr.cashS' : 'qr.paidS', `data-act="mark-paid" data-id="${o.id}"`)}</div>
+    <div class="qr-acts">${actBtn('mobile', 'cv.btn', `data-act="client-view" data-id="${o.id}"`, true)}${actBtn('copy', 'qr.copyS', `data-act="copy" data-url="${esc(url)}"`)}${actBtn('cash', quick ? 'qr.cashS' : 'qr.paidS', `data-act="mark-paid" data-id="${o.id}"`)}</div>
     <button class="btn quiet block" data-act="cancel-order" data-id="${o.id}">${ic('ban', 18, 2)}${T(inv ? 'qr.cancelInv' : 'qr.cancel')}</button>
   </div>
   <p class="cap mt0">${T(S.demo ? 'cv.scan' : 'qr.demoNote')}</p>`;
@@ -2719,8 +2839,8 @@ function paidScreen(o, celebrate) {
     </div>
     <div class="stack paid-acts">
       <a class="btn on-dark block" href="#new" data-act="new-charge">${ic('qr', 20, 2)}${T('home.newSale')}</a>
-      ${phone ? `<button class="btn ghost-dark block" data-act="wa-order" data-id="${o.id}" data-tpl="${isShop() ? 'thanks' : 'thanksS'}">${ic('msg', 18, 2)}${T('qr.thank')}</button>` : ''}
-      <a class="btn ghost-dark block" href="#order/${o.id}">${ic('file', 18, 2)}${T('qr.view.' + o.kind)}</a>
+      <div class="acts on-green">${actBtn('sales', 'rc.btn', `data-act="receipt" data-id="${o.id}"`)}${phone ? actBtn('msg', 'qr.thankS', `data-act="wa-order" data-id="${o.id}" data-tpl="${isShop() ? 'thanks' : 'thanksS'}"`) : ''}
+        <a class="qr-act" href="#order/${o.id}">${ic('file', 22, 2)}<span>${T('qr.details')}</span></a></div>
     </div>
   </section>`;
 }
@@ -2777,7 +2897,7 @@ VIEWS.sales = () => {
   if (isShop() && counts.late) every.splice(2, 0, 'late');
   const filters = every.filter(k => k === 'all' || k === S.salesFilter || counts[k]); // no empty filters
   const days = groupByDay(filteredOrders().sort((a, b) => eventTime(b) - eventTime(a)).slice(0, 150)).map(g => `<section class="day"><div class="day-head"><h2>${esc(g.label)}</h2>${g.paid ? `<span class="fig">${T('sales.dayTotal', { a: money(g.paid) })}</span>` : ''}</div>
-    <div class="list card">${g.rows.map(orderRow).join('')}</div></section>`).join('');
+    <div class="list card">${g.rows.map(o => orderRow(o)).join('')}</div></section>`).join('');
   return `${backMore()}<div class="flex-head"><h1>${title}</h1>
     <button class="btn sec small" data-act="csv">${ic('download', 16, 2)}${T('sales.export')}</button></div>
     <div class="search mt8">${ic('search', 18)}<input class="input" id="sales-q" type="search" placeholder="${T('sales.search')}" value="${esc(S.salesQ)}" aria-label="${T('sales.search')}"></div>
@@ -2794,8 +2914,9 @@ VIEWS.order = id => {
   const steps = [`<li><b>${T(inv ? 'od.createdInv' : 'od.created')}</b><div class="when">${fDateTime(o.created_at)}</div></li>`];
   if (o.opened_at) steps.push(`<li><b>${T('od.opened')}</b><div class="when">${fDateTime(o.opened_at)}${o.open_count > 1 ? ', ' + T('od.openedN', { n: o.open_count }) : ''}</div></li>`);
   if (inv && o.status === 'pending' && isLate(o)) steps.push(`<li class="bad"><b>${T('od.dueMissed')}</b><div class="when">${fDate(o.due_at, { day: 'numeric', month: 'long' })}</div></li>`);
-  const endTxt = { paid: isVerified(o) ? 'od.paid' : 'od.paidDecl', failed: 'od.failed', expired: 'od.expired', canceled: o.canceled_by === 'merchant' ? 'od.canceledM' : 'od.canceledC' }[o.status];
-  if (endTxt) steps.push(`<li class="${o.status === 'paid' ? '' : o.status === 'failed' ? 'bad' : 'grey'}"><b>${T(endTxt, { m: methodTxt(o) })}</b><div class="when">${o.resolved_at ? fDateTime(o.resolved_at) : ''}${o.cancel_reason && o.cancel_reason !== 'merchant' ? ', ' + esc(reasonLabel(o.cancel_reason)) : ''}</div></li>`);
+  const heir = replacedBy(o);
+  const endTxt = heir ? 'cred.replaced' : { paid: isVerified(o) ? 'od.paid' : 'od.paidDecl', failed: 'od.failed', expired: 'od.expired', canceled: o.canceled_by === 'merchant' ? 'od.canceledM' : 'od.canceledC' }[o.status];
+  if (endTxt) steps.push(`<li class="${o.status === 'paid' ? '' : o.status === 'failed' ? 'bad' : 'grey'}"><b>${nobr(T(endTxt, { m: methodTxt(o), ref: heir ? heir.ref_no : '' }))}</b><div class="when">${o.resolved_at ? fDateTime(o.resolved_at) : ''}${o.cancel_reason && o.cancel_reason !== 'merchant' ? ', ' + esc(reasonLabel(o.cancel_reason)) : ''}</div></li>`);
   else steps.push(`<li class="wait"><b>${T('od.waiting')}</b>${o.expires_at ? `<div class="when" data-cd="${esc(o.expires_at)}">${T('qr.expiresIn', { t: countdown(ts(o.expires_at) - Date.now()) })}</div>` : inv ? `<div class="when">${isLate(o) ? T('od.stillPayable') : T('qr.dueOn', { d: fDate(o.due_at, { day: 'numeric', month: 'long' }) })}</div>` : ''}</li>`);
   if (o.expired_seen_at) steps.push(`<li class="grey"><b>${T('od.expiredSeen')}</b><div class="when">${fDateTime(o.expired_seen_at)}</div></li>`);
   const c = o.customer_id && byId(S.customers, o.customer_id);
@@ -2813,15 +2934,15 @@ VIEWS.order = id => {
       <button class="btn sec block" data-act="mark-paid" data-id="${o.id}">${ic('cash', 18)}${T('qr.markPaid')}</button>
       <button class="btn danger block" data-act="cancel-order" data-id="${o.id}">${T(inv ? 'qr.cancelInv' : 'qr.cancel')}</button>`;
   } else {
-    actions = `<button class="btn block" data-act="dup" data-id="${o.id}">${ic('restock', 18)}${T(inv ? 'od.duplicateInv' : o.kind === 'quick' ? 'qr.newOne.quick' : 'od.duplicate')}</button>`
+    actions = heir ? `<a class="btn block" href="#order/${heir.id}">${ic('file', 18, 2)}${esc(heir.ref_no)}</a>` : (o.status === 'paid' ? `<button class="btn block" data-act="receipt" data-id="${o.id}">${ic('sales', 18, 2)}${T('rc.send')}</button>` : '') + `<button class="btn${o.status === 'paid' ? ' sec' : ''} block" data-act="dup" data-id="${o.id}">${ic('restock', 18)}${T(inv ? 'od.duplicateInv' : o.kind === 'quick' ? 'qr.newOne.quick' : 'od.duplicate')}</button>`
       + (phone ? `<button class="btn sec block" data-act="wa-order" data-id="${o.id}" data-tpl="${o.status === 'canceled' || o.status === 'failed' ? (isShop() ? 'canceled' : 'hello') : o.status === 'expired' ? 'remind' : isShop() ? 'thanks' : 'thanksS'}">${ic('msg', 18)}${T('od.contact')}</button>` : '');
   }
   return backTo + `
-    <div class="flex-head"><h1>${esc(o.ref_no)}</h1>${stLabelO(o)}</div>
+    <div class="flex-head"><h1>${esc(o.ref_no)}</h1>${heir ? replacedSt() : stLabelO(o)}</div>
     <div class="amount-xl" style="margin-top:2px">${money(o.amount)}</div>
     ${proof}
     <div class="sheet"><dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      ${c ? `<a class="link" href="#client/${c.id}" style="display:inline-block;margin-top:10px">${T('od.openCustomer')}</a>` : ''}</div>
+      ${c ? `<a class="link" href="#client/${c.id}" style="margin:6px 0 -10px">${T('od.openCustomer')}${ic('chevR', 16, 2.2)}</a>` : ''}</div>
     <div class="sheet"><ol class="steps">${steps.join('')}</ol></div>
     <div style="display:grid;gap:10px;margin-top:16px">${actions}</div>`;
 };
@@ -2862,12 +2983,12 @@ VIEWS.clients = () => {
   const q = S.clientQ.trim().toLowerCase(), f = S.clientFilter;
   const L = all.filter(p => (f === 'all' || p.tags.includes(f)) && (!q || (p.c.name + ' ' + (p.c.phone || '') + ' ' + fmtPhone(p.c.phone)).toLowerCase().includes(q)))
     .sort((a, b) => b.spent - a.spent || b.last - a.last);
-  const rows = L.map(p => `<a class="row" href="#client/${p.c.id}"><span class="avatar">${esc(initials(p.c.name))}</span>
+  const rows = L.map(p => `<a class="row" href="#client/${p.c.id}">${avatar(p.c.name)}
     <span class="main"><span class="t" style="display:block">${esc(p.c.name)}</span><span class="s" style="display:block">${p.c.phone ? esc(fmtPhone(p.c.phone)) : T('cl.noPhone')}</span>
       ${p.tags.length ? `<span class="tags" style="margin-top:4px">${p.tags.map(tg => `<span class="tag ${tg}">${T('tag.' + tg)}</span>`).join('')}</span>` : ''}</span>
     <span class="end"><span class="amt">${money(p.spent)}</span><span class="cap">${p.owed ? T('cl.owes', { a: money(p.owed) }) : T(isShop() ? 'cl.orders' : 'cl.paidN', { n: isShop() ? p.orders.length : p.paid })}</span></span></a>`).join('');
-  return `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p>
-    <div class="search">${ic('search', 18)}<input class="input" id="clients-q" type="search" placeholder="${T('cl.search')}" value="${esc(S.clientQ)}" aria-label="${T('cl.search')}"></div>
+  return `<h1>${T('cl.title')}</h1><p class="lead">${T(isShop() ? 'cl.sub' : 'clS.sub')}</p>${bookCard()}
+    <div class="search mt12">${ic('search', 18)}<input class="input" id="clients-q" type="search" placeholder="${T('cl.search')}" value="${esc(S.clientQ)}" aria-label="${T('cl.search')}"></div>
     <div class="chips mt12" role="group">${[['all', all.length], ['loyal', cnt('loyal')], ['new', cnt('new')], isShop() ? ['risk', cnt('risk')] : ['late', cnt('late')], ['inactive', cnt('inactive')]]
       .map(([k, n]) => `<button class="chip" data-act="clients-f" data-f="${k}" aria-pressed="${f === k}">${T('cl.' + k)}<b>${n}</b></button>`).join('')}</div>
     <div class="list" id="clients-list">${rows || `<p class="cap" style="padding:16px 0">${T('cl.none')}</p>`}</div>`;
@@ -2882,26 +3003,221 @@ VIEWS.client = id => {
   else if (p.nOwed) insight = t('cd.insight.owes', { n: p.nOwed, sum: money(p.owed) });
   else if (p.tags.includes('inactive') && p.paid) insight = t('cd.insight.inactive', { n: Math.round((now - p.last) / DAY), k: p.paid });
   else if (p.tags.includes('loyal')) insight = t('cd.insight.loyal', { k: p.paid, sum: money(p.spent) });
-  const shop = isShop(), warn = p.tags.includes('risk') || p.tags.includes('late');
-  const tpl = p.nOwed ? 'remindInvoice' : p.tags.includes('risk') ? 'canceled' : p.tags.includes('inactive') ? (shop ? 'inactive' : 'inactiveS') : p.tags.includes('loyal') ? (shop ? 'thanks' : 'thanksS') : 'hello';
+  const shop = isShop(), warn = p.tags.includes('risk') || p.tags.includes('late'), debt = debtOf(c.id);
+  const tpl = p.tags.includes('risk') ? 'canceled' : p.tags.includes('inactive') ? (shop ? 'inactive' : 'inactiveS') : p.tags.includes('loyal') ? (shop ? 'thanks' : 'thanksS') : 'hello';
   return `<button class="back" data-act="go" data-href="#clients">${ic('chevL', 18)}${T('cl.title')}</button>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:4px"><span class="avatar lg">${esc(initials(c.name))}</span>
-      <div style="min-width:0"><h1 style="margin:0">${esc(c.name)}</h1><div class="muted">${c.phone ? esc(fmtPhone(c.phone)) : T('cl.noPhone')}</div></div></div>
+    <div class="who">${avatar(c.name, true)}<div class="main"><h1>${esc(c.name)}</h1><div class="muted">${c.phone ? esc(fmtPhone(c.phone)) : T('cl.noPhone')}</div></div>
+      <button type="button" class="icon-btn" data-act="cust-edit" data-id="${c.id}" aria-label="${T('cd.edit')}">${ic('edit', 20, 2)}</button></div>
     ${p.tags.length ? `<div class="tags mt12">${p.tags.map(tg => `<span class="tag ${tg}">${T('tag.' + tg)}</span>`).join('')}</div>` : ''}
+    <div class="acts">${c.phone ? actBtn('msg', 'cd.wa', `data-act="wa-cust" data-id="${c.id}" data-tpl="${tpl}"`) + `<a class="qr-act" href="tel:+${esc(c.phone)}">${ic('phone', 22, 2)}<span>${T('cd.call')}</span></a>` : ''}
+      ${actBtn('qr', 'cd.pay', `data-act="charge-cust" data-id="${c.id}"`)}${actBtn('book', shop ? 'cred.short' : 'credS.short', `data-act="credit-new" data-id="${c.id}"`)}</div>
+    ${debt ? `<section class="card debt"><div class="debt-sum"><span>${T('cred.owes')}</span><b class="fig fit">${esc(money(debt.v))}</b></div>
+      <div class="flex-head" style="margin:0 0 14px"><span class="st ${debt.late ? 'late' : 'pending'}">${ic(debt.late ? 'alert' : 'clock', 13, 2.4)}${esc(debtWhen(debt))}</span><button type="button" class="link" data-act="debt" data-k="${esc(debt.key)}">${T('cred.see')}${ic('chevR', 16, 2.2)}</button></div>${debtBtns(debt)}</section>` : ''}
     <div class="stats3">${shop ? `<div><div class="v">${nf(p.orders.length)}</div><div class="k">${T('cd.orders')}</div></div>
       <div><div class="v">${nf(p.cancels)}</div><div class="k">${T('cd.cancels')}</div></div>`
       : `<div><div class="v">${nf(p.paid)}</div><div class="k">${T('cdS.paid')}</div></div>
       <div><div class="v${p.late ? ' down' : ''}" style="font-size:16px">${money(p.owed)}</div><div class="k">${T('cdS.owed')}</div></div>`}
       <div><div class="v" style="font-size:16px">${money(p.spent)}</div><div class="k">${T(shop ? 'cd.spent' : 'cdS.spent')}</div></div></div>
-    ${insight ? `<div class="inline-alert ${warn ? 'warn' : 'info'}">${ic(warn ? 'alert' : 'bulb', 18, 2)}<span>${nobr(esc(insight))}</span></div>` : ''}
+    ${insight && !debt ? `<div class="inline-alert ${warn ? 'warn' : 'info'}">${ic(warn ? 'alert' : 'bulb', 18, 2)}<span>${nobr(esc(insight))}</span></div>` : ''}
     <div class="cap mt12">${p.orders.length ? T(shop ? 'cd.last' : 'cdS.last', { t: ago(p.last) }) + '. ' : ''}${T('cd.since', { d: fDate(p.first, { day: 'numeric', month: 'long', year: 'numeric' }) })}.</div>
-    <div style="display:grid;gap:10px;margin-top:16px">${c.phone
-      ? `<button class="btn block" data-act="wa-cust" data-id="${c.id}" data-tpl="${tpl}">${ic('msg', 18, 2)}${T('cd.whatsapp')}</button><a class="btn sec block" href="tel:+${esc(c.phone)}">${ic('phone', 18)}${T('cd.call')}</a>`
-      : `<div class="inline-alert info">${ic('info', 18, 2)}<span>${T('cd.noPhone')}</span></div>`}</div>
-    ${!c.phone ? `<p class="cap mt8">${T('cd.byName')}</p>` : ''}
+    ${c.phone ? '' : `<div class="inline-alert info">${ic('info', 18, 2)}<span>${T('cd.noPhone')} ${p.paid ? T('cd.byName') : ''}</span></div>
+      <button class="btn sec block mt12" data-act="cust-edit" data-id="${c.id}">${ic('phone', 18, 2)}${T('cd.addPhone')}</button>`}
     <div class="sheet"><div class="field mt0"><label for="c-notes">${T('cd.notes')}</label><textarea class="input" id="c-notes" maxlength="1000" placeholder="${T('cd.notesPh')}">${esc(c.notes || '')}</textarea></div>
-      <button class="btn sec small mt8" data-act="save-notes" data-id="${c.id}">${T('cd.saveNotes')}</button></div>
-    <section class="part"><h2>${T('cd.history')}</h2><div class="list">${p.orders.map(orderRow).join('')}</div></section>`;
+      <button class="btn sec small mt8" data-act="save-notes" data-id="${c.id}">${ic('check', 18, 2.2)}${T('cd.saveNotes')}</button></div>
+    ${p.orders.length ? `<section class="part"><h2>${T('cd.history')}</h2><div class="list">${p.orders.map(o => orderRow(o, 'own')).join('')}</div></section>` : ''}`;
+};
+const actBtn = (icon, label, attrs, hi) => `<button type="button" class="qr-act${hi ? ' hi' : ''}" ${attrs}>${ic(icon, 22, 2)}<span>${T(label)}</span></button>`;
+
+/* ----- credit book: who owes money and since when. A credit is an invoice not paid yet: nothing new in the database ----- */
+const debts = () => Calc.owes(S.orders, S.customers, Date.now());
+const debtOf = key => debts().find(c => c.key === key);
+const dayMon = v => fDate(v, { day: 'numeric', month: 'short' });
+const debtWhen = c => (c.late ? t('cred.late', { n: c.lateDays }) : c.due ? t('cred.due', { d: dayMon(c.due) }) : '');
+const debtBtns = c => `<div class="two-btn"><button type="button" class="btn sec small" data-act="debt-remind" data-k="${esc(c.key)}">${ic('msg', 18, 2)}${T('cred.remind')}</button><button type="button" class="btn small" data-act="debt-paid" data-k="${esc(c.key)}">${ic('check', 18, 2.4)}${T('cred.paid')}</button></div>`;
+/* a payment on part of a credit names it at the end of its note; so does the credit opened for the rest */
+const creditRef = o => (/\b(FAC-\d+)$/.exec(o.description || '') || [])[1];
+const replacedBy = o => (o.kind === 'invoice' && o.status === 'canceled' && o.canceled_by === 'merchant' ? S.orders.find(x => x.kind === 'invoice' && x.id !== o.id && creditRef(x) === o.ref_no) : null);
+function bookCard() {
+  const L = debts(), late = L.filter(c => c.late).length, sum = L.reduce((n, c) => n + c.v, 0);
+  if (!L.length && !isShop()) return '';
+  return `<a class="card teaser book" href="#credits"><span class="tile-ic ${late ? 'urgent' : 'idea'}">${ic('book', 22, 2)}</span><span class="main"><b>${T(isShop() ? 'cred.title' : 'credS.title')}</b><span>${L.length ? T('cred.sum', { n: L.length, v: money(sum) }) : T('cred.none')}</span></span>${ic('chevR', 20, 2)}</a>`;
+}
+VIEWS.credits = () => {
+  const L = debts(), shop = isShop(), all = L.reduce((n, c) => n + c.v, 0), late = L.reduce((n, c) => n + c.lateV, 0), w = v => Math.max(3, Math.round(v / all * 100));
+  const add = cls => (shop ? `<button type="button" class="btn ${cls}" data-act="credit-new">${ic('plus', 20, 2.2)}${T('cred.add')}</button>` : `<a class="btn ${cls}" href="#new/invoice" data-act="new-charge">${ic('plus', 20, 2.2)}${T('credS.add')}</a>`);
+  const done = S.orders.filter(o => o.status === 'paid' && (o.kind === 'invoice' || (o.kind === 'quick' && creditRef(o)))).sort((a, b) => ts(b.resolved_at) - ts(a.resolved_at)).slice(0, 5);
+  return `<button class="back" data-act="go" data-href="#clients">${ic('chevL', 18)}${T('cl.title')}</button><h1>${T(shop ? 'cred.title' : 'credS.title')}</h1>` + (L.length ? `<p class="lead">${T(shop ? 'cred.lead' : 'credS.lead')}</p>
+    <section class="money nums"><div class="money-k">${T('cred.total')}</div><div class="num-v fig fit">${esc(money(all))}</div>
+      <div class="split" aria-hidden="true">${late ? `<i class="l" style="flex:${w(late)}"></i>` : ''}${all > late ? `<i style="flex:${w(all - late)}"></i>` : ''}</div>
+      <div class="split-l"><span><i class="l"></i>${T('cred.lateL')} <b>${money(late)}</b></span><span><i></i>${T('cred.soonL')} <b>${money(all - late)}</b></span></div></section>
+    ${add('block mt16')}
+    ${L.map(c => `<article class="card debt"><button type="button" class="row" data-act="debt" data-k="${esc(c.key)}">${avatar(c.name)}<span class="main"><span class="t">${esc(c.name)}</span><span class="st ${c.late ? 'late' : 'pending'}">${esc(debtWhen(c))}</span></span>
+      <span class="end"><span class="amt">${money(c.v)}</span><span class="cap">${c.n > 1 ? T(shop ? 'cred.n' : 'credS.n', { n: c.n }) : T('cred.since', { d: dayMon(c.since) })}</span></span></button>${debtBtns(c)}</article>`).join('')}`
+    : `<div class="sheet">${emptyState('credit', t('cred.empty.t'), t(shop ? 'cred.empty.p' : 'credS.empty.p'), add(''))}</div>`)
+    + (done.length ? `<section class="part"><h2>${T(shop ? 'cred.done' : 'credS.done')}</h2><div class="list">${done.map(o => orderRow(o, 'dated')).join('')}</div></section>` : '');
+};
+function openDebt(key) {
+  const c = debtOf(key); if (!c) return;
+  const rows = c.list.map(o => `<a class="row" href="#order/${o.id}"><span class="main"><span class="t" style="display:block">${esc(o.product_name)}</span><span class="s" style="display:block">${T('cred.since', { d: dayMon(Calc.origin(o, S.orders).created_at) })}</span></span>
+    <span class="end"><span class="amt">${money(o.amount)}</span><span class="st ${isLate(o) ? 'late' : 'pending'}">${T(isLate(o) ? 'cred.was' : 'cred.due', { d: dayMon(o.due_at) })}</span></span></a>`).join('');
+  fitAll(openSheet(sheetHead(c.name) + `<div class="debt-sum"><span>${T('cred.owes')}</span><b class="fig fit">${esc(money(c.v))}</b></div><div class="list" style="margin-bottom:16px">${rows}</div>${debtBtns(c)}
+    ${c.id ? `<button type="button" class="btn ghost block mt8" data-act="go" data-href="#client/${c.id}">${ic('user', 18, 2)}${T('ask.go.cust')}</button>` : ''}`, { label: c.name }));
+}
+const howSeg = on => `<div class="seg ics" role="group" aria-labelledby="pb-l">${[['cash', 'cash'], ['transfer', 'bank'], ['other', 'card']].map(([k, i]) => `<button type="button" data-act="pb-how" data-m="${k}" aria-pressed="${k === on}">${ic(i, 20, 2)}${T('method.' + k)}</button>`).join('')}</div>`;
+/* money received on a credit: all of it, or only a part */
+function openPayback(key) {
+  const c = debtOf(key); if (!c) return;
+  const m = openSheet(sheetHead(t('pb.title')) + `<label class="cap" for="pb-amt" style="display:block;font-size:16px">${T('pb.sub', { name: c.name, v: money(c.v) })}</label>
+    <div class="amount-card card flat"><div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="pb-amt" data-digits data-k="${esc(key)}" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" dir="ltr" placeholder="0" value="${esc(fmtDigits(Math.round(c.v)))}"><span class="cur">DZD</span></div></div>
+    <p class="pb-say" id="pb-say" aria-live="polite"></p>
+    <div class="label mt12" id="pb-l">${T('pb.how')}</div>${howSeg('cash')}
+    <div class="err" id="pb-err" role="alert"></div>
+    <button type="button" class="btn block mt16" data-act="pb-save" data-k="${esc(key)}">${ic('check', 20, 2.4)}${T('pb.save')}</button><p class="cap mt12" style="text-align:center">${T('pb.note')}</p>`, { label: t('pb.title') });
+  fitAll(m); paybackSay();
+}
+const pbSum = () => Number($('#pb-amt').value.replace(/\D/g, ''));
+/* says what the amount typed will do, as it is typed */
+function paybackSay() {
+  const c = debtOf($('#pb-amt').dataset.k), out = $('#pb-say'); if (!c) return null;
+  const p = Calc.settle(c.list, pbSum()), min = money(100);
+  out.textContent = p.bad ? t('pb.' + p.bad, { v: p.bad === 'over' ? money(c.v) : min, r: p.part ? money(p.part.rest) : '' }) : p.rest ? t('pb.left', { v: money(p.rest) }) : t('pb.all');
+  out.className = 'pb-say' + (p.bad ? ' bad' : p.rest ? '' : ' ok');
+  return Object.assign(p, { c });
+}
+async function savePayback(btn) {
+  const p = paybackSay(), how = $('.seg.ics [aria-pressed="true"]').dataset.m, sum = pbSum();
+  if (!p || p.bad || btn.disabled) { if (p && p.bad) $('#pb-amt').focus(); return; }
+  btn.disabled = true;
+  const fail = m => { const e = $('#pb-err'); if (e) e.textContent = m; else toast(m, '', { icon: 'alert' }); btn.disabled = false; render(); };
+  for (const id of p.full) {
+    const { data, error } = await sb.rpc('mark_order_paid', { p_order_id: id, p_method: how });
+    if (error) return fail(errMsg(error));
+    upsertLocal(S.orders, data, true);
+  }
+  if (p.part) { const bad = await splitCredit(byId(S.orders, p.part.id), p.part, how); if (bad) return fail(bad); }
+  refreshProducts(); closeSheet(true); render(); haptic(); SFX.play('paid');
+  const left = debtOf(p.c.key);
+  toast(money(sum), left ? t('pb.doneL', { name: p.c.name, v: money(left.v) }) : t('pb.done0', { name: p.c.name }), { icon: 'check' });
+}
+/* An amount cannot change once written, so a part payment is four steps: a new credit for the rest, the old one closed,
+   the part received, marked as paid. Returns a message when something went wrong. */
+async function splitCredit(o, { paid, rest }, how) {
+  const own = String(o.description || '').replace(/(^| · )[^·]*\bFAC-\d+$/, '').slice(0, 150), note = k => (own ? own + ' · ' : '') + t(k, { ref: o.ref_no });
+  const same = { product_name: o.product_name, customer_id: o.customer_id, customer_name: o.customer_name, customer_phone: o.customer_phone };
+  const add = async row => { const r = await sb.from('orders').insert(Object.assign({}, same, row)).select().single(); if (r.data) upsertLocal(S.orders, r.data, true); return r; };
+  const close = async id => { const r = await sb.from('orders').update({ status: 'canceled', canceled_by: 'merchant', cancel_reason: 'merchant' }).eq('id', id).eq('status', 'pending').select(); if (r.data && r.data[0]) upsertLocal(S.orders, r.data[0], true); return r; };
+  const next = await add({ kind: 'invoice', product_id: null, unit: null, quantity: 1, amount: rest, due_at: o.due_at, description: note('cred.rest') });
+  if (next.error) return errMsg(next.error);
+  const old = await close(o.id);
+  if (old.error || !old.data || !old.data[0]) { await close(next.data.id); return old.error ? errMsg(old.error) : t('cred.changed'); } // paid or canceled meanwhile: nothing changes
+  const part = { kind: 'quick', product_id: o.product_id, unit: o.unit, quantity: o.quantity, amount: paid, ttl_minutes: 30, description: note('cred.part') };
+  let got = await add(part);
+  if (got.error && part.product_id) got = await add(Object.assign(part, { product_id: null }));
+  const end = got.error ? got : await sb.rpc('mark_order_paid', { p_order_id: got.data.id, p_method: how });
+  if (end.error) return t('pb.half', { v: money(paid) });
+  upsertLocal(S.orders, end.data, true);
+  return '';
+}
+/* a new credit: who, how much, until when */
+const CRED_DUE = [7, 15, 30, 'eom'];
+const credDue = k => (k === 'eom' ? endOfDay(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getTime()) : dueDate(k));
+const credBy = k => T('cred.by', { d: fDate(credDue(k), { weekday: 'long', day: 'numeric', month: 'long' }) });
+function newCredit(id) {
+  if (!isShop()) { S.draft = Object.assign(freshDraft('invoice'), { cid: id || null }); closeSheet(true); location.hash = '#new/invoice'; render(); return; }
+  if (id) openCredit(id); else openCustomerPicker(openCredit, { title: t('cred.who') });
+}
+function openCredit(cid) {
+  const c = byId(S.customers, cid); if (!c) return;
+  const d = debtOf(c.id);
+  fitAll(openSheet(sheetHead(t('cred.add')) + `<div class="row" style="border:0;padding:0 0 10px">${avatar(c.name)}<span class="main"><span class="t" style="display:block">${esc(c.name)}</span>${d ? `<span class="s" style="display:block${d.late ? ';color:var(--bad)' : ''}">${T(d.late ? 'cred.alreadyL' : 'cred.already', { v: money(d.v) })}</span>` : ''}</span></div>
+    <label class="label" for="cr-amt">${T('cred.how')}</label>
+    <div class="amount-card card flat" style="margin-top:6px"><div class="amt-row" dir="ltr"><input class="amount-in fig fit" data-min="28" id="cr-amt" data-digits type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" dir="ltr" placeholder="0" autofocus><span class="cur">DZD</span></div></div>
+    <div class="field"><label for="cr-what">${T('cred.what')}</label><input class="input" id="cr-what" maxlength="120" autocomplete="off" placeholder="${T('cred.whatPh')}"></div>
+    <div class="field"><div class="label" id="cr-l">${T('cred.when')}</div><div class="seg even" role="group" aria-labelledby="cr-l">${CRED_DUE.map(k => `<button type="button" data-act="cr-due" data-n="${k}" aria-pressed="${k === 30}">${T(k === 'eom' ? 'cred.eom' : 'inv.dueN', { n: k })}</button>`).join('')}</div>
+      <div class="hint" id="cr-by">${credBy(30)}</div></div>
+    <div class="err" id="cr-err" role="alert"></div>
+    <button type="button" class="btn block mt12" data-act="cr-save" data-id="${c.id}">${ic('check', 20, 2.4)}${T('cred.save')}</button>`, { label: t('cred.add') }));
+}
+async function saveCredit(btn) {
+  const c = byId(S.customers, btn.dataset.id), amount = Number($('#cr-amt').value.replace(/\D/g, '')), err = $('#cr-err'), pick = $('[data-act="cr-due"][aria-pressed="true"]').dataset.n;
+  err.textContent = '';
+  if (!(amount >= 100)) { err.textContent = t('new.err.amount'); $('#cr-amt').focus(); return; }
+  if (amount > MAX_AMOUNT) { err.textContent = t('err.max', { a: money(MAX_AMOUNT) }); return; }
+  if (btn.disabled) return;
+  btn.disabled = true;
+  const { data, error } = await sb.from('orders').insert({ kind: 'invoice', product_id: null, product_name: $('#cr-what').value.trim() || t('cred.item'), quantity: 1, amount, due_at: credDue(pick === 'eom' ? pick : Number(pick)).toISOString(),
+    customer_id: c.id, customer_name: c.name, customer_phone: c.phone }).select().single();
+  btn.disabled = false;
+  if (error) { err.textContent = errMsg(error); return; }
+  upsertLocal(S.orders, data, true); render(); haptic(); SFX.play('pop');
+  const d = debtOf(c.id);
+  openSheet(`<div class="noted" role="status"><div class="done-ic">${ic('check', 30, 2.4)}</div><h2>${T('cred.noted')}</h2><p>${T('cred.now', { name: c.name, v: money(d ? d.v : amount) })}</p></div>
+    <div class="stack mt16"><button type="button" class="btn block" data-act="wa-order" data-id="${data.id}" data-tpl="credit">${ic('msg', 18, 2)}${T('cred.send')}</button>
+    <button type="button" class="btn sec block" data-act="close-sheet">${ic('check', 18, 2)}${T('common.done')}</button></div>`, { label: t('cred.noted') });
+}
+/* a customer's name and number can be corrected, or the customer removed */
+function openCustomerForm(id) {
+  const c = byId(S.customers, id); if (!c) return;
+  const m = openSheet(sheetHead(t('cd.edit')) + `<div class="field"><label for="cf-name">${T('cp.name')}</label><input class="input" id="cf-name" maxlength="80" autocomplete="off" value="${esc(c.name)}"></div>
+    <div class="field"><label for="cf-phone">${T('cp.phone')}</label><input class="input" id="cf-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="0550 12 34 56" value="${esc(c.phone ? fmtPhone(c.phone) : '')}"></div>
+    <div class="err" id="cf-err" role="alert"></div>
+    <button type="button" class="btn block mt12" id="cf-save">${ic('check', 20, 2.4)}${T('cd.save')}</button>
+    <button type="button" class="btn danger block mt8" id="cf-del">${ic('trash', 18)}${T('cd.del')}</button>`, { label: t('cd.edit') });
+  const err = $('#cf-err', m);
+  $('#cf-save', m).addEventListener('click', async () => {
+    const name = $('#cf-name').value.trim(), raw = $('#cf-phone').value.trim(), phone = raw ? normPhone(raw) : null;
+    if (name.length < 2) { err.textContent = t('cp.err.name'); return; }
+    if (raw && !phone) { err.textContent = t('cp.err.phone'); return; }
+    if (phone && S.customers.some(x => x.id !== c.id && x.phone === phone)) { err.textContent = t('cp.err.dup'); return; }
+    const { data, error } = await sb.from('customers').update({ name, phone }).eq('id', c.id).select().single();
+    if (error) { err.textContent = errMsg(error); return; }
+    upsertLocal(S.customers, data); closeSheet(true); render(); toast(t('cd.saved'), name, { icon: 'check' });
+  });
+  $('#cf-del', m).addEventListener('click', () => {
+    if (debtOf(c.id)) { err.textContent = t('cd.delOwes'); return; }
+    confirmSheet(t('cd.delConfirm', { name: c.name }), t('cd.delYes'), async () => {
+      const { error } = await sb.from('customers').delete().eq('id', c.id);
+      if (error) return toast(errMsg(error), '', { icon: 'alert' });
+      S.customers = S.customers.filter(x => x.id !== c.id); S.orders.forEach(o => { if (o.customer_id === c.id) o.customer_id = null; });
+      location.hash = '#clients'; render(); toast(t('cd.deleted'), c.name, { icon: 'trash' });
+    }, true);
+  });
+}
+
+/* ----- receipts: a picture to share or keep; every receipt says it is a demonstration ----- */
+function receiptData(o) {
+  const ref = creditRef(o), rest = o.kind === 'quick' && ref && S.orders.find(x => x.kind === 'invoice' && x.id !== o.id && creditRef(x) === ref), who = custName(o);
+  return { rtl: LANGS[LANG].dir === 'rtl', kind: t('rc.kind'), stamp: t('rc.stamp'), note: t('rc.note'), title: t(isVerified(o) ? 'rc.paid' : 'rc.decl'), amount: money(o.amount),
+    rows: [[t('rc.shop'), S.profile.name || 'NexaPay'], [t(isShop() ? 'od.product' : 'od.service'), itemTxt(o)], [t('rc.ref'), o.ref_no], [t('rc.date'), fDateTime(o.resolved_at || o.created_at)],
+      who ? [t('rc.by'), who] : null, [t('od.method'), methodTxt(o)], rest ? [t('rc.left'), money(rest.amount)] : null].filter(Boolean) };
+}
+async function openReceipt(id) {
+  const o = byId(S.orders, id); if (!o || o.status !== 'paid') return;
+  let url = '';
+  const m = openSheet(sheetHead(t('rc.title')) + `<div class="rc-pic" aria-busy="true"><div class="spinner dark"></div></div><div class="err" role="alert"></div><div class="stack mt12"></div>`, { label: t('rc.title') });
+  const fail = () => { $('.rc-pic', m).hidden = true; $('.err', m).textContent = t('rc.fail'); }, name = 'nexapay-demo-' + o.ref_no + '.png';
+  let blob;
+  try { await loadScript('receipt.js'); blob = await NexaReceipt.draw(receiptData(o)); } catch (_) { if (m.isConnected) fail(); return; }
+  if (!m.isConnected) return;
+  url = URL.createObjectURL(blob);
+  const img = new Image(); img.alt = t('rc.alt', { ref: o.ref_no, a: money(o.amount) }); img.onload = () => URL.revokeObjectURL(url); img.src = url;
+  $('.rc-pic', m).replaceChildren(img); $('.rc-pic', m).removeAttribute('aria-busy');
+  const box = $('.stack', m), can = NexaReceipt.canShare(), keep = () => { NexaReceipt.save(blob, name); toast(t('rc.saved'), name, { icon: 'download' }); };
+  box.innerHTML = (can ? `<button type="button" class="btn block" id="rc-share">${ic('share', 20, 2)}${T('rc.share')}</button>` : '') + `<button type="button" class="btn${can ? ' sec' : ''} block" id="rc-save">${ic('download', 20, 2)}${T('rc.save')}</button>`;
+  if (can) $('#rc-share', m).addEventListener('click', async () => { if (await NexaReceipt.share(blob, name, t('rc.kind') + ' · ' + (S.profile.name || 'NexaPay')) === 'failed') keep(); });
+  $('#rc-save', m).addEventListener('click', keep);
+}
+
+/* ----- help: short answers, each with the button that does it ----- */
+VIEWS.help = () => {
+  const go = (href, k) => `<a class="btn sec small" href="${href}"${href === '#new' ? ' data-act="new-charge"' : ''}>${ic('chevR', 18, 2.2)}${T(k)}</a>`, p = k => `<p>${T(k)}</p>`;
+  const qa = (icon, k, a) => `<details class="qa"><summary><span class="tile-ic idea">${ic(icon, 20, 2)}</span><span class="q">${T('help.' + k + '.q')}</span>${ic('chevD', 20, 2)}</summary><div class="a">${a}</div></details>`;
+  return backMore() + `<h1>${T('more.help')}</h1><p class="lead">${T('help.lead')}</p><div class="sheet">
+    ${qa('qr', 'pay', `<ol><li>${T('help.pay.1')}</li><li>${T('help.pay.2')}</li><li>${T('help.pay.3')}</li></ol>${go('#new', 'help.try')}`)}
+    ${qa('cash', 'cash', p('help.cash.a'))}${qa('send', 'link', p('help.link.a'))}
+    ${qa('book', 'credit', p('help.credit.a') + go('#credits', isShop() ? 'help.credit.go' : 'more.unpaid'))}
+    ${qa('shield', 'proof', p('help.proof.a'))}${qa('info', 'real', p('help.real.a'))}${qa('user', 'data', p(S.demo ? 'help.data.demo' : 'help.data.a'))}
+    ${qa('mobile', 'app', installSheet())}</div>`;
 };
 
 /* ----- profile ----- */
@@ -3659,7 +3975,11 @@ function duplicate(id) {
 }
 
 /* ----- WhatsApp ----- */
-function waMessage(tpl, o, c) {
+function waMessage(tpl, o, c, debt) {
+  if (tpl === 'remindCredit' && debt) {
+    const l = debt.list.map(x => t(isLate(x) ? 'wa.lineWas' : 'wa.lineIs', { amount: money(x.amount), d: fDate(x.due_at, { day: 'numeric', month: 'long' }), link: payURL(x) }));
+    return t('wa.remindCredit', { name: ' ' + debt.name.split(' ')[0], shop: S.profile.name || 'NexaPay', total: money(debt.v), lines: l.map(x => (l.length > 1 ? '• ' : '') + x).join('\n') });
+  }
   const name = c ? ' ' + c.name.split(' ')[0] : o && o.customer_name ? ' ' + o.customer_name.split(' ')[0] : '';
   const due = o && o.due_at ? fDate(o.due_at, { day: 'numeric', month: 'long' }) : '';
   const v = { name, shop: S.profile.name || 'NexaPay', product: o ? itemTxt(o) : '', amount: o ? money(o.amount) : '', ref: o ? o.ref_no : '', link: o ? payURL(o) : '',
@@ -3667,27 +3987,28 @@ function waMessage(tpl, o, c) {
     dueTxt: o && o.due_at ? t(isLate(o) ? 'wa.dueWas' : 'wa.dueIs', { d: due }) : '' };
   return t('wa.' + tpl, v).replace(/^(Bonjour|Hello) ,/, '$1,');
 }
-function openWhatsApp({ tpl, order, customer }) {
-  const phone = (customer && customer.phone) || (order && order.customer_phone) || null;
+function openWhatsApp({ tpl, order, customer, debt }) {
+  if (!debt && customer) debt = debtOf(customer.id);
+  const phone = (customer && customer.phone) || (order && order.customer_phone) || (debt && debt.phone) || null;
   const shop = isShop(), mine = customer ? S.orders.filter(o => o.customer_id === customer.id) : [];
   const owed = mine.filter(o => o.kind === 'invoice' && o.status === 'pending').sort((a, b) => ts(a.due_at) - ts(b.due_at));
-  let tpls = order ? (order.status === 'pending' ? (order.kind === 'invoice' ? ['invoice', 'remindInvoice'] : ['link', 'remind'])
+  let tpls = tpl === 'remindCredit' ? ['remindCredit', 'hello'] : tpl === 'credit' ? ['credit'] : order ? (order.status === 'pending' ? (order.kind === 'invoice' ? ['invoice', 'remindInvoice'] : ['link', 'remind'])
     : shop ? ['canceled', 'remind', 'thanks', 'hello'] : ['thanksS', 'hello'])
-    : shop ? ['hello', 'thanks', 'inactive', 'canceled'] : (owed.length ? ['remindInvoice'] : []).concat(['hello', 'thanksS', 'inactiveS']);
+    : (debt ? ['remindCredit'] : []).concat(shop ? ['hello', 'thanks', 'inactive', 'canceled'] : ['hello', 'thanksS', 'inactiveS']);
   tpls = [tpl].concat(tpls.filter(k => k !== tpl));
   const ctxFor = k => order || (k === 'remindInvoice' ? owed[0] : k === 'canceled' ? mine.find(o => o.status === 'canceled' || o.status === 'failed') : mine[0]) || mine[0] || null;
-  const who = customer ? customer.name : order && order.customer_name ? order.customer_name : '';
+  const who = customer ? customer.name : debt ? debt.name : order && order.customer_name ? order.customer_name : '';
   const m = openSheet(sheetHead(t('wa.title')) + `
     <p class="cap" style="margin-top:0">${phone ? T('wa.to', { who: (who ? who + ', ' : '') + fmtPhone(phone) }) : T('wa.noPhone')}</p>
     <div class="label">${T('wa.tpl')}</div>
     <div class="chips" style="margin-top:0">${tpls.map(k => `<button class="chip" data-tpl-pick="${k}" aria-pressed="${k === tpl}">${T('wa.tpl.' + k)}</button>`).join('')}</div>
-    <div class="field"><textarea class="input" id="wa-text" rows="6">${esc(waMessage(tpl, ctxFor(tpl), customer))}</textarea></div>
+    <div class="field"><textarea class="input" id="wa-text" rows="6">${esc(waMessage(tpl, ctxFor(tpl), customer, debt))}</textarea></div>
     <p class="cap">${T('wa.hint')}</p>
     <button class="btn block mt8" id="wa-go">${ic('msg', 18, 2)}${T('wa.open')}</button>`, { label: t('wa.title') });
   m.querySelectorAll('[data-tpl-pick]').forEach(b => b.addEventListener('click', () => {
     m.querySelectorAll('[data-tpl-pick]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     const k = b.getAttribute('data-tpl-pick');
-    $('#wa-text').value = waMessage(k, ctxFor(k), customer);
+    $('#wa-text').value = waMessage(k, ctxFor(k), customer, debt);
   }));
   $('#wa-go').addEventListener('click', () => {
     const text = encodeURIComponent($('#wa-text').value);
@@ -3714,9 +4035,11 @@ VIEWS.more = () => {
     <span class="edit">${ic('edit', 18, 2)}${T('more.edit')}</span></a>
   <nav class="tiles" aria-label="${T('nav.more')}">
     ${tile('#sales', 'sales', 'idea', T('more.history'), T('more.historyS'))}
+    ${tile('#credits', 'book', debts().some(c => c.late) ? 'urgent' : 'idea', T(isShop() ? 'more.credits' : 'more.unpaid'), T(isShop() ? 'more.creditsS' : 'more.unpaidS'))}
     ${tile('notifs', 'bell', unread ? 'urgent' : 'idea', T('more.notifs'), T('more.notifsS'), unread ? (unread > 99 ? '99+' : String(unread)) : '')}
     ${tile('wa-tool', 'msg', 'good', T('more.wa'), T('more.waS'))}
     ${tile('#income', 'bank', 'idea', T('inc.title'), T('more.incS'))}
+    ${tile('#help', 'help', 'idea', T('more.help'), T('more.helpS'))}
   </nav>
   <section class="sheet settings" aria-labelledby="set-t"><h2 id="set-t">${T('set.title')}</h2>
     <div class="set-row"><div class="label" id="th-l">${T('set.theme')}</div>
@@ -3741,7 +4064,7 @@ function openWaTool() {
 function openCustomerPicker(onPick, opts = {}) {
   const listHtml = q => {
     const L = S.customers.filter(c => !q || (c.name + ' ' + (c.phone || '') + ' ' + fmtPhone(c.phone)).toLowerCase().includes(q.toLowerCase())).slice(0, 30);
-    return L.length ? L.map(c => `<button class="row" data-cpick="${c.id}"><span class="avatar">${esc(initials(c.name))}</span><span class="main"><span class="t" style="display:block">${esc(c.name)}</span><span class="s" style="display:block">${c.phone ? esc(fmtPhone(c.phone)) : T('cl.noPhone')}</span></span></button>`).join('')
+    return L.length ? L.map(c => `<button class="row" data-cpick="${c.id}">${avatar(c.name)}<span class="main"><span class="t" style="display:block">${esc(c.name)}</span><span class="s" style="display:block">${c.phone ? esc(fmtPhone(c.phone)) : T('cl.noPhone')}</span></span></button>`).join('')
       : `<p class="cap">${T('cp.none')}</p>`;
   };
   const m = openSheet(sheetHead(opts.title || t('cp.title')) + `
@@ -4302,7 +4625,7 @@ function route() { const h = (location.hash || '#home').slice(1); const [name, a
 const TABS = () => [['home', 'home', 'nav.home'], ['clients', 'users', 'nav.clients'], ['new', 'qr', 'nav.new'],
   isShop() ? ['stock', 'box', 'nav.products'] : ['catalog', S.profile.type === 'digital' ? 'layers' : 'briefcase', catLabel()],
   ['analysis', 'chart', 'nav.numbers']];
-const TAB_OF = { home: 'home', clients: 'clients', client: 'clients', new: 'new', qr: 'new', stock: 'stock', catalog: 'catalog', analysis: 'analysis' };
+const TAB_OF = { home: 'home', clients: 'clients', client: 'clients', credits: 'clients', new: 'new', qr: 'new', stock: 'stock', catalog: 'catalog', analysis: 'analysis' };
 
 function paintHeader() {
   const unread = S.notifs.filter(n => !n.read_at).length;
@@ -4472,6 +4795,17 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'wa-order': { const o = byId(S.orders, id); if (o) openWhatsApp({ tpl: el.getAttribute('data-tpl'), order: o, customer: o.customer_id && byId(S.customers, o.customer_id) }); break; }
+    case 'debt': openDebt(el.getAttribute('data-k')); break;
+    case 'debt-paid': openPayback(el.getAttribute('data-k')); break;
+    case 'debt-remind': { const c = debtOf(el.getAttribute('data-k')); if (c) openWhatsApp({ tpl: 'remindCredit', customer: c.id && byId(S.customers, c.id), debt: c }); break; }
+    case 'pb-how': $$('.seg.ics button').forEach(x => x.setAttribute('aria-pressed', String(x === el))); break;
+    case 'pb-save': savePayback(el); break;
+    case 'credit-new': newCredit(id); break;
+    case 'cr-due': $$('[data-act="cr-due"]').forEach(x => x.setAttribute('aria-pressed', String(x === el))); $('#cr-by').innerHTML = credBy(el.dataset.n === 'eom' ? 'eom' : Number(el.dataset.n)); break;
+    case 'cr-save': saveCredit(el); break;
+    case 'cust-edit': openCustomerForm(id); break;
+    case 'charge-cust': S.draft = Object.assign(freshDraft('quick'), { cid: id }); location.hash = '#new'; break;
+    case 'receipt': openReceipt(id); break;
     case 'wa-cust': { const c = byId(S.customers, id); if (c) openWhatsApp({ tpl: el.getAttribute('data-tpl'), customer: c }); break; }
     case 'cancel-order': cancelOrder(id); break;
     case 'dup': duplicate(id); break;
@@ -4560,6 +4894,7 @@ document.addEventListener('input', e => {
   if (e.target.hasAttribute('data-digits')) { // an amount typed in a sheet
     e.target.value = fmtDigits(e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_DIGITS));
     fitFigure(e.target, 28);
+    if (e.target.id === 'pb-amt') paybackSay();
     return;
   }
   if (e.target.id === 'sales-q' || e.target.id === 'clients-q') {

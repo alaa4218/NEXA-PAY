@@ -16,10 +16,10 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'new:fr', 'services:en', 'admin:fr', 'demo:fr'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
+const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'new:fr', 'services:en', 'admin:fr', 'demo:fr'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
 
 async function run({ scenario, lang }) {
-  const db = makeDb(['admin', 'look', 'numbers'].includes(scenario) ? 'shop' : scenario);
+  const db = makeDb(['admin', 'look', 'numbers', 'credit'].includes(scenario) ? 'shop' : scenario);
   const browser = await chromium.launch();
   const noVibrate = scenario === 'shop' && lang === 'en';
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: lang === 'en' ? 'en-GB' : 'fr-FR',
@@ -35,7 +35,7 @@ async function run({ scenario, lang }) {
   const errors = [];
   const watch = (page, name) => {
     page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${name} ${m.type()}] ${m.text()}`); });
-    page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message}`));
+    page.on('pageerror', e => errors.push(`[${name} pageerror] ${e.message} ${(e.stack || '').split('\n').slice(1, 4).map(x => x.trim()).join(' < ')}`));
   };
   const { pushRealtime, realtimeJoins, resetJoins, hub } = await attachMocks(ctx, db);
 
@@ -175,7 +175,7 @@ async function run({ scenario, lang }) {
       await page.evaluate(t => localStorage.setItem('nx_theme', t), theme);
       const pend = db.orders.find(o => o.status === 'pending'), cli = db.customers[0], any = db.orders[0];
       const screens = [['home', '#home'], ['getpaid', '#new'], ['history', '#sales'], ['order', '#order/' + any.id], ['clients', '#clients'], ['client', '#client/' + cli.id],
-        ['stock', '#stock'], ['analysis', '#analysis'], ['charts', '#analysis/charts'], ['more', '#more'], ['income', '#income'], ['profile', '#profile']].concat(pend ? [['qr', '#qr/' + pend.id]] : []);
+        ['stock', '#stock'], ['analysis', '#analysis'], ['charts', '#analysis/charts'], ['credits', '#credits'], ['help', '#help'], ['more', '#more'], ['income', '#income'], ['profile', '#profile']].concat(pend ? [['qr', '#qr/' + pend.id]] : []);
       let first = true;
       for (const [name, hash] of screens) {
         await page.evaluate(h => { location.hash = h; }, hash);
@@ -297,6 +297,123 @@ async function run({ scenario, lang }) {
     await page.click(`[data-act="${shop ? 'period' : 'periodS'}"][data-d="90"]`);
     await check('charts: another period', async () => { await page.waitForSelector(`[data-d="90"][aria-pressed="true"]`); await digitsAre('.kpis .kpi .v', digits(add(paid.filter(o => paidAt(o) >= Date.now() - 90 * 864e5)))); });
     await page.click('[data-href="#analysis"]'); await page.waitForSelector('.nums');
+  };
+
+  // Credit book: who owes what, a payment in parts, a new credit, reminders, receipts, the customer's card. Every write is checked in the data.
+  const creditBody = async () => {
+    const FR = lang === 'fr', digits = v => String(v).replace(/\D/g, ''), add = l => l.reduce((n, o) => n + Number(o.amount), 0), day = 864e5;
+    const open = () => db.orders.filter(o => o.kind === 'invoice' && o.status === 'pending'), last = kind => db.orders.filter(o => o.kind === kind).sort((a, b) => b.seq - a.seq)[0];
+    const looks = async () => {
+      const bad = (await lowContrast()).concat(await lowContrast(page, '.modal *'), await smallTargets(), await iconless()); if (bad.length) throw new Error(bad.join(' | '));
+      await noOverflow(); await hiddenScroll();
+    };
+    const shut = async () => { await page.click('.modal [data-act="close-sheet"]'); await page.waitForSelector('#overlay', { state: 'detached' }); };
+    const [karim, nadia] = db.customers, oil = db.products[0], late = open()[0];
+    // a second credit, on a product whose stock is followed
+    const own = Object.assign({}, late, { id: crypto.randomUUID(), seq: late.seq + 50, ref_no: 'FAC-0077', code: crypto.randomBytes(16).toString('hex'), product_id: oil.id, product_name: oil.name, unit: 'item', quantity: 2, amount: 2400,
+      due_at: new Date(Date.now() + 5 * day).toISOString(), created_at: new Date(Date.now() - 3 * day).toISOString(), stock_reserved: true });
+    db.orders.push(own); oil.reserved += 2; await page.reload(); await page.waitForSelector('.money');
+    const stock0 = oil.stock, sold0 = oil.sold, held0 = oil.reserved;
+
+    await go('#tabs a[href="#clients"]', '#clients');
+    await check('credit: the total is on the customers page', async () => { await expectText('.teaser.book', /8.?400/); });
+    await page.click('.teaser.book'); await page.waitForFunction(() => location.hash === '#credits');
+    await check('credit book: total, late part, one card per person', async () => {
+      await digitsAre('.nums .num-v', '8400'); await expectText('.split-l', /6.?000[\s\S]*2.?400/); if (await page.locator('article.debt').count() !== 1) throw new Error('cards');
+      await expectText('article.debt', FR ? /En retard de 2 jours/ : /2 days late/);
+    });
+    await check('credit book: readable, targets, icons, nothing cut', looks); await shot('book');
+    await page.click('article.debt .row'); await page.waitForSelector('.modal .list .row');
+    await check('credit: each debt with its date', async () => { if (await page.locator('.modal .list .row').count() !== 2) throw new Error('rows'); await digitsAre('.modal .debt-sum b', '8400'); });
+    await check('credit sheet: readable, targets, icons', looks);
+    // reminder
+    await page.click('.modal [data-act="debt-remind"]');
+    await check('reminder: the total and one link per debt', async () => {
+      const v = await page.inputValue('#wa-text'); if (!/8.?400/.test(v) || (v.match(/pay\.html\?c=/g) || []).length !== 2 || !v.includes(late.code) || !v.includes(own.code) || !v.includes('Karim')) throw new Error(v);
+    });
+    await shut();
+    // money received: what cannot be written down is said before the tap
+    await page.click('article.debt [data-act="debt-paid"]'); await page.waitForSelector('#pb-amt');
+    await check('payment: the whole debt is proposed', async () => { if (digits(await page.inputValue('#pb-amt')) !== '8400') throw new Error(await page.inputValue('#pb-amt')); await expectText('#pb-say', FR ? /Tout est réglé/ : /All paid/); });
+    await check('payment: too much, nothing, or crumbs are refused in plain words', async () => {
+      for (const [v, re] of [['9000', FR ? /plus que/ : /more than/], ['', FR ? /Entrez/ : /Enter/], ['6050', /100/], ['8350', /50/]]) {
+        await page.fill('#pb-amt', v); await expectText('#pb-say.bad', re); await page.click('[data-act="pb-save"]');
+      }
+      if (open().length !== 2) throw new Error('something was written');
+    });
+    await page.fill('#pb-amt', '7000'); await page.click('[data-act="pb-how"][data-m="transfer"]');
+    await check('payment: says what will be left', async () => { await expectText('#pb-say', /1.?400/); });
+    await check('payment sheet: readable, targets, icons', looks); await shot('payback');
+    await page.click('[data-act="pb-save"]'); await page.waitForSelector('#overlay', { state: 'detached' });
+    await check('payment in part: oldest debt closed, the rest reopened with its due date', async () => {
+      const rest = open(), part = last('quick');
+      if (late.status !== 'paid' || late.method !== 'transfer' || own.status !== 'canceled' || own.canceled_by !== 'merchant') throw new Error('old ones: ' + late.status + ' ' + own.status);
+      if (rest.length !== 1 || Number(rest[0].amount) !== 1400 || rest[0].due_at !== own.due_at || !/FAC-0077$/.test(rest[0].description) || rest[0].customer_id !== karim.id) throw new Error('rest ' + JSON.stringify(rest));
+      if (Number(part.amount) !== 1000 || part.status !== 'paid' || part.method !== 'transfer' || part.customer_id !== karim.id || !/FAC-0077$/.test(part.description)) throw new Error('part ' + JSON.stringify(part));
+      if (oil.stock !== stock0 || oil.sold !== sold0 + 2 || oil.reserved !== held0 - 2) throw new Error(`stock ${oil.stock}/${stock0} sold ${oil.sold}/${sold0} held ${oil.reserved}/${held0}`);
+    });
+    await check('payment in part: the book and the message say what is left', async () => { await digitsAre('.nums .num-v', '1400'); await expectText('.toast', /1.?400/); });
+    await check('payment in part: the receipt shows the rest', async () => {
+      await page.click('.list a.row:has-text("1")'); await page.click('[data-act="receipt"]'); await page.waitForSelector('.rc-pic img');
+      const w = await page.evaluate(() => document.querySelector('.rc-pic img').naturalWidth); if (w !== 1080) throw new Error('picture ' + w);
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#rc-save')]); if (!/^nexapay-demo-[A-Z]+-\d+\.png$/.test(dl.suggestedFilename())) throw new Error(dl.suggestedFilename());
+    });
+    await check('receipt sheet: readable, targets, icons', looks); await shot('receipt'); await shut();
+    await check('the old invoice says it was replaced, and leads to the new one', async () => {
+      await page.evaluate(id => { location.hash = '#order/' + id; }, own.id); await expectText('.flex-head .st', FR ? /Remplacée/ : /Replaced/);
+      await page.click(`#view a.btn[href="#order/${open()[0].id}"]`); await page.waitForFunction(r => document.querySelector('#view h1').textContent === r, open()[0].ref_no, { timeout: 3000 });
+    });
+    // a new credit for someone not in the list yet
+    await go('#more-btn', '#more'); await page.click('.tile[href="#credits"]'); await page.click('[data-act="credit-new"]');
+    await page.fill('#cp-name', 'Samia Ould'); await page.fill('#cp-phone', '0550 98 76 54'); await page.click('#cp-add'); await page.waitForSelector('#cr-amt');
+    await check('new credit: an amount is needed', async () => { await page.click('[data-act="cr-save"]'); await expectText('#cr-err', /100/); });
+    await page.fill('#cr-amt', '3200'); await page.fill('#cr-what', 'Courses'); await page.click('[data-act="cr-due"][data-n="eom"]');
+    await check('new credit sheet: readable, targets, icons', looks); await shot('new-credit');
+    await page.click('[data-act="cr-save"]'); await page.waitForSelector('.noted');
+    await check('new credit: written with its customer and the last day of the month', async () => {
+      const o = last('invoice'), d = new Date(o.due_at), eom = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
+      if (Number(o.amount) !== 3200 || o.product_name !== 'Courses' || o.customer_phone !== '213550987654' || d.toDateString() !== eom.toDateString()) throw new Error(JSON.stringify(o)); await expectText('.noted', /3.?200/);
+    });
+    await page.click('[data-tpl="credit"]');
+    await check('new credit: the WhatsApp note has the amount and the link', async () => { const v = await page.inputValue('#wa-text'); if (!/3.?200/.test(v) || !v.includes(last('invoice').code) || !/Samia/.test(v)) throw new Error(v); });
+    await shut(); await check('credit book: the new total', async () => { await digitsAre('.nums .num-v', '4600'); });
+    // the customer's card
+    await page.evaluate(id => { location.hash = '#client/' + id; }, karim.id); await page.waitForSelector('.acts');
+    await check('customer: four quick actions, the debt, history without repeating the name', async () => {
+      if (await page.locator('.acts .qr-act').count() !== 4) throw new Error('actions'); await digitsAre('.debt .debt-sum b', '1400');
+      const names = await page.$$eval('.part .row .t', l => l.map(x => x.textContent)); if (!names.length || names.some(n => /Karim/.test(n))) throw new Error(names.join());
+    });
+    await check('customer: readable, targets, icons, nothing cut', looks); await shot('customer');
+    await page.click('.acts [data-act="charge-cust"]'); await check('customer: getting paid keeps the name', async () => { await expectText('.for-line', /Karim Benali/); });
+    await page.fill('#d-amount', '900'); await page.click('[data-act="create"]'); await page.waitForSelector('.qr-box');
+    await check('customer: the payment is theirs', async () => { const o = last('quick'); if (o.customer_id !== karim.id || Number(o.amount) !== 900) throw new Error(JSON.stringify(o)); });
+    await page.click('[data-act="mark-paid"]'); await page.click('#mp-go'); await page.waitForSelector('.paid-screen');
+    await check('paid screen: receipt, thanks and details side by side', async () => {
+      const b = await page.$$eval('.paid-acts .qr-act', l => l.map(x => Math.round(x.getBoundingClientRect().top))); if (b.length !== 3 || new Set(b).size !== 1) throw new Error(b.join());
+      const bad = await lowContrast(page, '.paid-screen *'); if (bad.length) throw new Error(bad.join(' | '));
+    });
+    await shot('paid');
+    await page.evaluate(id => { location.hash = '#client/' + id; }, karim.id); await page.click('[data-act="cust-edit"]'); await page.waitForSelector('#cf-name');
+    await check('customer form: a number already used is refused', async () => { await page.fill('#cf-phone', '0661 98 76 54'); await page.click('#cf-save'); await page.waitForFunction(() => document.querySelector('#cf-err').textContent); });
+    await check('customer form: someone who owes money cannot be deleted', async () => { await page.click('#cf-del'); await expectText('#cf-err', FR ? /doit encore/ : /still owes/); });
+    await check('customer form: name and number saved', async () => {
+      await page.fill('#cf-name', 'Karim B.'); await page.fill('#cf-phone', '0770 00 11 22'); await page.click('#cf-save'); await page.waitForSelector('#overlay', { state: 'detached' });
+      await expectText('.who h1', /Karim B\./); if (karim.phone !== '213770001122') throw new Error(karim.phone);
+    });
+    await page.evaluate(id => { location.hash = '#client/' + id; }, nadia.id); await page.waitForFunction(n => document.querySelector('.who h1') && document.querySelector('.who h1').textContent === n, nadia.name); await page.click('[data-act="cust-edit"]');
+    await check('customer form: deleted, the payments stay', async () => {
+      const n = db.orders.length; await page.click('#cf-del'); await page.click('#confirm-yes, .modal .btn.danger:not(#cf-del)'); await page.waitForFunction(() => location.hash === '#clients');
+      if (db.customers.some(c => c.id === nadia.id) || db.orders.length !== n) throw new Error('still there or payments lost');
+    });
+    // help
+    await go('#more-btn', '#more'); await page.click('.tile[href="#help"]');
+    await check('help: eight questions, each opens its answer', async () => {
+      await page.waitForSelector('.qa'); if (await page.locator('.qa').count() !== 8) throw new Error('questions'); await page.click('.qa:nth-of-type(4) summary'); await expectText('.qa[open] .a', FR ? /carnet/ : /credit book/); await looks();
+    });
+    await shot('help');
+    // everything paid: the empty book says what it is for
+    db.orders.forEach(o => { if (o.kind === 'invoice' && o.status === 'pending') Object.assign(o, { status: 'paid', method: 'cash', resolved_at: new Date().toISOString() }); }); await page.reload(); await page.waitForSelector('.qa, .money');
+    await page.evaluate(() => { location.hash = '#credits'; }); await page.waitForSelector('#view .empty'); await check('credit book, empty: drawing, one sentence, one button', drawnEmpty); await shot('book-empty');
   };
 
   // the demo without an account: everything runs in the browser, the customer can pay on this phone or on another one
@@ -527,6 +644,7 @@ async function run({ scenario, lang }) {
 
   if (scenario === 'numbers') return numbersBody(true);
   if (scenario === 'look') return lookBody();
+  if (scenario === 'credit') return creditBody();
 
   // ---- home: 3 things
   await page.waitForSelector('.money', { timeout: 6000 });
@@ -1033,8 +1151,8 @@ async function run({ scenario, lang }) {
     const r = await page.evaluate(() => ({ tiles: [...document.querySelectorAll('nav.tiles .tile')].map(t => t.getAttribute('href') || t.dataset.act),
       theme: document.querySelectorAll('#view [data-act="theme"]').length, sound: document.querySelectorAll('#view [data-act="sound"]').length,
       lang: document.querySelectorAll('#view [data-act="lang"]').length, text: document.querySelector('#view').innerText }));
-    if (r.tiles.join() !== '#sales,notifs,wa-tool,#income' || r.theme !== 3 || r.sound !== 1 || r.lang !== 2) throw new Error(JSON.stringify(Object.assign(r, { text: undefined })));
-    for (const re of FR ? [/Historique/, /Notifications/, /WhatsApp/, /revenus/i, /Mon profil/, /Apparence/, /Sons/] : [/History/, /Notifications/, /WhatsApp/, /income/i, /My profile/, /Appearance/, /Sounds/]) if (!re.test(r.text)) throw new Error('missing ' + re);
+    if (r.tiles.join() !== '#sales,#credits,notifs,wa-tool,#income,#help' || r.theme !== 3 || r.sound !== 1 || r.lang !== 2) throw new Error(JSON.stringify(Object.assign(r, { text: undefined })));
+    for (const re of FR ? [/Historique/, /Carnet de crédit/, /Notifications/, /WhatsApp/, /revenus/i, /Aide/, /Mon profil/, /Apparence/, /Sons/] : [/History/, /Credit book/, /Notifications/, /WhatsApp/, /income/i, /Help/, /My profile/, /Appearance/, /Sounds/]) if (!re.test(r.text)) throw new Error('missing ' + re);
   });
   await check('theme switch from Plus', async () => {
     await page.click('[data-act="theme"][data-v="dark"]');
@@ -1075,9 +1193,9 @@ async function run({ scenario, lang }) {
     if (r.osc || r.count === before) throw new Error(JSON.stringify(Object.assign(r, { before })));
   });
   await check('Plus: touch targets >= 44px', async () => { const s = await smallTargets(); if (s.length) throw new Error(s.join(' | ')); });
-  await check('plus: tiles 2 per row', async () => {
+  await check('plus: six tiles, two per row, all the same height', async () => {
     const r = await page.$$eval('nav.tiles .tile', ts => ts.map(t => { const b = t.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height) }; }));
-    if (r.length !== 4 || r[0].top !== r[1].top || r.some(x => x.h < 96)) throw new Error(JSON.stringify(r));
+    if (r.length !== 6 || [0, 2, 4].some(i => r[i].top !== r[i + 1].top) || r.some(x => x.h < 96 || Math.abs(x.h - r[0].h) > 1)) throw new Error(JSON.stringify(r));
   });
   await check('plus: profile card', async () => {
     await expectText('.profile-card', /Épicerie Amel/);
