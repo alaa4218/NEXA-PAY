@@ -20,6 +20,7 @@ const iso = ms => new Date(ms).toISOString();
 const H = 36e5, D = 864e5;
 
 /* Fictional data: a shop with sales this week and last week, a services business, or a brand-new account. */
+const { makeTeam, adminRpc } = require('./mock-team');
 function makeDb(kind) {
   const now = Date.now();
   const db = { profiles: [], products: [], customers: [], orders: [], notifications: [], income_reports: [], seq: 0 };
@@ -184,32 +185,12 @@ async function attachMocks(ctx, db, hub = { sockets: [] }) {
     if (p === '/auth/v1/logout') return r.fulfill({ status: 204, headers: cors });
     if (p.startsWith('/rest/v1/rpc/')) {
       const fn = p.split('/').pop(), a = JSON.parse(req.postData() || '{}');
-      // ---- admin console (admin.html): the same JSON shapes as the private.admin_* functions
+      // ---- team console (admin.html): a platform of its own, see mock-team.js
       if (fn.startsWith('admin_')) {
+        if (db.adminDown) return json({ code: 'XX000', message: 'down', details: null, hint: null }, 500);
         if (db.adminDenied) return json({ code: '42501', message: 'ACCES_REFUSE', details: null, hint: null }, 403);
-        const pr = db.profiles[0] || { id: UID, name: 'NexaPay' }, paid = db.orders.filter(o => o.status === 'paid');
-        const S = (arr, f) => arr.reduce((t, x) => t + Number(f(x)), 0);
-        const oj = o => Object.assign({}, o, { merchant_name: pr.name, late: o.kind === 'invoice' && o.status === 'pending' && Date.parse(o.due_at) < Date.now(),
-          phone: o.customer_phone, phone_masked: o.customer_phone ? '+213 ••• ••• ' + o.customer_phone.slice(-2) : null, has_phone: !!o.customer_phone });
-        const by = st => db.orders.filter(o => o.status === st).length;
-        const merchant = { id: pr.id, name: pr.name, city: pr.city, activity: pr.activity, business_type: pr.business_type, email: 'marchand@example.invalid',
-          created_at: iso(Date.now() - 40 * D), last_sign_in_at: iso(Date.now() - H), suspended: false, is_admin: false };
-        if (fn === 'admin_whoami') return json({ user_id: UID, email: 'equipe@nexapay.test', idle_minutes: null, server_now: iso(Date.now()) });
-        if (fn === 'admin_end_session' || fn === 'admin_ping') return json({ ok: true });
-        if (fn === 'admin_overview') return json({ generated_at: iso(Date.now()), merchants: db.profiles.length, merchants_with_orders: 1, merchants_active_30d: 1, merchants_suspended: 0,
-          products: db.products.length, customers: db.customers.length, income_reports: 0,
-          orders: { total: db.orders.length, pending: by('pending'), paid: by('paid'), failed: by('failed'), expired: by('expired'), canceled: by('canceled'), late: 1, demo_seed: 0 },
-          amounts: { paid: S(paid, o => o.amount), paid_link: S(paid.filter(o => o.method === 'card_simulation'), o => o.amount), paid_declared: S(paid.filter(o => o.method !== 'card_simulation'), o => o.amount),
-            pending: S(db.orders.filter(o => o.status === 'pending'), o => o.amount), failed: 0, expired: 0, paid_demo_seed: 0 },
-          by_kind: {}, weeks: Array.from({ length: 12 }, (_, i) => ({ week: iso(Date.now() - (11 - i) * 7 * D).slice(0, 10), signups: i % 3, orders: 2 + i, paid_amount: 1000 * (i + 1) })) });
-        if (fn === 'admin_merchants') return json({ total: 1, rows: [Object.assign({}, merchant, { n_products: db.products.length, n_customers: db.customers.length, n_orders: db.orders.length,
-          n_paid: paid.length, paid_amount: S(paid, o => o.amount), last_order_at: db.orders[0] && db.orders[0].created_at })] });
-        if (fn === 'admin_merchant') return json(a.p_merchant !== pr.id ? null : { profile: Object.assign({}, merchant, { order_seq: pr.order_seq, email_confirmed_at: iso(Date.now() - 40 * D), banned_until: null }),
-          products: db.products, customers: db.customers.map(c => Object.assign({}, c, { phone_masked: c.phone ? '+213 ••• ••• ' + c.phone.slice(-2) : null, has_phone: !!c.phone })),
-          orders: db.orders.map(oj), orders_total: db.orders.length, orders_by_status: { paid: by('paid'), pending: by('pending'), failed: by('failed'), expired: by('expired') },
-          paid_amount: S(paid, o => o.amount), income_reports: [] });
-        if (fn === 'admin_orders') return json({ total: db.orders.length, amount: S(db.orders, o => o.amount), paid_amount: S(paid, o => o.amount), rows: db.orders.map(oj) });
-        if (fn === 'admin_audit_log') return json({ total: 1, rows: [{ id: 1, at: iso(Date.now() - 60000), admin_email: 'equipe@nexapay.test', action: 'session.start', merchant_id: null, merchant_name: null, detail: {} }] });
+        const { status, body } = adminRpc(db.team || (db.team = makeTeam()), fn, a);
+        return json(body, status);
       }
       if (fn === 'income_preview' && db.orders.length) { // the test data covers two weeks: fixed figures, so the screen does not depend on the date
         const months = a.p_months;

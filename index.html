@@ -2973,7 +2973,7 @@ VIEWS.stock = () => {
   const free = all.filter(p => !tracks(p)).sort(byName), low = p => p.stock <= p.alert_level;
   const prods = all.filter(tracks).sort((x, y) => low(y) - low(x) || byName(x, y));
   const alerts = prods.filter(p => p.active && low(p)).length;
-  const head = `<div class="flex-head"><h1>${T('st.title')}</h1><button class="btn small" data-act="prod-new">${ic('plus', 16, 2)}${T('st.add')}</button></div><p class="lead">${T('st.sub')}</p>`;
+  const head = `<div class="flex-head"><h1>${T('st.title')}</h1><button class="btn small" data-act="prod-new" aria-label="${T('st.add')}">${ic('plus', 16, 2)}${T('cat.add')}</button></div><p class="lead">${T('st.sub')}</p>`;
   if (!all.length) return head + `<div class="sheet">${emptyState('stock', t('st.empty.t'), t('st.empty.p'), `<button class="btn" data-act="prod-new">${ic('plus')}${T('st.add')}</button>`)}</div>`;
   const name = (p, sub, end) => `<button class="row" data-act="prod-edit" data-id="${p.id}"><span class="dot-ic pic">${ic(prodIc(p), 22)}</span><span class="main"><span class="t">${esc(p.name)}</span><span class="s">${sub}</span></span><span class="end">${end}</span></button>`;
   const freeList = free.length ? `<section class="part"><h2>${T('st.free')}</h2><p class="cap">${T('st.freeSub')}</p><div class="list">${free.map(p => name(p, esc(priceTxt(p)), `<span class="cap">${T('st.soldN', { n: nf(p.sold) })}</span>`)).join('')}</div></section>` : '';

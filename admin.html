@@ -6,190 +6,388 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GM9z/Xcm+qL1r46Nny5+QwksggIf0nRRQvKz5M3Mcks=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-7tEjKAkh3TPN5WfYcftd5lxiTQWJORH3CrlO7bO8/L8='; font-src https://cdn.jsdelivr.net; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QuUBuRimM/Iwd+fs2x1x+qiD5CWRsJjWq4R1rJMBTR4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-fuXa1diPUpfRS7MvwyQ6q7sLVOqwdK/HUouNKmrJLDY='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07101E" media="(prefers-color-scheme: dark)">
 <title>NexaPay · Admin (démonstration)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231F55D6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230A1838%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7v24h-7z%22%20fill%3D%22%236FD3FF%22%2F%3E%3Cpath%20d%3D%22M28.5%2012h7v24h-7z%22%20fill%3D%22%232B5FE8%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7l16%2024h-7z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M28.5%2036l7-10.5V36z%22%20fill%3D%22%231546C8%22%2F%3E%3C%2Fsvg%3E">
 <style>
-/* ---------- NexaPay · admin console (team only) ---------- */
+/* ---------- NexaPay · team console. No inline styles anywhere: the page's security rule refuses them ---------- */
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
-  src:url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2-variations"),url(https://cdn.jsdelivr.net/fontsource/fonts/readex-pro:vf@5.3.0/latin-wght-normal.woff2) format("woff2");
+  src:url(fonts/readex-pro-latin-full.woff2) format("woff2-variations"),url(fonts/readex-pro-latin-full.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
+  src:url(fonts/readex-pro-arabic-full.woff2) format("woff2-variations"),url(fonts/readex-pro-arabic-full.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 :root{
-  --paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#F5F8FC;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;--field:#C5CEDD;
-  --brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--accent:#6FD3FF;
+  --paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#EBF0F7;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;--field:#C5CEDD;
+  --brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--brand-soft:#C2D4FF;
+  --indigo:#081430;--indigo-2:#13305F;--on-indigo:#C9D8F2;--on-indigo-2:#9DB0D3;--accent:#6FD3FF;
   --ok:#06734F;--ok-bg:#E3F7EE;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--bad:#B42318;--bad-bg:#FDECEA;--bad-line:#F2C6C0;--muted:#4F5568;--muted-bg:#EDEFF4;
+  --o-paid:#087F5B;--o-pending:#D9921A;--o-expired:#B9C4D6;--o-canceled:#64748F;--o-failed:#C8402F;
   --tag-bg:#0B1B33;--tag-ink:#FFFFFF;--overlay:rgba(8,20,48,.5);
-  --font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+  --sh:0 1px 2px rgba(11,27,51,.04),0 6px 20px rgba(11,27,51,.05);--sh-up:0 -8px 28px rgba(8,20,48,.07);
+  --stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cg fill='none' stroke='white' stroke-opacity='.055' stroke-width='1'%3E%3Crect x='11' y='11' width='14' height='14'/%3E%3Crect x='11' y='11' width='14' height='14' transform='rotate%2845 18 18%29'/%3E%3C/g%3E%3C/svg%3E");
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235B6880' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  --band:30px;--tabs:70px;--font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
-  --paper:#07101E;--surface:#101B2E;--surface-2:#131F33;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;--field:#2A3A55;
-  --brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;
-  --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-line:rgba(255,122,110,.4);
-  --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--tag-bg:#EEF3FB;--tag-ink:#0B1B33;--overlay:rgba(2,6,14,.62);color-scheme:dark}}
+  --paper:#07101E;--surface:#101B2E;--surface-2:#16243A;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;--field:#2A3A55;
+  --brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;--brand-soft:#264A86;
+  --indigo:#0C1A36;--indigo-2:#163463;
+  --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:#2A2114;--warn-ink:#F7D49A;--bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-line:rgba(255,122,110,.4);
+  --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);
+  --o-paid:#2FB67C;--o-pending:#CB921F;--o-expired:#4A5B78;--o-canceled:#93A2BD;--o-failed:#CC4035;
+  --tag-bg:#EEF3FB;--tag-ink:#0B1B33;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%239AA8BE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");--overlay:rgba(2,6,14,.66);--sh:none;--sh-up:0 -8px 28px rgba(0,0,0,.3);color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--link)}
+h1,h2,p,dl,dd{margin:0}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1:focus{outline:none}
 [hidden]{display:none!important}
 .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .i-sm{width:16px;height:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .muted{color:var(--ink-2)}
 .small{font-size:13px}
 .nowrap{white-space:nowrap}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+.sp{flex:1}
+.stack>*+*{margin-top:14px}
 
 /* demo band: always visible */
-.demo{background:var(--warn-bg);color:var(--warn-ink);font-size:13px;line-height:1.4;text-align:center;padding:7px 14px;font-weight:500}
+.demo{position:sticky;top:0;z-index:85;height:var(--band);display:grid;place-items:center;background:var(--warn-bg);color:var(--warn-ink);font-size:13px;font-weight:600;text-align:center;padding:0 14px;white-space:nowrap;overflow:hidden}
+.demo .long{display:none}
 
-/* top bar */
-.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-.tag{background:var(--tag-bg);color:var(--tag-ink);font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;letter-spacing:.02em}
-.pill-demo{background:var(--warn-bg);color:var(--warn-ink);font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px}
-.top-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.who{font-size:13px;color:var(--ink-2);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lang{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.lang button{border:0;background:none;font-size:13px;font-weight:600;padding:6px 11px;color:var(--ink-2);min-height:36px}
-.lang button[aria-pressed="true"]{background:var(--brand-tint);color:var(--brand-ink)}
-.nav{max-width:1180px;margin:0 auto;display:flex;gap:4px;padding:0 14px;overflow-x:auto;scrollbar-width:none}
-.nav a{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:3px solid transparent;color:var(--ink-2);text-decoration:none;font-weight:500;white-space:nowrap;min-height:44px}
-.nav a[aria-current="page"]{color:var(--brand-ink);border-bottom-color:var(--brand)}
+/* frame: tabs at the bottom on a phone, a side menu on a computer */
+.side{position:sticky;top:var(--band);z-index:30;display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--line-2)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:44px}
+.tag{background:var(--tag-bg);color:var(--tag-ink);font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px}
+.side-foot{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.who{display:none;font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lang{display:flex;padding:2px;background:var(--surface-2);border-radius:12px}
+.lang button{border:0;background:none;font-size:13px;font-weight:600;padding:0 11px;color:var(--ink-2);min-height:44px;min-width:44px;border-radius:10px}
+.lang button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);box-shadow:0 1px 3px rgba(11,27,51,.12)}
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line-2);box-shadow:var(--sh-up);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:12.5px;border-radius:14px}
+.nav .ico{display:grid;place-items:center;width:54px;height:30px;border-radius:999px;transition:background-color .2s ease}
+.nav a[aria-current="page"]{color:var(--link)}
+.nav a[aria-current="page"] .ico{background:var(--brand-tint)}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:18px 14px calc(var(--tabs) + 40px + env(safe-area-inset-bottom,0px));transition:opacity .2s ease}
+.wrap[aria-busy="true"]{opacity:.55;pointer-events:none}
+.wrap.enter>*{animation:rise .32s cubic-bezier(.2,.8,.2,1) both}
+.wrap.enter>:nth-child(2){animation-delay:.04s}.wrap.enter>:nth-child(3){animation-delay:.08s}.wrap.enter>:nth-child(n+4){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
 
-/* layout */
-.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
-h1{font-size:24px;line-height:1.25;letter-spacing:-.015em;margin:0 0 4px;font-weight:600}
-h2{font-size:17px;margin:0 0 12px;font-weight:600}
-.sub{color:var(--ink-2);margin:0 0 18px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
-.grid{display:grid;gap:14px}
-.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.g6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.mt{margin-top:18px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sp{flex:1}
+/* titles, cards, grid */
+.hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.hd>div:first-child{flex:1;min-width:0}
+.hd-r{display:flex;gap:8px;flex:none}
+h1{font-size:23px;line-height:1.25;letter-spacing:-.015em;font-weight:600}
+h2{font-size:16px;line-height:1.35;font-weight:600}
+.sub{color:var(--ink-2);font-size:14px;margin-top:2px}
+.card,.list,.tw{position:relative}
+.card{background:var(--surface);border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.card>h2{margin-bottom:10px}
+.g{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
+.g>*{grid-column:1/-1;min-width:0}
+.g>.half,.g>.pair{grid-column:auto}
 
-/* stat tiles */
-.kpi .lbl{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
-.kpi .val{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:4px;line-height:1.15}
-.kpi .hint{font-size:12.5px;color:var(--ink-2);margin-top:4px}
-.st{border-radius:14px;padding:14px;border:1px solid transparent}
-.st .lbl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
-.st .val{font-size:24px;font-weight:600;margin-top:2px}
-.st .hint{font-size:12.5px}
-.st-ok{background:var(--ok-bg);color:var(--ok)}
-.st-warn{background:var(--warn-bg);color:var(--warn)}
-.st-bad{background:var(--bad-bg);color:var(--bad)}
-.st-mut{background:var(--muted-bg);color:var(--muted)}
-.st .val,.st .hint{color:var(--ink)}
+/* the navy slab: what came in */
+.slab{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;color:#fff;background:var(--stars),linear-gradient(180deg,var(--indigo-2),var(--indigo));box-shadow:0 12px 28px rgba(13,40,90,.2)}
+.slab .ch-l{color:var(--accent);font-size:15px;font-weight:600}
+.slab .ch-v,.o-amt{word-spacing:-.16em;font-weight:620;font-variation-settings:"HEXP" 55;letter-spacing:-.01em}
+.slab .ch-v{font-size:36px;line-height:1.15;margin-top:2px;white-space:nowrap}
+.facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;border-top:1px solid rgba(255,255,255,.14);margin-top:12px;padding-top:12px}
+.facts dt{font-size:12.5px;color:var(--on-indigo-2);line-height:1.35}
+.facts dd{font-weight:600;font-size:15px;white-space:nowrap}
 
-/* charts */
-.chart svg{display:block;width:100%;height:auto}
-.chart .bar{fill:var(--brand)}
-.chart .hit{fill:transparent}
-.chart g:hover .bar{fill:var(--brand-press)}
-.chart .base{stroke:var(--line);stroke-width:1}
-.chart text{font-family:var(--font);fill:var(--ink-2);font-size:10px}
-.chart text.v{fill:var(--ink);font-weight:600}
-details.tv{margin-top:8px;font-size:13px}
-details.tv summary{cursor:pointer;color:var(--link);min-height:32px;display:flex;align-items:center}
+/* charts: one series each; the week you touch is written above */
+.ch-l{font-size:14px;color:var(--ink-2)}
+.ch-v{font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.cols{display:block;margin-top:8px;touch-action:pan-y}
+.cols .bar{fill:var(--brand-soft);transition:fill .15s ease}
+.cols .col.on .bar{fill:var(--brand)}
+.cols .zero{fill:var(--line)}
+.cols .hit{fill:transparent;cursor:pointer}
+.cols text{font-family:var(--font);font-size:12px;fill:var(--ink-2)}
+.slab .cols .bar{fill:rgba(111,211,255,.38)}
+.slab .cols .col.on .bar{fill:var(--accent)}
+.slab .cols .zero{fill:rgba(255,255,255,.14)}
+.slab .cols text{fill:var(--on-indigo-2)}
+details.tv{margin-top:6px;font-size:13px}
+details.tv .c2,details.tv[open] .c1{display:none}
+details.tv[open] .c2{display:inline}
+.tv-b{max-height:124px;overflow:auto;overscroll-behavior:contain;border-radius:12px}
+details.tv td,details.tv th{padding:7px 12px 7px 2px}
+details.tv td:last-child,details.tv th:last-child{padding-inline-end:12px}
+:is(.slab,.card):has(>details.tv[open])>.cols{display:none}
+details.tv summary{cursor:pointer;color:var(--link);min-height:44px;display:flex;align-items:center;font-weight:600}
+.slab details.tv summary{color:var(--on-indigo)}
+.slab details.tv table{color:#fff}
+.slab details.tv th{background:none;color:var(--on-indigo-2)}
+.slab details.tv td,.slab details.tv th{border-color:rgba(255,255,255,.14)}
 
-/* tables */
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top}
-th{font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--surface-2);white-space:nowrap;position:sticky;top:0}
-tr:last-child td{border-bottom:0}
-td.r,th.r{text-align:end}
-tr.click{cursor:pointer}
-tr.click:hover td{background:var(--brand-tint)}
-.empty{padding:28px;text-align:center;color:var(--ink-2)}
+/* figures */
+.kpi{display:flex;flex-direction:column;justify-content:flex-start;color:inherit;text-decoration:none;text-align:start;border:0;width:100%;transition:transform .12s ease}
+a.kpi:active,button.kpi:active{transform:scale(.98)}
+.kpi .lbl{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px;line-height:1.3}
+.dot-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;flex:none;background:var(--brand-tint);color:var(--link)}
+.dot-ic.ok{background:var(--ok-bg);color:var(--ok)}.dot-ic.warn{background:var(--warn-bg);color:var(--warn)}.dot-ic.bad{background:var(--bad-bg);color:var(--bad)}.dot-ic.mut{background:var(--muted-bg);color:var(--muted)}
+.kpi .val{display:block;font-size:22px;font-weight:600;letter-spacing:-.015em;margin-top:auto;padding-top:10px;line-height:1.25;white-space:nowrap}
+.kpi .val small{font-size:.62em;letter-spacing:0}
+.kpi .val .long{font-size:.84em}
+.kpi .hint{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+
+/* rows: shops, payments, log, to follow */
+.list{background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
+.card .list{border-radius:0;box-shadow:none;background:none;margin:0 -16px -8px}
+.li{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 16px;min-height:64px;border:0;border-bottom:1px solid var(--line-2);background:none;color:inherit;text-decoration:none}
+.li:last-child{border-bottom:0}
+a.li:hover,button.li:hover{background:var(--surface-2)}
+.li-m{flex:1;min-width:0}
+.li-m b,.li-m small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-m b,.li-e b{font-weight:600}
+.li small{font-size:13px;color:var(--ink-2)}
+.li-m.wrap2 b,.li-m.wrap2 small{white-space:normal}
+.li-e{flex:none;text-align:end}
+.li-e b,.li-e small{display:block;white-space:nowrap}
+.li .n{font-weight:600;font-size:17px}
+.li>.i:last-child{color:var(--ink-3)}
+.day{font-size:13px;font-weight:600;color:var(--ink-2);margin:16px 4px 8px}
+.day:first-child{margin-top:4px}
+.av{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:600;font-size:15px;flex:none;background:var(--brand-tint);color:var(--brand-ink)}
+.av.big{width:56px;height:56px;border-radius:18px;font-size:20px}
+.av.a1{background:#DDF2FC;color:#0B4F6C}.av.a2{background:#DDF3EC;color:#0A5A4B}.av.a3{background:#FBEFD6;color:#6B4700}.av.a4{background:#FCE8E2;color:#8A2F1B}.av.a5{background:#E6ECF5;color:#334B6E}
+@media (prefers-color-scheme:dark){.av.a1{background:#0F3A4F;color:#BFEAFB}.av.a2{background:#123F38;color:#BFEBDD}.av.a3{background:#43320F;color:#F6DDA8}.av.a4{background:#4B261E;color:#F9CFC4}.av.a5{background:#24344F;color:#D5DEEC}}
+
+/* horizontal bars and the split bar */
+.hb-row{display:block;color:inherit;text-decoration:none;padding:7px 0}
+.hb-t{display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:1.4;margin-bottom:5px}
+.hb-t .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.hb-t .vl{font-weight:600;white-space:nowrap}
+.hb-t .vl small{font-weight:400;color:var(--ink-2);font-size:13px}
+.hb{display:block;width:100%;height:10px}
+.hb .tr{fill:var(--surface-2)}
+.hb .v{fill:var(--brand)}
+a.hb-row:hover .nm{color:var(--link)}
+#split .nm{white-space:normal}
+.stk{display:block;width:100%;height:22px;border-radius:7px;overflow:hidden}
+.stk rect{stroke:var(--surface);stroke-width:2}
+.s-paid{fill:var(--o-paid)}.s-pending{fill:var(--o-pending)}.s-expired{fill:var(--o-expired)}.s-canceled{fill:var(--o-canceled)}.s-failed{fill:var(--o-failed)}
+.key{width:12px;height:12px;border-radius:4px;flex:none}
+.key rect{stroke:none}
+.leg{margin-top:8px}
+.leg button,.leg .leg-r{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line-2);background:none;text-align:start;font-size:14px;padding:0 2px}
+.leg>:last-child{border-bottom:0}
+.leg .nm{flex:1}
+.leg b{font-weight:600}
+.leg .pc{width:52px;text-align:end;color:var(--ink-2)}
+.leg .i{color:var(--ink-3)}
 
 /* badges */
 .b{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .b .i{width:14px;height:14px}
-.b-ok{background:var(--ok-bg);color:var(--ok)}
-.b-warn{background:var(--warn-bg);color:var(--warn)}
-.b-bad{background:var(--bad-bg);color:var(--bad)}
-.b-mut{background:var(--muted-bg);color:var(--muted)}
-.b-ink{background:var(--tag-bg);color:var(--tag-ink)}
-.b-demo{background:var(--warn-bg);color:var(--warn-ink)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-bad{background:var(--bad-bg);color:var(--bad)}.b-mut{background:var(--muted-bg);color:var(--muted)}
+.b-ink{background:var(--tag-bg);color:var(--tag-ink)}.b-demo{background:var(--warn-bg);color:var(--warn-ink)}
+.t-ok{color:var(--ok)!important}.t-warn{color:var(--warn)!important}.t-bad{color:var(--bad)!important}
 
-/* forms & buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none}
+/* buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none;transition:transform .12s ease,background-color .15s ease}
 .btn:hover{border-color:var(--field)}
+.btn:active{transform:scale(.98)}
+.btn-ic{width:46px;padding:0}
 .btn-pri{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn-pri:hover{background:var(--brand-press)}
-.btn-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn-pri:hover{background:var(--brand-press);border-color:var(--brand-press)}
+.btn-bad{background:#B42318;border-color:#B42318;color:#fff}
 .btn-bad-o{color:var(--bad);border-color:var(--bad-line)}
-.btn-sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.mt{margin-top:14px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-.link{background:none;border:0;color:var(--link);font-weight:600;padding:4px 2px;font-size:13px;display:inline-flex;align-items:center;gap:4px;min-height:32px}
-label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
-.in{width:100%;min-height:44px;border:1px solid var(--field);border-radius:12px;padding:9px 12px;background:var(--surface);color:var(--ink)}
-.in:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-tint)}
-select.in{padding-right:30px}
+.btn .n{font-style:normal;min-width:20px;height:20px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.lbl-w{display:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-inline-end-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.f{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.in{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--surface);color:var(--ink);font-size:16px}
+.in::placeholder{color:var(--ink-2);opacity:.85}
+.in:focus{border-color:transparent;outline:2px solid var(--brand);outline-offset:0}
+select{appearance:none;-webkit-appearance:none;background:var(--chev) no-repeat right 12px center;text-overflow:ellipsis}
+select.in{padding-inline-end:38px;background:var(--surface) var(--chev) no-repeat right 12px center}
 textarea.in{min-height:84px;resize:vertical}
-.filters{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
-.search{position:relative}
-.search .i{position:absolute;left:12px;top:12px;color:var(--ink-3)}
-.search .in{padding-left:40px}
+.search{position:relative;flex:1;min-width:0}
+.search>.i{position:absolute;inset-inline-start:14px;top:50%;margin-top:-10px;color:var(--ink-3);pointer-events:none}
+.search .in{padding-inline-start:42px}
+.pw{position:relative}
+.pw .in{padding-inline-end:56px}
+.pw button{position:absolute;inset-inline-end:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;border-radius:12px}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:44px;font-weight:600;font-size:14px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip .num{font-weight:500;opacity:.85}
+.panel{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-bottom:12px}
+.panel>*{grid-column:1/-1;min-width:0}
+.panel>.half{grid-column:auto}
+.sortby{display:flex;align-items:center;gap:8px;margin:0 4px 10px;font-size:14px;color:var(--ink-2)}
+.sortby select{border:0;background-position:right 2px center;font-weight:600;color:var(--link);min-height:44px;padding:0 26px 0 4px;font-size:16px;max-width:60vw;field-sizing:content}
+.sums{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;padding:14px 16px;margin-bottom:12px}
+.sums dt{font-size:12.5px;color:var(--ink-2)}
+.sums dd{font-weight:600;font-size:16px;white-space:nowrap}
 
-/* segmented tabs (merchant detail) */
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 12px}
-.seg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:40px;font-weight:600;font-size:14px;color:var(--ink-2)}
-.seg button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+/* tables (computer only) */
+.tw{overflow-x:auto;border-radius:20px;background:var(--surface);box-shadow:var(--sh)}
+.card .tw{border-radius:0;box-shadow:none}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:start;padding:10px 9px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+th:first-child,td:first-child{padding-inline-start:18px}
+th:last-child,td:last-child{padding-inline-end:18px}
+th{font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+th button{border:0;background:none;font-weight:600;color:inherit;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0;white-space:nowrap}
+th[aria-sort] button{color:var(--link)}
+th .i{width:14px;height:14px}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:end}
+td small{display:block;color:var(--ink-2);font-size:12.5px}
+td .cell{display:flex;align-items:center;gap:10px}
+td .cell>span:last-child{min-width:0}
+td .ell{display:block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface-2)}
+td a,td .lnk{color:var(--ink);font-weight:600;text-decoration:none;border:0;background:none;padding:0;text-align:start}
+td a:hover,td .lnk:hover{color:var(--link);text-decoration:underline}
+.empty{padding:34px 22px;text-align:center;color:var(--ink-2)}
+.empty .dot-ic{margin:0 auto 12px;width:52px;height:52px;border-radius:18px}
+.empty .btn{margin-top:14px}
+.pager{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--ink-2)}
 
-/* pager */
-.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--ink-2)}
+/* one shop */
+.back-l{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--link);font-weight:600;text-decoration:none;margin-bottom:4px}
+.ph-head{display:flex;gap:14px;align-items:center}
+.ph-head>div:last-child{min-width:0}
+.ph-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+dl.kv{font-size:14px}
+dl.kv>div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+dl.kv dt{flex:none}
+dl.kv dt{color:var(--ink-2)}
+dl.kv dd{min-width:0;overflow-wrap:anywhere;text-align:end;font-weight:500}
+.ph-head+dl.kv{margin-top:16px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--surface-2);border-radius:16px;margin-bottom:12px}
+.seg button{flex:1 1 auto;border:0;background:none;border-radius:12px;min-height:44px;font-weight:600;font-size:13.5px;color:var(--ink-2);padding:0 4px;line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--brand-ink);box-shadow:0 1px 3px rgba(11,27,51,.12)}
+.seg .num{display:block;font-size:12.5px;font-weight:500}
+.danger{margin-top:20px}
+.danger summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;list-style:none;color:var(--bad)}
+.danger summary::-webkit-details-marker{display:none}
+.danger summary .i:last-child{margin-inline-start:auto;transition:transform .2s ease}
+.danger[open] summary .i:last-child{transform:rotate(90deg)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.acts .btn{flex:1 1 200px}
 
-/* auth screens */
-.auth{max-width:440px;margin:6vh auto;padding:0 18px}
-.auth .card{padding:24px}
-.auth h1{font-size:22px}
-.auth .logo-big{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-weight:600;font-size:19px}
-.stack>*+*{margin-top:14px}
+/* sheets: from the bottom on a phone, at the side (a payment) or centred (a decision) on a computer */
+.toast{position:fixed;inset-inline-start:50%;top:calc(var(--band) + 10px);transform:translateX(-50%);z-index:90;background:var(--tag-bg);color:var(--tag-ink);border-radius:14px;padding:11px 16px;font-size:14px;font-weight:500;max-width:calc(100% - 24px);width:max-content;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:drop .3s cubic-bezier(.2,.8,.2,1)}
+.toast.bad{background:#B42318;color:#fff}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}}
+.ov{position:fixed;inset:0;background:var(--overlay);z-index:80;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--surface);width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.modal-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.modal-h h2{flex:1;font-size:18px}
+.word{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bad-bg);color:var(--bad);padding:1px 6px;border-radius:6px;font-weight:700}
+.o-amt{font-size:32px;line-height:1.2}
+.o-top{padding-bottom:14px;border-bottom:1px solid var(--line-2);margin-bottom:14px}
+.o-top .b{margin-top:8px}
+.tl{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line-2)}
+.tl li{position:relative;display:flex;gap:12px;padding-bottom:14px;font-size:14px}
+.tl li:last-child{padding-bottom:0}
+.tl .dot-ic{width:32px;height:32px;border-radius:10px}
+.tl li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:15px;top:34px;bottom:2px;width:2px;background:var(--line)}
+.tl b{display:block;font-weight:600}
+.tl small{color:var(--ink-2);font-size:13px}
 .err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px}
 .info{background:var(--brand-tint);color:var(--brand-ink);border-radius:12px;padding:10px 12px;font-size:14px}
 
-/* profile header */
-.ph-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.av{width:52px;height:52px;border-radius:14px;background:var(--brand-tint);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
-dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:12px 0 0;font-size:14px}
-dl.kv dt{color:var(--ink-2)}
-dl.kv dd{margin:0}
-.danger{border-color:var(--bad-line)}
-.danger h2{color:var(--bad)}
-
-/* toast, modal */
-.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:var(--tag-bg);color:var(--tag-ink);border-radius:12px;padding:10px 14px;font-size:14px;max-width:calc(100% - 24px)}
-.toast.bad{background:var(--bad)}
-.ov{position:fixed;inset:0;background:var(--overlay);z-index:80;display:grid;place-items:center;padding:16px}
-.modal{background:var(--surface);border-radius:18px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.modal h2{font-size:19px}
-.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
-.word{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bad-bg);color:var(--bad);padding:1px 6px;border-radius:6px;font-weight:700}
-
-.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,var(--line-2),var(--surface),var(--line-2));background-size:200% 100%;animation:sk 1.2s infinite linear}
+/* sign-in */
+.auth{max-width:460px;margin:0 auto;padding:14px 14px 40px}
+.auth-hero{position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:18px 20px 74px;background:var(--stars),linear-gradient(160deg,var(--indigo-2),var(--indigo))}
+.auth-hero .brand{color:#fff}
+.auth-hero .tag{background:rgba(255,255,255,.16);color:#fff}
+.auth-hero .lang{background:rgba(255,255,255,.12)}
+.auth-hero .lang button{color:#fff}
+.auth-hero .lang button[aria-pressed="true"]{background:#fff;color:#0D2F8A}
+.auth-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.auth-hero h1{font-size:28px;margin-top:26px}
+.auth-hero p{color:var(--on-indigo);margin-top:8px}
+.auth .card{position:relative;margin:-52px 10px 0;padding:20px;box-shadow:0 18px 44px rgba(8,20,48,.16)}
+.skel{height:120px;border-radius:20px;background:linear-gradient(90deg,var(--line-2),var(--surface),var(--line-2));background-size:200% 100%;animation:sk 1.2s infinite linear}
+.skel.tall{height:290px}
 @keyframes sk{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.skel{animation:none}}
-@media (max-width:640px){
-  .top-in{padding:10px 14px}
-  .wrap{padding:16px 14px 60px}
-  .who{display:none}
-  h1{font-size:21px}
-  .kpi .val{font-size:24px}
+
+@media (max-width:374px){.chips{gap:7px}.chip{padding:0 11px;font-size:13.5px}.facts dd{font-size:14px}.pair{padding:14px}.leg .pc{width:44px}.kpi{padding:14px}.kpi .val{font-size:20px}.li{padding-inline:13px;gap:10px}.sums{gap:8px}.sums dd{font-size:14px}}
+@media (max-width:349px){.side .brand>span:not(.tag){display:none}}
+@media (min-width:520px){.demo .short{display:none}.demo .long{display:inline}.lbl-w{display:inline}.btn-ic.w{width:auto;padding:0 16px}}
+@media (min-width:960px){
+  .app{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
+  .side{flex-direction:column;align-items:stretch;gap:4px;height:calc(100vh - var(--band));padding:18px 14px;border-bottom:0;border-inline-end:1px solid var(--line-2)}
+  .side .brand{padding:0 10px;margin-bottom:14px;font-size:18px}
+  .nav{position:static;display:flex;flex-direction:column;gap:4px;border:0;box-shadow:none;padding:0;background:none}
+  .nav a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;min-height:48px;padding:0 14px}
+  .nav .ico{width:auto;height:auto;background:none!important}
+  .nav a:hover{background:var(--surface-2)}
+  .nav a[aria-current="page"]{background:var(--brand-tint);color:var(--brand-ink)}
+  .side-foot{margin:auto 0 0;flex-direction:column;align-items:stretch;gap:10px}
+  .side-foot .btn-ic{width:100%;padding:0 16px}
+  .side-foot .lbl-w{display:inline}
+  .who{display:block;padding:0 10px}
+  .lang button{flex:1}
+  .wrap{padding:26px 30px 60px}
+  h1{font-size:26px}
+  .g{grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .g>*{grid-column:span 12}
+  .g>.w7{grid-column:span 7}.g>.w5{grid-column:span 5}.g>.w4{grid-column:span 4}.g>.w8{grid-column:span 8}.g>.half{grid-column:span 6}
+  .g .g{margin:0;height:100%}
+  .card{padding:20px}
+  .card .list{margin:0 -20px -12px}
+  .li{padding-inline:20px}
+  .slab{padding:24px 26px 20px}
+  .slab .ch-v{font-size:46px}
+  .slab .tv-b{max-height:184px}
+  .facts{gap:8px 40px}
+  .kpi{height:100%}
+  .kpi .val{font-size:27px}
+  .phone{display:none!important}
+  .panel{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+  .panel>.half{grid-column:auto}
+  .panel>.quarter{grid-column:auto}
+  .sums{justify-content:flex-start;column-gap:56px;padding:16px 20px}
+  .sums dd{font-size:19px}
+  .chip{min-height:40px}
+  .seg{max-width:620px}
+  .seg .num{display:inline}
+  .ov{align-items:center}
+  .ov.right{align-items:stretch;justify-content:flex-end;padding-top:var(--band)}
+  .ov.right .modal{max-width:440px;max-height:none;border-radius:0;padding:24px;animation-name:in-r}
+  @keyframes in-r{from{transform:translateX(60px);opacity:.4}}
+  .modal{border-radius:24px;padding:24px;max-width:520px}
+  .auth{padding-top:7vh}
 }
+@media (min-width:960px) and (max-width:1179px){
+  .g.first>*{grid-column:span 12}
+  .g.first .g{grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
+  .g.first .g>.half{grid-column:auto}
+  .kpi{padding:16px}.kpi .val{font-size:21px}
+}
+@media (min-width:1260px){.sortby{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app" aria-live="polite"></div>
+<div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
 (() => {
@@ -201,297 +399,243 @@ if (window.top !== window.self) { document.getElementById('app').textContent = '
 const SUPABASE_URL = 'https://dolcwgdhmbnnulxfvxkd.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvbGN3Z2RobWJubnVseGZ2eGtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzg1NDgsImV4cCI6MjExMDk1NDU0OH0.qIvDMDd5E0PWH6PMx6nXOJp6hzbx-4T_fnmrMrT917M';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PAGE_M = 50, PAGE_O = 100, PAGE_A = 100;
+const PAGE_O = 100, PAGE_A = 100, MAX_SHOPS = 1000, MAX_CSV = 10000;
+const DAY = 864e5, TZ = 36e5; // Algiers: UTC+1 all year
 
-/* ---------- text (fr, en) ---------- */
+/* ---------- text (fr, en); [one, several] when it is counted ---------- */
 const DICT = {
   demo: ['Démonstration : toutes les données et tous les paiements sont simulés. Aucun argent réel.', 'Demo: all data and all payments are simulated. No real money.'],
+  demo_short: ['Démonstration · paiements simulés', 'Demo · simulated payments'],
   demo_pill: ['Démonstration · simulé', 'Demo · simulated'],
   admin: ['Admin', 'Admin'],
-  team_only: ['Réservé à l\u2019équipe NexaPay. Chaque consultation est enregistrée.', 'NexaPay team only. Every view is logged.'],
-  email: ['E-mail', 'Email'],
-  password: ['Code d\u2019accès', 'Access code'],
-  sign_in: ['Se connecter', 'Sign in'],
-  sign_out: ['Se déconnecter', 'Sign out'],
-  login_title: ['Console d\u2019administration', 'Admin console'],
-  login_err: ['E-mail ou code d\u2019accès incorrect.', 'Wrong email or access code.'],
+  team_only: ['Réservé à l’équipe NexaPay. Chaque consultation est enregistrée.', 'NexaPay team only. Every view is logged.'],
+  email: ['E-mail', 'Email'], password: ['Code d’accès', 'Access code'], sign_in: ['Se connecter', 'Sign in'], sign_out: ['Se déconnecter', 'Sign out'],
+  show_code: ['Afficher le code', 'Show the code'], hide_code: ['Masquer le code', 'Hide the code'],
+  login_title: ['Console de l’équipe', 'Team console'],
+  login_err: ['E-mail ou code d’accès incorrect.', 'Wrong email or access code.'],
   net_err: ['Connexion impossible. Vérifiez votre réseau.', 'Cannot connect. Check your network.'],
-  lib_err: ['Le module de connexion n\u2019a pas pu être chargé. Rechargez la page.', 'The sign-in module could not load. Reload the page.'],
+  lib_err: ['Le module de connexion n’a pas pu être chargé. Rechargez la page.', 'The sign-in module could not load. Reload the page.'],
   denied_title: ['Accès refusé', 'Access denied'],
-  denied_text: ['Ce compte n\u2019est pas administrateur. La base de données a refusé l\u2019accès et la session est fermée.', 'This account is not an admin. The database refused access and the session is closed.'],
+  denied_text: ['Ce compte n’est pas administrateur. La base de données a refusé l’accès et la session est fermée.', 'This account is not an admin. The database refused access and the session is closed.'],
   back_login: ['Retour à la connexion', 'Back to sign in'],
-  bye_expired: ['Votre session admin a expiré. Reconnectez-vous.', 'Your admin session expired. Sign in again.'],
+  bye_expired: ['Votre session a expiré. Reconnectez-vous.', 'Your session expired. Sign in again.'],
   bye_manual: ['Vous êtes déconnecté.', 'You are signed out.'],
-  loading: ['Chargement…', 'Loading…'],
-  load_err: ['Impossible de charger ces données.', 'Could not load this data.'],
-  retry: ['Réessayer', 'Retry'],
+  loading: ['Chargement…', 'Loading…'], load_err: ['Impossible de charger ces données.', 'Could not load this data.'], retry: ['Réessayer', 'Try again'],
+  refresh: ['Actualiser', 'Refresh'], at_time: ['à jour à {t}', 'up to date at {t}'], close: ['Fermer', 'Close'], menu: ['Menu', 'Menu'],
+  csv: ['Exporter', 'Export'], csv_t: ['Exporter en CSV (Excel)', 'Export as CSV (Excel)'], csv_ok: [['{n} ligne enregistrée dans {f}', '{n} lignes enregistrées dans {f}'], ['{n} row saved in {f}', '{n} rows saved in {f}']],
+  csv_cut: ['Seules les {n} premières lignes ont été exportées. Filtrez par période pour avoir le reste.', 'Only the first {n} rows were exported. Filter by period to get the rest.'],
 
-  nav_overview: ['Vue d\u2019ensemble', 'Overview'],
-  nav_merchants: ['Marchands', 'Merchants'],
-  nav_orders: ['Commandes', 'Orders'],
-  nav_audit: ['Journal', 'Audit log'],
+  nav_overview: ['Aperçu', 'Overview'], nav_merchants: ['Marchands', 'Merchants'], nav_orders: ['Paiements', 'Payments'], nav_audit: ['Journal', 'Log'],
+  ov_title: ['Vue d’ensemble', 'Overview'], ov_sub: ['Toute la plateforme', 'The whole platform'],
+  ov_week: ['Reçu cette semaine (simulé)', 'Received this week (simulated)'], ov_weekof: ['Reçu la semaine du {d} (simulé)', 'Received in the week of {d} (simulated)'],
+  ov_last: ['Semaine dernière', 'Last week'], ov_total: ['Depuis le début', 'Since the start'], ov_link: ['Par lien', 'By link'],
+  k_merchants: ['Marchands', 'Merchants'], k_active: [['{n} actif sur 30 jours', '{n} actifs sur 30 jours'], ['{n} active in 30 days', '{n} active in 30 days']],
+  k_orders: ['Demandes de paiement', 'Payment requests'], k_avg: ['{a} en moyenne par paiement reçu', '{a} on average per payment received'],
+  k_pending: ['En attente', 'Waiting'], k_pending_h: [['{n} demande à payer', '{n} demandes à payer'], ['{n} request to be paid', '{n} requests to be paid']],
+  k_rate: ['Taux de réussite', 'Success rate'], k_rate_h: ['{p} payées sur {n} terminées', '{p} paid out of {n} closed'], k_rate_0: ['Aucune demande terminée', 'No closed request yet'],
+  todo: ['À suivre', 'To follow up'], todo_none: ['Rien à signaler.', 'Nothing to report.'],
+  td_late: [['{n} facture en retard', '{n} factures en retard'], ['{n} late invoice', '{n} late invoices']], td_late_s: ['La date de paiement est passée', 'The payment date has passed'],
+  td_never: [['{n} marchand n’a encore rien encaissé', '{n} marchands n’ont encore rien encaissé'], ['{n} merchant has not been paid yet', '{n} merchants have not been paid yet']], td_never_s: ['À appeler pour les aider à démarrer', 'Call them to help them start'],
+  td_asleep: [['{n} marchand sans activité', '{n} marchands sans activité'], ['{n} merchant without activity', '{n} merchants without activity']], td_asleep_s: ['Aucune demande depuis 30 jours', 'No request for 30 days'],
+  td_susp: [['{n} marchand suspendu', '{n} marchands suspendus'], ['{n} suspended merchant', '{n} suspended merchants']], td_susp_s: ['Ils ne peuvent pas se connecter', 'They cannot sign in'],
+  top: ['Meilleurs marchands', 'Top merchants'], top_none: ['Aucun paiement reçu pour le moment.', 'No payment received yet.'], see_all: ['Tout voir', 'See all'],
+  statuses: ['Où en sont les demandes', 'Where the requests stand'],
+  funnel: ['De l’inscription au premier paiement', 'From sign-up to first payment'],
+  fn_1: ['Inscrits', 'Signed up'], fn_2: ['Ont ajouté un produit ou un service', 'Added a product or a service'], fn_3: ['Ont demandé un paiement', 'Requested a payment'], fn_4: ['Ont été payés', 'Got paid'], fn_5: ['Actifs sur 30 jours', 'Active in the last 30 days'],
+  split: ['D’où vient l’argent', 'Where the money comes from'], by_type: ['Activité', 'Activity'], by_city: ['Ville', 'City'], unknown: ['Non indiqué', 'Not given'], shops: [['{n} marchand', '{n} marchands'], ['{n} merchant', '{n} merchants']],
+  ch_signups: ['Inscriptions', 'Sign-ups'], ch_orders: ['Demandes créées', 'Requests created'], ch_paid: ['Reçu (simulé)', 'Received (simulated)'],
+  now_week: ['{k} cette semaine', '{k} this week'], week_of: ['{k}, semaine du {d}', '{k}, week of {d}'], see_table: ['Voir les chiffres', 'See the numbers'], see_chart: ['Voir le graphique', 'See the chart'], week: ['Semaine du', 'Week of'],
 
-  ov_sub: ['Toute la plateforme. Montants simulés, en dinars algériens (DZD).', 'Whole platform. Simulated amounts, in Algerian dinars (DZD).'],
-  k_merchants: ['Marchands', 'Merchants'],
-  k_merchants_h: ['{a} actifs sur 30 j · {s} suspendus', '{a} active in 30 days · {s} suspended'],
-  k_orders: ['Demandes de paiement', 'Payment requests'],
-  k_orders_h: ['{p} produits · {c} clients · {r} dossiers', '{p} products · {c} customers · {r} income files'],
-  k_paid: ['Total reçu (simulé)', 'Total received (simulated)'],
-  k_paid_h: ['Par lien {l} · déclaré à la main {d}', 'By link {l} · marked by hand {d}'],
-  k_pending: ['En attente (simulé)', 'Waiting (simulated)'],
-  k_pending_h: ['dont données de démo : {n} demandes', 'of which demo seed: {n} requests'],
-  by_status: ['Par statut', 'By status'],
-  per_week: ['Par semaine (12 dernières semaines, heure d\u2019Alger)', 'Per week (last 12 weeks, Algiers time)'],
-  ch_signups: ['Inscriptions', 'Sign-ups'],
-  ch_orders: ['Demandes créées', 'Requests created'],
-  ch_paid: ['Montant reçu (simulé)', 'Amount received (simulated)'],
-  week_of: ['Semaine du {d}', 'Week of {d}'],
-  see_table: ['Voir les chiffres', 'See the numbers'],
-  week: ['Semaine', 'Week'],
+  st_paid: ['Payé', 'Paid'], st_pending: ['En attente', 'Waiting'], st_failed: ['Échoué', 'Failed'], st_canceled: ['Annulé', 'Canceled'], st_expired: ['Expiré', 'Expired'], st_late: ['En retard', 'Late'], st_all: ['Tous', 'All'],
+  kind_order: ['Lien à payer', 'Link to pay'], kind_invoice: ['Facture', 'Invoice'], kind_quick: ['Paiement sur place', 'Paid on the spot'],
+  m_card_simulation: ['Carte (simulée)', 'Card (simulated)'], m_cash: ['Espèces', 'Cash'], m_transfer: ['Virement', 'Transfer'], m_other: ['Autre', 'Other'],
+  bt_freelance: ['Freelance', 'Freelancer'], bt_services: ['Services', 'Services'], bt_digital: ['Produits numériques', 'Digital products'], bt_shop: ['Boutique', 'Shop'],
+  u_fixed: ['prix fixe', 'fixed price'], u_package: ['forfait', 'package'], u_hour: ['heure', 'hour'], u_day: ['jour', 'day'], u_month: ['mois', 'month'], u_item: ['pièce', 'item'],
 
-  st_paid: ['Payé', 'Paid'],
-  st_pending: ['En attente', 'Waiting'],
-  st_failed: ['Échoué', 'Failed'],
-  st_canceled: ['Annulé', 'Canceled'],
-  st_expired: ['Expiré', 'Expired'],
-  st_late: ['En retard', 'Late'],
-  st_all: ['Tous les statuts', 'All statuses'],
+  m_count: [['{n} marchand sur la plateforme', '{n} marchands sur la plateforme'], ['{n} merchant on the platform', '{n} merchants on the platform']],
+  m_ph: ['Nom, ville, activité, e-mail', 'Name, city, activity, email'], search: ['Rechercher', 'Search'],
+  m_none: ['Aucun marchand ne correspond.', 'No merchant matches.'], m_cut: ['Les {n} marchands les plus récents sont affichés.', 'The {n} most recent merchants are shown.'],
+  sh_all: ['Tous', 'All'], sh_active: ['Actifs', 'Active'], sh_never: ['Jamais payés', 'Never paid'], sh_asleep: ['Sans activité', 'No activity'], sh_suspended: ['Suspendus', 'Suspended'],
+  sort: ['Trier par', 'Sort by'], so_recent: ['Plus récents', 'Newest'], so_paid: ['Montant reçu', 'Amount received'], so_orders: ['Nombre de demandes', 'Number of requests'], so_last: ['Dernière activité', 'Last activity'], so_name: ['Nom', 'Name'],
+  c_shop: ['Marchand', 'Merchant'], c_city: ['Ville', 'City'], c_type: ['Activité', 'Activity'], c_joined: ['Inscrit le', 'Joined'], c_last: ['Dernière demande', 'Last request'], c_orders: ['Demandes', 'Requests'], c_received: ['Reçu (simulé)', 'Received (simulated)'], c_status: ['Statut', 'Status'],
+  n_paid: [['{n} payée', '{n} payées'], ['{n} paid', '{n} paid']], n_req: [['{n} demande', '{n} demandes'], ['{n} request', '{n} requests']], never: ['Jamais', 'Never'],
+  active: ['Actif', 'Active'], suspended: ['Suspendu', 'Suspended'], is_admin: ['Équipe', 'Team'], of_n: ['{a}–{b} sur {n}', '{a}–{b} of {n}'], prev: ['Précédent', 'Previous'], next: ['Suivant', 'Next'],
 
-  kind_order: ['Commande', 'Order'],
-  kind_invoice: ['Facture', 'Invoice'],
-  kind_quick: ['Encaissement', 'Quick charge'],
-  m_card_simulation: ['Carte (simulée)', 'Card (simulated)'],
-  m_cash: ['Espèces', 'Cash'],
-  m_transfer: ['Virement', 'Transfer'],
-  bt_freelance: ['Indépendant', 'Freelancer'],
-  bt_services: ['Services', 'Services'],
-  bt_digital: ['Numérique', 'Digital'],
-  bt_shop: ['Boutique', 'Shop'],
-
-  m_sub: ['Recherche par nom, ville, activité, e-mail ou identifiant.', 'Search by name, city, activity, email or ID.'],
-  search: ['Rechercher', 'Search'],
-  m_none: ['Aucun marchand ne correspond.', 'No merchant matches.'],
-  c_shop: ['Boutique', 'Shop'],
-  c_city: ['Ville', 'City'],
-  c_type: ['Type', 'Type'],
-  c_joined: ['Inscrit le', 'Joined'],
-  c_orders: ['Demandes', 'Requests'],
-  c_received: ['Reçu (simulé)', 'Received (simulated)'],
-  c_status: ['Statut', 'Status'],
-  active: ['Actif', 'Active'],
-  suspended: ['Suspendu', 'Suspended'],
-  is_admin: ['Admin', 'Admin'],
-  of_n: ['{a}–{b} sur {n}', '{a}–{b} of {n}'],
-  prev: ['Précédent', 'Previous'],
-  next: ['Suivant', 'Next'],
-
-  back_list: ['Tous les marchands', 'All merchants'],
-  not_found: ['Marchand introuvable.', 'Merchant not found.'],
-  last_login: ['Dernière connexion', 'Last sign-in'],
-  activity: ['Activité', 'Activity'],
-  confirmed: ['E-mail confirmé', 'Email confirmed'],
-  id: ['Identifiant', 'ID'],
-  yes: ['Oui', 'Yes'],
-  no: ['Non', 'No'],
-  t_orders: ['Demandes', 'Requests'],
-  t_customers: ['Clients', 'Customers'],
-  t_products: ['Produits', 'Products'],
-  t_reports: ['Dossiers de revenus', 'Income files'],
-  see_all_orders: ['Voir toutes ses demandes', 'See all their requests'],
-  shown_last: ['300 plus récentes affichées sur {n}.', 'Latest 300 shown of {n}.'],
-  danger: ['Actions qui modifient des données', 'Actions that change data'],
-  danger_text: ['Chaque action demande un motif et un mot de confirmation, et elle est enregistrée dans le journal.', 'Each action asks for a reason and a confirmation word, and is written to the audit log.'],
-  a_suspend: ['Suspendre le marchand', 'Suspend merchant'],
-  a_unsuspend: ['Réactiver le marchand', 'Reactivate merchant'],
-  a_delete: ['Supprimer ses données', 'Delete their data'],
+  see_log: ['Qui a consulté ce marchand ?', 'Who viewed this merchant?'], back_list: ['Tous les marchands', 'All merchants'], not_found: ['Marchand introuvable.', 'Merchant not found.'],
+  last_login: ['Dernière connexion', 'Last sign-in'], activity: ['Activité', 'Activity'], confirmed: ['E-mail confirmé', 'Email confirmed'], id: ['Identifiant', 'ID'], yes: ['Oui', 'Yes'], no: ['Non', 'No'],
+  t_orders: ['Demandes', 'Requests'], t_customers: ['Clients', 'Customers'], t_products: ['Produits', 'Products'], t_reports: ['Dossiers', 'Income files'],
+  see_all_orders: ['Voir et filtrer toutes ses demandes', 'See and filter all their requests'], shown_last: ['Les 25 plus récentes sur {n}.', 'The latest 25 of {n}.'],
+  danger: ['Suspendre ou supprimer', 'Suspend or delete'], danger_text: ['Chaque action demande un motif et un mot de confirmation, et elle est écrite dans le journal.', 'Each action asks for a reason and a confirmation word, and is written to the log.'],
+  a_suspend: ['Suspendre le marchand', 'Suspend merchant'], a_unsuspend: ['Réactiver le marchand', 'Reactivate merchant'], a_delete: ['Supprimer ses données', 'Delete their data'],
   a_suspend_t: ['Le marchand ne pourra plus se connecter. Ses sessions ouvertes sont fermées (un jeton déjà émis reste valable 1 heure au plus). Ses données sont gardées.', 'The merchant can no longer sign in. Open sessions are closed (a token already issued stays valid for 1 hour at most). Their data is kept.'],
   a_unsuspend_t: ['Le marchand pourra de nouveau se connecter.', 'The merchant will be able to sign in again.'],
-  a_delete_t: ['Supprime définitivement ses demandes, clients, produits, notifications et dossiers de revenus. Le compte et le profil restent. Impossible d\u2019annuler.', 'Permanently deletes their requests, customers, products, notifications and income files. The account and profile stay. Cannot be undone.'],
-  reason: ['Motif (obligatoire, 5 caractères minimum)', 'Reason (required, 5 characters minimum)'],
-  type_word: ['Pour confirmer, tapez {w}', 'To confirm, type {w}'],
-  cancel: ['Annuler', 'Cancel'],
-  done_suspend: ['Marchand suspendu.', 'Merchant suspended.'],
-  done_unsuspend: ['Marchand réactivé.', 'Merchant reactivated.'],
-  done_delete: ['Données supprimées : {o} demandes, {c} clients, {p} produits.', 'Data deleted: {o} requests, {c} customers, {p} products.'],
-  e_CONFIRMATION_REQUISE: ['Mot de confirmation incorrect.', 'Wrong confirmation word.'],
-  e_MOTIF_REQUIS: ['Indiquez un motif (5 caractères minimum).', 'Give a reason (5 characters minimum).'],
-  e_CIBLE_ADMIN: ['Impossible : ce compte est administrateur.', 'Not allowed: this account is an admin.'],
-  e_MARCHAND_INTROUVABLE: ['Marchand introuvable.', 'Merchant not found.'],
-  e_FILTRE_INVALIDE: ['Filtre invalide.', 'Invalid filter.'],
-  e_generic: ['L\u2019opération a échoué.', 'The operation failed.'],
+  a_delete_t: ['Supprime définitivement ses demandes, clients, produits, notifications et dossiers de revenus. Le compte et le profil restent. Impossible d’annuler.', 'Permanently deletes their requests, customers, products, notifications and income files. The account and profile stay. Cannot be undone.'],
+  reason: ['Motif (5 caractères minimum)', 'Reason (5 characters minimum)'], type_word: ['Pour confirmer, tapez', 'To confirm, type'], cancel: ['Annuler', 'Cancel'],
+  done_suspend: ['Marchand suspendu.', 'Merchant suspended.'], done_unsuspend: ['Marchand réactivé.', 'Merchant reactivated.'], done_delete: ['Données supprimées (demandes : {o}, clients : {c}, produits : {p}).', 'Data deleted (requests: {o}, customers: {c}, products: {p}).'],
+  e_CONFIRMATION_REQUISE: ['Mot de confirmation incorrect.', 'Wrong confirmation word.'], e_MOTIF_REQUIS: ['Indiquez un motif (5 caractères minimum).', 'Give a reason (5 characters minimum).'],
+  e_CIBLE_ADMIN: ['Impossible : ce compte est administrateur.', 'Not allowed: this account is an admin.'], e_MARCHAND_INTROUVABLE: ['Marchand introuvable.', 'Merchant not found.'], e_FILTRE_INVALIDE: ['Filtre invalide.', 'Invalid filter.'], e_generic: ['L’opération a échoué.', 'The operation failed.'],
 
-  c_date: ['Date', 'Date'],
-  c_ref: ['Réf.', 'Ref.'],
-  c_kind: ['Type', 'Type'],
-  c_item: ['Article', 'Item'],
-  c_customer: ['Client', 'Customer'],
-  c_phone: ['Téléphone', 'Phone'],
-  c_amount: ['Montant', 'Amount'],
-  c_method: ['Mode', 'Method'],
-  c_merchant: ['Marchand', 'Merchant'],
-  c_name: ['Nom', 'Name'],
-  c_consent: ['Accord WhatsApp', 'WhatsApp consent'],
-  c_notes: ['Notes du marchand', 'Merchant notes'],
-  c_seen: ['Dernière visite', 'Last seen'],
-  c_price: ['Prix', 'Price'],
-  c_unit: ['Unité', 'Unit'],
-  c_stock: ['Stock (réservé · vendu)', 'Stock (reserved · sold)'],
-  c_active: ['En vente', 'On sale'],
-  c_months: ['Mois', 'Months'],
-  c_score: ['Score', 'Score'],
-  c_total: ['Total', 'Total'],
-  c_avg: ['Moyenne / mois', 'Average / month'],
-  c_expires: ['Expire', 'Expires'],
-  c_revoked: ['Révoqué', 'Revoked'],
-  c_opens: ['Ouvertures', 'Opens'],
-  no_rows: ['Rien pour le moment.', 'Nothing yet.'],
-  demo_row: ['démo', 'demo'],
-  not_tracked: ['non suivi', 'not tracked'],
+  c_date: ['Date', 'Date'], c_ref: ['Réf.', 'Ref.'], c_kind: ['Type', 'Type'], c_item: ['Article', 'Item'], c_qty: ['Quantité', 'Quantity'], c_customer: ['Client', 'Customer'], c_phone: ['Téléphone', 'Phone'], c_amount: ['Montant', 'Amount'], c_method: ['Mode', 'Method'], c_merchant: ['Marchand', 'Merchant'], c_detail: ['Détail', 'Details'],
+  c_name: ['Nom', 'Name'], c_consent: ['Accord WhatsApp', 'WhatsApp consent'], c_notes: ['Notes du marchand', 'Merchant notes'], c_seen: ['Dernière visite', 'Last seen'], c_price: ['Prix', 'Price'], c_stock: ['Stock', 'Stock'], c_sold: ['Vendus', 'Sold'], c_active: ['En vente', 'On sale'],
+  c_months: ['Période', 'Period'], n_months: ['{n} mois', '{n} months'], c_score: ['Score', 'Score'], c_total: ['Total', 'Total'], c_avg: ['Moyenne / mois', 'Average / month'], c_expires: ['Expire le', 'Expires'], c_opens: ['Ouvertures', 'Opens'], revoked: ['Révoqué le {d}', 'Revoked on {d}'], until: ['Valable jusqu’au {d}', 'Valid until {d}'], n_opens: [['ouvert {n} fois', 'ouvert {n} fois'], ['opened {n} time', 'opened {n} times']],
+  no_rows: ['Rien pour le moment.', 'Nothing yet.'], demo_row: ['démo', 'demo'], not_tracked: ['non suivi', 'not tracked'], in_stock: ['{n} en stock', '{n} in stock'], n_sold: [['{n} vendu', '{n} vendus'], ['{n} sold', '{n} sold']], off_sale: ['retiré de la vente', 'off sale'], wa_ok: ['WhatsApp : oui', 'WhatsApp: yes'], wa_no: ['WhatsApp : non', 'WhatsApp: no'],
 
-  o_sub: ['Toutes les demandes de paiement de tous les marchands.', 'Every payment request from every merchant.'],
-  f_status: ['Statut', 'Status'],
-  f_from: ['Du', 'From'],
-  f_to: ['Au', 'To'],
-  f_merchant: ['Marchand', 'Merchant'],
-  f_all_merchants: ['Tous les marchands', 'All merchants'],
-  f_search: ['Réf., article, client, boutique', 'Ref., item, customer, shop'],
-  apply: ['Filtrer', 'Filter'],
-  reset: ['Effacer', 'Clear'],
-  o_totals: ['{n} demandes · montant {a} · dont reçu {p} (simulé)', '{n} requests · amount {a} · received {p} (simulated)'],
+  o_ph: ['Réf., article, client, marchand', 'Ref., item, customer, merchant'], o_sub: ['Toutes les demandes de paiement, de tous les marchands', 'Every payment request, from every merchant'],
+  filters: ['Filtres', 'Filters'], f_status: ['Statut', 'Status'], f_from: ['Du', 'From'], f_to: ['Au', 'To'], f_merchant: ['Marchand', 'Merchant'], f_all_merchants: ['Tous', 'All'], period: ['Période', 'Period'],
+  p_all: ['Tout', 'All'], p_today: ['Aujourd’hui', 'Today'], p_d7: ['7 jours', '7 days'], p_d30: ['30 jours', '30 days'], reset: ['Effacer les filtres', 'Clear filters'],
+  s_n: ['Demandes', 'Requests'], s_amt: ['Montant', 'Amount'], s_paid: ['Reçu (simulé)', 'Received (simulated)'], o_none: ['Aucune demande ne correspond.', 'No request matches.'],
+  tl_created: ['Demande créée', 'Request created'], tl_opened: [['Ouverte par le client ({n} fois)', 'Ouverte par le client ({n} fois)'], ['Opened by the customer ({n} time)', 'Opened by the customer ({n} times)']], tl_notopen: ['Pas encore ouverte par le client', 'Not opened by the customer yet'],
+  tl_paid: ['Payée · {m}', 'Paid · {m}'], tl_failed: ['Paiement échoué', 'Payment failed'], tl_expired: ['Lien expiré', 'Link expired'], tl_canceled_c: ['Annulée par le client', 'Canceled by the customer'], tl_canceled_m: ['Annulée par le marchand', 'Canceled by the merchant'],
+  tl_due: ['À payer avant cette date', 'To be paid by this date'], tl_late: ['Date de paiement dépassée', 'Payment date passed'], tl_exp: ['Le lien expire', 'The link expires'],
+  r_price: ['prix', 'price'], r_changed_mind: ['a changé d’avis', 'changed their mind'], r_delivery: ['livraison', 'delivery'], r_not_as_described: ['ne correspond pas', 'not as described'], r_found_elsewhere: ['trouvé ailleurs', 'found elsewhere'], r_merchant: ['choix du marchand', 'merchant’s choice'], r_other: ['autre raison', 'other reason'],
 
-  a_sub: ['Qui a consulté ou modifié quoi, et quand. Ce journal ne peut être ni modifié ni effacé.', 'Who viewed or changed what, and when. This log cannot be edited or deleted.'],
-  f_action: ['Type d\u2019entrée', 'Entry type'],
-  f_all_actions: ['Tout', 'Everything'],
-  f_view: ['Consultations', 'Views'],
-  f_reveal: ['Numéros affichés', 'Phones shown'],
-  f_actionx: ['Actions (modifications)', 'Actions (changes)'],
-  f_session: ['Connexions', 'Sessions'],
-  c_when: ['Date et heure', 'Date and time'],
-  c_admin: ['Admin', 'Admin'],
-  c_action: ['Action', 'Action'],
-  c_detail: ['Détail', 'Detail'],
-  'session.start': ['Connexion admin', 'Admin sign-in'],
-  'session.end': ['Déconnexion', 'Sign-out'],
-  'view.overview': ['Vue d\u2019ensemble consultée', 'Overview viewed'],
-  'view.merchants': ['Liste des marchands consultée', 'Merchant list viewed'],
-  'view.merchant': ['Fiche marchand consultée', 'Merchant viewed'],
-  'view.orders': ['Commandes consultées', 'Orders viewed'],
-  'view.audit': ['Journal consulté', 'Audit log viewed'],
-  'reveal.phone': ['Numéro de téléphone affiché', 'Phone number shown'],
-  'action.suspend': ['Marchand suspendu', 'Merchant suspended'],
-  'action.unsuspend': ['Marchand réactivé', 'Merchant reactivated'],
-  'action.delete_data': ['Données supprimées', 'Data deleted']
+  a_sub: ['Qui a consulté ou modifié quoi, et quand. Personne ne peut modifier ni effacer ce journal.', 'Who viewed or changed what, and when. Nobody can edit or delete this log.'],
+  l_all: ['Tout', 'Everything'], l_view: ['Consultations', 'Views'], l_action: ['Modifications', 'Changes'], l_session: ['Connexions', 'Sign-ins'], l_reveal: ['Numéros affichés', 'Phones shown'],
+  'session.start': ['Connexion', 'Signed in'], 'session.end': ['Déconnexion', 'Signed out'], 'view.overview': ['Vue d’ensemble consultée', 'Overview viewed'], 'view.merchants': ['Liste des marchands consultée', 'Merchant list viewed'], 'view.merchant': ['Fiche marchand consultée', 'Merchant file viewed'],
+  'view.orders': ['Paiements consultés', 'Payments viewed'], 'view.audit': ['Journal consulté', 'Log viewed'], 'reveal.phone': ['Numéro de téléphone affiché', 'Phone number shown'], 'action.suspend': ['Marchand suspendu', 'Merchant suspended'], 'action.unsuspend': ['Marchand réactivé', 'Merchant reactivated'], 'action.delete_data': ['Données supprimées', 'Data deleted'],
+  d_search: ['recherche « {v} »', 'search “{v}”'], d_status: ['statut : {v}', 'status: {v}'], d_from: ['du {v}', 'from {v}'], d_to: ['au {v}', 'to {v}'], d_row: ['à partir de la ligne {v}', 'from row {v}'], d_reason: ['motif : {v}', 'reason: {v}'], d_filter: ['filtre : {v}', 'filter: {v}'], d_missing: ['introuvable', 'not found'], d_counts: ['demandes : {o}, clients : {c}, produits : {p}', 'requests: {o}, customers: {c}, products: {p}'],
+  today: ['Aujourd’hui', 'Today'], yesterday: ['Hier', 'Yesterday'], only_shop: ['Seulement : {m}', 'Only: {m}'], this_shop: ['ce marchand', 'this merchant'],
 };
 let LANG = localStorage.getItem('nx_admin_lang') === 'en' ? 'en' : 'fr';
 const t = (k, v) => {
   let s = (DICT[k] || [k, k])[LANG === 'en' ? 1 : 0];
-  if (v) s = s.replace(/\{(\w+)\}/g, (_, x) => (v[x] == null ? '' : v[x]));
-  return s;
+  if (Array.isArray(s)) { const n = Number(v && v.n); s = s[(LANG === 'en' ? n === 1 : n < 2) ? 0 : 1]; } // French counts 0 as singular
+  return v ? s.replace(/\{(\w+)\}/g, (_, x) => (v[x] == null ? '' : typeof v[x] === 'number' ? int(v[x]) : v[x])) : s;
 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const T = (k, v) => esc(t(k, v));
+const bdi = s => `<bdi>${esc(s)}</bdi>`; // names may be Arabic: they never disturb the text around them
 const LOC = () => (LANG === 'en' ? 'en-GB' : 'fr-FR');
-const nf = (n, o) => new Intl.NumberFormat(LOC(), o).format(n);
+const nf = (n, o) => new Intl.NumberFormat(LOC(), o).format(n).replace(/\u202f/g, '\u00a0'); // the thin space is hard to see at this size
 const int = n => nf(Number(n) || 0);
 const money = n => nf(Math.round(Number(n) || 0), { style: 'currency', currency: 'DZD', maximumFractionDigits: 0, minimumFractionDigits: 0 });
-const fmtD = (s, time) => (s ? new Intl.DateTimeFormat(LOC(), time === false
-  ? { dateStyle: 'medium', timeZone: 'Africa/Algiers' }
-  : { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Algiers' }).format(new Date(s)) : '—');
+const tileMoney = n => `<span class="${Number(n) >= 1e6 ? 'long' : ''}">${esc(money(n)).replace('DZD', '<small>DZD</small>')}</span>`;
+const pct = x => nf(x, { style: 'percent', maximumFractionDigits: 0 });
+const fmt = (v, o) => (v ? new Intl.DateTimeFormat(LOC(), Object.assign({ timeZone: 'Africa/Algiers' }, o)).format(new Date(v)) : '—');
+const fDay = v => fmt(v, { day: 'numeric', month: 'short', year: 'numeric' });
+const fNear = v => fmt(v, Object.assign({ day: 'numeric', month: 'short' }, v && dayKey(v).slice(0, 4) !== dayKey(Date.now()).slice(0, 4) && { year: 'numeric' })); // the year only when it is not this one
+const fTime = v => fmt(v, { hour: '2-digit', minute: '2-digit' });
+const fFull = v => fmt(v, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const dayKey = v => new Date(new Date(v).getTime() + TZ).toISOString().slice(0, 10);
+const weekKey = v => { const d = new Date(new Date(v).getTime() + TZ); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+const dayTitle = v => { const k = dayKey(v); return k === dayKey(Date.now()) ? t('today') : k === dayKey(Date.now() - DAY) ? t('yesterday') : fmt(v, { weekday: 'long', day: 'numeric', month: 'long' }); };
+const idle = v => (v ? Math.floor((Date.now() - new Date(v)) / DAY) : Infinity); // whole days since
+const ago = v => { const n = idle(v); return v ? new Intl.RelativeTimeFormat(LOC(), { numeric: 'auto' }).format(-(n < 45 ? n : Math.round(n / 30)), n < 45 ? 'day' : 'month') : t('never'); };
+const phoneTxt = p => { const m = /^213(\d{3})(\d\d)(\d\d)(\d\d)$/.exec(p || ''); return m ? `0${m[1]} ${m[2]} ${m[3]} ${m[4]}` : p ? '+' + p : ''; };
+const fold = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const $ = (s, r = document) => r.querySelector(s);
 
 /* ---------- icons ---------- */
 const IC = {
-  grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
-  store: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>',
-  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
-  shield: '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  out: '<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>',
-  hour: '<path d="M7 3h10M7 21h10M8 3v3l4 6-4 6v3M16 3v3l-4 6 4 6v3"/>',
-  ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
-  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
-  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
-  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
-  pause: '<path d="M9 5v14M15 5v14"/>',
-  play: '<path d="M7 5l12 7-12 7z"/>',
-  left: '<path d="M15 6l-6 6 6 6"/>',
-  right: '<path d="M9 6l6 6-6 6"/>',
-  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
-  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>',
-  money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
-  filter: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
-  refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>'
+  grid: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>', store: '<path d="M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6"/>', receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', hour: '<path d="M7 3h10M7 21h10M8 3v3l4 6-4 6v3M16 3v3l-4 6 4 6v3"/>', ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>', alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', pause: '<path d="M9 5v14M15 5v14"/>', play: '<path d="M7 5l12 7-12 7z"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>', lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>',
+  filter: '<path d="M4 6h16M7 12h10M10 18h4"/>', refresh: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>', phone: '<path d="M6 3h4l1.5 5-2.3 1.6a12 12 0 0 0 5.2 5.2L16 12.5l5 1.5v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
+  box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', gauge: '<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/><circle cx="12" cy="14.5" r="1.2"/>', plus: '<path d="M12 5v14M5 12h14"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.500 2 7.500 6"/>', arrow: '<path d="M12 5v14M6 13l6 6 6-6"/>',
 };
 const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n] || ''}</svg>`;
 let logoN = 0; // each drawing of the logo gets its own gradient id
 const LOGO = s => { const id = 'nxa' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg>`; };
 
 /* ---------- state ---------- */
+const app = document.getElementById('app'), WIDE = matchMedia('(min-width:960px)'), TABLES = matchMedia('(min-width:1260px)'); // under that, a table would hide its amounts: rows instead
+const noFilter = () => ({ status: '', from: '', to: '', merchant: '', q: '', off: 0 });
 const A = {
-  me: null, seq: 0, bye: '',
-  mq: '', mOff: 0, merchList: null,
-  of: { status: '', from: '', to: '', merchant: '', q: '', off: 0 },
-  af: { action: '', merchant: '', off: 0 },
-  mTab: 'orders', detail: null
+  me: null, seq: 0, bye: '', cur: null, merch: null,
+  mf: { q: '', show: 'all', sort: 'recent' }, of: noFilter(), oOpen: false, af: { action: '', merchant: '', name: '', off: 0 },
+  mTab: 'orders', split: 'type', charts: {}, sel: {}, pos: {},
 };
-const app = document.getElementById('app');
 const sb = window.supabase && window.supabase.createClient
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
       auth: { storageKey: 'nx-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } // kept on this device until « Se déconnecter »
     })
   : null;
 
-/* ---------- small UI helpers ---------- */
+/* ---------- small pieces ---------- */
 let toastT = 0;
 function toast(msg, bad) {
-  let el = $('#toast');
-  if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-  el.className = 'toast' + (bad ? ' bad' : '');
-  el.textContent = msg;
-  el.hidden = false;
-  clearTimeout(toastT);
-  toastT = setTimeout(() => { el.hidden = true; }, 4200);
+  const old = $('#toast'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg; document.body.appendChild(el);
+  clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 5000);
 }
-const demoBand = () => `<div class="demo" role="note">${T('demo')}</div>`;
+const demoBand = () => `<div class="demo" role="note"><span class="short">${T('demo_short')}</span><span class="long">${T('demo')}</span></div>`;
 const langBtns = () => `<div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-act="lang" data-v="fr" aria-pressed="${LANG === 'fr'}">FR</button><button type="button" data-act="lang" data-v="en" aria-pressed="${LANG === 'en'}">EN</button></div>`;
-const STATUS = {
-  paid: ['b-ok', 'check'], pending: ['b-warn', 'clock'], failed: ['b-bad', 'x'],
-  canceled: ['b-mut', 'ban'], expired: ['b-mut', 'hour'], late: ['b-bad', 'alert']
+const STATUS = { paid: ['ok', 'check'], pending: ['warn', 'clock'], failed: ['bad', 'x'], canceled: ['mut', 'ban'], expired: ['mut', 'hour'], late: ['bad', 'alert'] };
+const stOf = o => (o.late ? 'late' : o.status), look = s => STATUS[s] || ['mut', 'clock'];
+const badge = s => `<span class="b b-${look(s)[0]}">${ic(look(s)[1])}${T('st_' + s)}</span>`;
+const named = (pre, k) => (k ? (DICT[pre + k] ? t(pre + k) : k) : '');
+const avatar = (name, big) => {
+  const w = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, '').trim().split(/\s+/).filter(Boolean), ini = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 1)).toUpperCase();
+  return `<span class="av a${[...String(name || '')].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 997, 7) % 5 + 1}${big ? ' big' : ''}" aria-hidden="true">${esc(ini)}</span>`;
 };
-function badge(status) {
-  const s = STATUS[status] || ['b-mut', 'clock'];
-  return `<span class="b ${s[0]}">${ic(s[1])}${T('st_' + status)}</span>`;
-}
-const orderBadge = o => badge(o.late ? 'late' : o.status);
-const kindTxt = k => (DICT['kind_' + k] ? t('kind_' + k) : esc(k || '—'));
-const methodTxt = m => (m ? (DICT['m_' + m] ? T('m_' + m) : esc(m)) : '—');
-const btTxt = b => (b && DICT['bt_' + b] ? T('bt_' + b) : '—');
-const phoneFmt = p => (/^\d+$/.test(p || '') ? '+' + p : p || '');
-// phone numbers are shown in full (the team asked for direct access to its data)
-const phoneCell = p => (p ? `<span class="num nowrap">${esc(phoneFmt(p))}</span>` : '<span class="muted">—</span>');
-function table(cols, rows, empty) {
-  if (!rows.length) return `<div class="tw"><div class="empty">${esc(empty || t('no_rows'))}</div></div>`;
-  return `<div class="tw"><table><thead><tr>${cols.map(c => `<th${c.r ? ' class="r"' : ''} scope="col">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const shopState = m => (m.suspended ? `<span class="b b-bad">${ic('pause')}${T('suspended')}</span>` : `<span class="b b-ok">${ic('check')}${T('active')}</span>`) + (m.is_admin ? ` <span class="b b-ink">${T('is_admin')}</span>` : '');
+const place = m => [m.city, named('bt_', m.business_type)].filter(Boolean).join(' · ') || t('unknown');
+const head = (title, sub, right) => `<div class="hd"><div><h1 tabindex="-1">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div class="hd-r">${right || ''}</div></div>`;
+const kv = (k, v) => (v ? `<div><dt>${T(k)}</dt><dd>${v}</dd></div>` : ''); // a line that has nothing to say is left out
+const refreshBtn = () => `<button type="button" class="btn btn-ic" data-act="refresh" aria-label="${T('refresh')}" title="${T('refresh')}">${ic('refresh')}</button>`;
+const csvBtn = what => `<button type="button" class="btn btn-ic w" data-act="csv" data-v="${what}" aria-label="${T('csv_t')}" title="${T('csv_t')}">${ic('down')}<span class="lbl-w">${T('csv')}</span></button>`;
+const upToDate = at => T('at_time', { t: fTime(at || (A.cur ? A.cur.at : Date.now())) });
+const empty = (msg, icon, more) => `<div class="card empty"><span class="dot-ic mut">${ic(icon || 'search')}</span><p>${esc(msg || t('no_rows'))}</p>${more || ''}</div>`;
+function table(cols, rows) {
+  return `<div class="tw"><table><thead><tr>${cols.map(c => `<th${c.r ? ' class="r"' : ''} scope="col"${c.on ? ` aria-sort="${c.s === 'name' ? 'ascending' : 'descending'}"` : ''}>${c.s ? `<button type="button" data-act="m-sort" data-v="${c.s}">${esc(c.h)}${c.on ? ic('arrow') : ''}</button>` : esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function pager(total, off, size, act) {
   if (total <= size) return '';
-  const a = total ? off + 1 : 0, b = Math.min(off + size, total);
-  return `<div class="pager"><span>${T('of_n', { a: int(a), b: int(b), n: int(total) })}</span>
-    <button type="button" class="btn btn-sm" data-act="${act}" data-off="${Math.max(0, off - size)}" ${off <= 0 ? 'disabled' : ''}>${ic('left', 'i-sm')}${T('prev')}</button>
-    <button type="button" class="btn btn-sm" data-act="${act}" data-off="${off + size}" ${b >= total ? 'disabled' : ''}>${T('next')}${ic('right', 'i-sm')}</button></div>`;
+  const b = Math.min(off + size, total);
+  return `<div class="pager"><button type="button" class="btn" data-act="${act}" data-off="${Math.max(0, off - size)}" ${off <= 0 ? 'disabled' : ''}>${ic('left', 'i-sm')}${T('prev')}</button>
+    <span class="num">${T('of_n', { a: off + 1, b, n: total })}</span>
+    <button type="button" class="btn" data-act="${act}" data-off="${off + size}" ${b >= total ? 'disabled' : ''}>${T('next')}${ic('right', 'i-sm')}</button></div>`;
 }
-const loadingHtml = () => `<div class="grid g4" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div><p class="muted">${T('loading')}</p>`;
-const errorHtml = () => `<div class="card"><p class="err">${T('load_err')}</p><button type="button" class="btn" data-act="retry">${ic('refresh')}${T('retry')}</button></div>`;
+/* rows under the title of their day */
+function byDay(list, date, row) {
+  const out = []; let k = null;
+  list.forEach(x => { const d = dayKey(x[date]); if (d !== k) { if (k) out.push('</div>'); out.push(`<h2 class="day">${esc(dayTitle(x[date]))}</h2><div class="list">`); k = d; } out.push(row(x)); });
+  return out.join('') + (k ? '</div>' : '');
+}
+const loadingHtml = () => `<p class="sr" role="status">${T('loading')}</p><div class="g"><div class="skel tall w7"></div><div class="skel half"></div><div class="skel half"></div><div class="skel"></div><div class="skel"></div></div>`;
+const errorHtml = () => `<div class="card stack"><p class="err" role="alert">${T('load_err')}</p><button type="button" class="btn" data-act="retry">${ic('refresh')}${T('retry')}</button></div>`;
+
+/* ---------- drawings (SVG, sizes in %, no inline styles) ---------- */
+const bar = (share, cls) => `<svg class="hb" aria-hidden="true"><rect class="tr" width="100%" height="10" rx="5"/>${share > 0 ? `<rect class="v${cls ? ' ' + cls : ''}" width="${Math.max(1.5, Math.min(100, share * 100)).toFixed(1)}%" height="10" rx="5"/>` : ''}</svg>`;
+const barRow = (name, value, share, href) => `<${href ? `a href="${href}"` : 'div'} class="hb-row"><span class="hb-t"><span class="nm">${name}</span><span class="vl num">${value}</span></span>${bar(share)}</${href ? 'a' : 'div'}>`;
+const ST5 = ['paid', 'pending', 'failed', 'expired', 'canceled'];
+function splitBar(by) {
+  const sum = ST5.reduce((n, s) => n + (Number(by[s]) || 0), 0) || 1; let x = 0;
+  return `<svg class="stk" role="img" aria-label="${ST5.filter(s => by[s]).map(s => t('st_' + s) + ' ' + int(by[s])).join(', ')}">${ST5.filter(s => by[s]).map(s => { const w = by[s] / sum * 100, r = `<rect class="s-${s}" x="${x.toFixed(2)}%" width="${w.toFixed(2)}%" height="22"/>`; x += w; return r; }).join('')}</svg>`;
+}
+const key = s => `<svg class="key" aria-hidden="true"><rect class="s-${s}" width="12" height="12" rx="4"/></svg>`;
+const shortDay = d => new Intl.DateTimeFormat(LOC(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
+/* 12 weeks, one series: the figure above is the week you touch, this week to begin with */
+function weekChart(id, weeks, k, f, name, tall) {
+  const H = !tall ? 116 : WIDE.matches ? 176 : 124, base = H - 22, n = weeks.length || 1, s = 100 / n, p = x => x.toFixed(2) + '%', vals = weeks.map(w => Number(w[k]) || 0), max = Math.max(1, ...vals);
+  A.charts[id] = { weeks, vals, f, name }; A.sel[id] = n - 1;
+  const cols = weeks.map((w, i) => {
+    const h = vals[i] ? Math.max(4, vals[i] / max * (base - 4)) : 3; // the bar goes on below the line, where it is cut: round head, square foot
+    return `<g class="col${i === n - 1 ? ' on' : ''}" data-c="${id}" data-i="${i}"><rect class="${vals[i] ? 'bar' : 'zero'}" x="${p((i + .16) * s)}" y="${(base - h).toFixed(1)}" width="${p(s * .68)}" height="${(h + 8).toFixed(1)}" rx="${vals[i] ? 5 : 1.5}"/><rect class="hit" x="${p(i * s)}" width="${p(s)}" height="${base}"/></g>`;
+  }).join('');
+  const days = weeks.map((w, i) => ((n - 1 - i) % (tall ? 4 : 6) ? '' : `<text x="${p(i === n - 1 ? 100 - s * .16 : (i + .5) * s)}" y="${H - 5}" text-anchor="${i === n - 1 ? 'end' : 'middle'}">${esc(shortDay(w.week))}</text>`)).join('');
+  return `<p class="ch-l" id="cl-${id}">${esc(weekLabel(id, n - 1))}</p><p class="ch-v num" id="cv-${id}">${esc(f(vals[n - 1] || 0))}</p>
+    <svg class="cols" width="100%" height="${H}" role="img" aria-label="${esc(name)}"><svg width="100%" height="${base}">${cols}</svg>${days}</svg>`;
+}
+const weekTable = id => { const c = A.charts[id]; return `<details class="tv"><summary><span class="c1">${T('see_table')}</span><span class="c2">${T('see_chart')}</span></summary><div class="tv-b" tabindex="0" role="region" aria-label="${esc(c.name)}"><table><thead><tr><th scope="col">${T('week')}</th><th class="r" scope="col">${esc(c.name)}</th></tr></thead><tbody>${c.weeks.map((w, i) => `<tr><td class="num">${esc(shortDay(w.week))}</td><td class="r num">${esc(c.f(c.vals[i]))}</td></tr>`).reverse().join('')}</tbody></table></div></details>`; };
+function weekLabel(id, i) {
+  const c = A.charts[id], last = i === c.weeks.length - 1, d = c.weeks[i] ? shortDay(c.weeks[i].week) : '';
+  return id === 'paid' ? (last ? t('ov_week') : t('ov_weekof', { d })) : t(last ? 'now_week' : 'week_of', { k: c.name, d });
+}
+function pickWeek(id, i) {
+  const c = A.charts[id]; if (!c || A.sel[id] === i || !$('#cv-' + id)) return;
+  A.sel[id] = i;
+  document.querySelectorAll(`[data-c="${id}"]`).forEach(g => g.classList.toggle('on', Number(g.dataset.i) === i));
+  $('#cl-' + id).textContent = weekLabel(id, i); $('#cv-' + id).textContent = c.f(c.vals[i]);
+}
 
 /* ---------- database calls (every check happens in the database) ---------- */
 class GateError extends Error {}
 const ERR_CODE = e => {
   const m = String((e && (e.message || e.details || e.hint)) || '');
-  const k = ['ACCES_REFUSE', 'MFA_REQUISE', 'SESSION_INVALIDE', 'SESSION_EXPIREE', 'CONFIRMATION_REQUISE', 'MOTIF_REQUIS', 'CIBLE_ADMIN', 'MARCHAND_INTROUVABLE', 'FILTRE_INVALIDE', 'SOURCE_INVALIDE'].find(x => m.includes(x));
-  return k || '';
+  return ['ACCES_REFUSE', 'MFA_REQUISE', 'SESSION_INVALIDE', 'SESSION_EXPIREE', 'CONFIRMATION_REQUISE', 'MOTIF_REQUIS', 'CIBLE_ADMIN', 'MARCHAND_INTROUVABLE', 'FILTRE_INVALIDE'].find(x => m.includes(x)) || '';
 };
 async function rpc(name, args) {
   const { data, error } = await sb.rpc(name, args || {});
@@ -504,31 +648,43 @@ async function rpc(name, args) {
   return data;
 }
 const errText = e => t(e && e.code && DICT['e_' + e.code] ? 'e_' + e.code : 'e_generic');
+/* every shop, once: searching, sorting and the insights then happen on this page */
+async function loadMerchants(fresh) {
+  if (!fresh && A.merch && Date.now() - A.merch.at < 3e5) return A.merch;
+  let rows = [], total = 0;
+  while (rows.length < MAX_SHOPS) {
+    const d = await rpc('admin_merchants', { p_search: null, p_limit: 200, p_offset: rows.length }), more = d.rows || [];
+    rows = rows.concat(more); total = Number(d.total) || rows.length;
+    if (!more.length || rows.length >= total) break;
+  }
+  return (A.merch = { at: Date.now(), rows, total });
+}
 
 /* ---------- sign-in (email + access code) and sign-out ---------- */
 function authShell(inner) {
-  app.innerHTML = `${demoBand()}<div class="auth"><div class="row"><div class="logo-big">${LOGO(36)}<span>NexaPay</span> <span class="tag">${T('admin')}</span></div><span class="sp"></span>${langBtns()}</div><div class="card stack">${inner}</div><p class="muted small">${T('team_only')}</p></div>`;
+  document.title = 'NexaPay · Admin';
+  app.innerHTML = `${demoBand()}<div class="auth"><div class="auth-hero"><div class="auth-t"><span class="brand">${LOGO(34)}<span>NexaPay</span><span class="tag">${T('admin')}</span></span>${langBtns()}</div><h1>${T('login_title')}</h1><p>${T('team_only')}</p></div><div class="card stack">${inner}</div></div>`;
 }
 function showLogin(msg, isErr) {
   A.me = null;
-  authShell(`<h1>${T('login_title')}</h1>
-    ${msg ? `<p class="${isErr ? 'err' : 'info'}" role="alert">${esc(msg)}</p>` : ''}
+  authShell(`${msg ? `<p class="${isErr ? 'err' : 'info'}" role="alert">${esc(msg)}</p>` : ''}
     ${sb ? '' : `<p class="err" role="alert">${T('lib_err')}</p>`}
     <form id="f-login" class="stack" novalidate>
-      <div><label class="f" for="em">${T('email')}</label><input class="in" id="em" type="email" autocomplete="username" required></div>
-      <div><label class="f" for="pw">${T('password')}</label><input class="in" id="pw" type="password" autocomplete="current-password" required></div>
+      <div><label class="f" for="em">${T('email')}</label><input class="in" id="em" type="email" inputmode="email" autocomplete="username" required></div>
+      <div><label class="f" for="pw">${T('password')}</label><div class="pw"><input class="in" id="pw" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" required><button type="button" data-act="pw" aria-label="${T('show_code')}">${ic('eye')}</button></div></div>
       <p class="err" id="login-err" role="alert" hidden></p>
-      <button class="btn btn-pri" type="submit" ${sb ? '' : 'disabled'}>${ic('lock')}${T('sign_in')}</button>
+      <button class="btn btn-pri block" type="submit" ${sb ? '' : 'disabled'}>${ic('lock')}${T('sign_in')}</button>
     </form>`);
-  const em = $('#em'); if (em) em.focus();
+  const em = $('#em'); if (em && WIDE.matches) em.focus();
 }
 async function denied() {
+  A.me = null; closeOv();
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* ignore */ }
-  authShell(`<h1>${T('denied_title')}</h1><p class="err">${T('denied_text')}</p><button class="btn" type="button" data-act="to-login">${T('back_login')}</button>`);
+  authShell(`<h2>${T('denied_title')}</h2><p class="err" role="alert">${T('denied_text')}</p><button class="btn block" type="button" data-act="to-login">${T('back_login')}</button>`);
 }
 async function logout(why, skipEnd) {
   if (!skipEnd && A.me) { try { await sb.rpc('admin_end_session', { p_reason: 'manual' }); } catch (_) { /* ignore */ } }
-  A.me = null; A.merchList = null; A.detail = null;
+  Object.assign(A, { me: null, merch: null, cur: null, of: noFilter(), mf: { q: '', show: 'all', sort: 'recent' }, af: { action: '', merchant: '', name: '', off: 0 } }); closeOv();
   try { await sb.auth.signOut({ scope: 'local' }); } catch (_) { /* ignore */ }
   history.replaceState(null, '', location.pathname);
   showLogin(t(why === 'expired' ? 'bye_expired' : 'bye_manual'), why === 'expired');
@@ -542,363 +698,377 @@ async function gate() {
   shell(); route();
 }
 
-/* ---------- console shell ---------- */
-const NAV = [['overview', 'grid', 'nav_overview'], ['merchants', 'store', 'nav_merchants'], ['orders', 'receipt', 'nav_orders'], ['audit', 'shield', 'nav_audit']];
+/* ---------- console frame ---------- */
+const NAV = [['overview', 'grid'], ['merchants', 'store'], ['orders', 'receipt'], ['audit', 'shield']];
 function shell() {
-  app.innerHTML = `${demoBand()}
-  <header class="top">
-    <div class="top-in">
+  app.innerHTML = `${demoBand()}<div class="app"><header class="side">
       <a class="brand" href="#/overview">${LOGO(30)}<span>NexaPay</span><span class="tag">${T('admin')}</span></a>
-      <span class="pill-demo">${T('demo_pill')}</span>
-      <div class="top-r"><span class="who" title="${esc(A.me && A.me.email)}">${esc(A.me && A.me.email)}</span>${langBtns()}<button type="button" class="btn btn-sm" data-act="logout">${ic('out', 'i-sm')}${T('sign_out')}</button></div>
-    </div>
-    <nav class="nav" aria-label="Admin">${NAV.map(([k, i, l]) => `<a href="#/${k}" data-nav="${k}">${ic(i)}${T(l)}</a>`).join('')}</nav>
-  </header>
-  <main id="main" class="wrap" tabindex="-1"></main>`;
+      <nav class="nav" aria-label="${T('menu')}">${NAV.map(([k, i]) => `<a href="#/${k}" data-nav="${k}"><span class="ico">${ic(i)}</span>${T('nav_' + k)}</a>`).join('')}</nav>
+      <div class="side-foot"><span class="who" title="${esc(A.me && A.me.email)}">${esc(A.me && A.me.email)}</span>${langBtns()}<button type="button" class="btn btn-ic" data-act="logout" aria-label="${T('sign_out')}" title="${T('sign_out')}">${ic('out')}<span class="lbl-w">${T('sign_out')}</span></button></div>
+    </header><main id="main" class="wrap"></main></div>`;
 }
-function setNav(name) {
-  const cur = name === 'merchant' ? 'merchants' : name;
-  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-}
+const where = () => {
+  const [name, arg] = (location.hash.replace(/^#\/?/, '') || 'overview').split('/');
+  return !Object.prototype.hasOwnProperty.call(VIEWS, name) || (name === 'merchant' && !UUID.test(arg || '')) ? ['overview', ''] : [name, name === 'merchant' ? arg : ''];
+};
+const markNav = () => { const cur = where()[0].replace(/^merchant$/, 'merchants'); document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); };
+/* load, then paint: the language, the width of the window or a sort repaint what is already here, without asking (and logging) again */
 async function route() {
-  if (!A.me) return;
-  const main = $('#main'); if (!main) return;
-  const parts = (location.hash.replace(/^#\/?/, '') || 'overview').split('/');
-  let name = parts[0], arg = parts[1];
-  if (!VIEWS[name] || (name === 'merchant' && !UUID.test(arg || ''))) { name = 'overview'; arg = null; }
-  setNav(name);
-  const seq = ++A.seq;
-  main.innerHTML = loadingHtml();
+  const main = $('#main'); if (!A.me || !main) return;
+  const [name, arg] = where(), seq = ++A.seq, was = A.cur && A.cur.name, same = was === name && A.cur.arg === arg;
+  if (was && !same) A.pos[was] = window.scrollY;
+  markNav();
+  if (same) main.setAttribute('aria-busy', 'true'); else { closeOv(); main.innerHTML = loadingHtml(); window.scrollTo(0, 0); }
   try {
-    const html = await VIEWS[name](arg);
-    if (seq === A.seq && $('#main')) { $('#main').innerHTML = html; }
+    const data = await VIEWS[name].load(arg);
+    if (seq !== A.seq || !$('#main')) return;
+    A.cur = { name, arg, data, at: Date.now() };
+    paint(!same);
+    if (was === 'merchant' && !same && A.pos[name]) window.scrollTo(0, A.pos[name]); // back from a shop: same place in the list
   } catch (e) {
-    if (e instanceof GateError) return;
-    if (seq === A.seq && $('#main')) $('#main').innerHTML = errorHtml();
+    if (e instanceof GateError || seq !== A.seq || !$('#main')) return;
+    A.cur = null; main.removeAttribute('aria-busy'); main.innerHTML = errorHtml();
   }
 }
-
-/* ---------- charts: one series each, brand green, hover + table view ---------- */
-function barChart(weeks, key, fmt, title) {
-  const W = 360, H = 170, padL = 6, padR = 6, padT = 22, padB = 26;
-  const n = weeks.length, slot = (W - padL - padR) / n, bw = Math.max(6, slot - 6);
-  const vals = weeks.map(w => Number(w[key]) || 0);
-  const max = Math.max(1, ...vals);
-  const iMax = vals.indexOf(Math.max(...vals)), iLast = n - 1;
-  const ph = H - padT - padB;
-  const short = d => new Intl.DateTimeFormat(LOC(), { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
-  const bars = weeks.map((w, i) => {
-    const v = vals[i], h = v > 0 ? Math.max(2, (v / max) * ph) : 0;
-    const x = padL + i * slot + (slot - bw) / 2, y = padT + ph - h, r = Math.min(4, bw / 2, h);
-    const path = h > 0 ? `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${y + h}Z` : '';
-    const label = (i === iLast || (i === iMax && v > 0)) && v > 0
-      ? `<text class="v" x="${x + bw / 2}" y="${y - 6}" text-anchor="middle">${esc(fmt(v))}</text>` : '';
-    const tick = (i === 0 || i === iLast || i === Math.floor(n / 2)) ? `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(short(w.week))}</text>` : '';
-    return `<g><title>${esc(t('week_of', { d: short(w.week) }))} : ${esc(fmt(v))}</title><rect class="hit" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${ph}"/>${path ? `<path class="bar" d="${path}"/>` : ''}${label}${tick}</g>`;
-  }).join('');
-  const sum = vals.reduce((a, b) => a + b, 0);
-  return `<div class="card chart"><h2>${esc(title)}</h2>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)} : ${esc(fmt(sum))}">${bars}<line class="base" x1="${padL}" x2="${W - padR}" y1="${padT + ph + .5}" y2="${padT + ph + .5}"/></svg>
-    <details class="tv"><summary>${T('see_table')}</summary>${table([{ h: t('week') }, { h: title, r: 1 }], weeks.map((w, i) => `<tr><td>${esc(short(w.week))}</td><td class="r num">${esc(fmt(vals[i]))}</td></tr>`))}</details></div>`;
+function keepFocus(box, change) {
+  const e = document.activeElement, d = e && e.dataset, q = !e || !box.contains(e) ? '' : e.id ? '#' + CSS.escape(e.id) : d.act ? `[data-act="${CSS.escape(d.act)}"]` + (d.v == null ? '' : `[data-v="${CSS.escape(d.v)}"]`) : '';
+  change();
+  const f = q && $(q, box); if (f && (WIDE.matches || !f.matches('input,select'))) f.focus({ preventScroll: true });
+}
+function paint(enter) {
+  const main = $('#main'), c = A.cur; if (!main || !c) return;
+  main.removeAttribute('aria-busy'); main.classList.remove('enter');
+  keepFocus(main, () => { main.innerHTML = VIEWS[c.name].html(c.data); });
+  if (enter) { main.classList.add('enter'); const h = $('h1', main); if (h) h.focus({ preventScroll: true }); }
+  document.title = ($('h1', main) || {}).textContent + ' · NexaPay Admin';
 }
 
 /* ---------- screens ---------- */
+const SHOW = { all: () => true, active: m => idle(m.last_order_at) < 30, never: m => !Number(m.n_paid), asleep: m => Number(m.n_orders) > 0 && idle(m.last_order_at) >= 30, suspended: m => m.suspended };
+const SORT = { recent: m => Date.parse(m.created_at) || 0, paid: m => Number(m.paid_amount) || 0, orders: m => Number(m.n_orders) || 0, last: m => Date.parse(m.last_order_at) || 0 };
 const VIEWS = {};
 
-VIEWS.overview = async () => {
-  const d = await rpc('admin_overview');
-  const o = d.orders || {}, a = d.amounts || {};
-  const st = (cls, icn, key, n, amt) => `<div class="st ${cls}"><div class="lbl">${ic(icn)}${T(key)}</div><div class="val num">${int(n)}</div>${amt != null ? `<div class="hint num">${esc(money(amt))}</div>` : ''}</div>`;
-  return `<h1>${T('nav_overview')}</h1><p class="sub">${T('ov_sub')}</p>
-  <div class="grid g4">
-    <div class="card kpi"><div class="lbl">${ic('store')}${T('k_merchants')}</div><div class="val num">${int(d.merchants)}</div><div class="hint">${T('k_merchants_h', { a: int(d.merchants_active_30d), s: int(d.merchants_suspended) })}</div></div>
-    <div class="card kpi"><div class="lbl">${ic('receipt')}${T('k_orders')}</div><div class="val num">${int(o.total)}</div><div class="hint">${T('k_orders_h', { p: int(d.products), c: int(d.customers), r: int(d.income_reports) })}</div></div>
-    <div class="card kpi"><div class="lbl">${ic('money')}${T('k_paid')}</div><div class="val num">${esc(money(a.paid))}</div><div class="hint">${T('k_paid_h', { l: money(a.paid_link), d: money(a.paid_declared) })}</div></div>
-    <div class="card kpi"><div class="lbl">${ic('clock')}${T('k_pending')}</div><div class="val num">${esc(money(a.pending))}</div><div class="hint">${T('k_pending_h', { n: int(o.demo_seed) })}</div></div>
-  </div>
-  <h2 class="mt">${T('by_status')}</h2>
-  <div class="grid g6">
-    ${st('st-ok', 'check', 'st_paid', o.paid, a.paid)}
-    ${st('st-warn', 'clock', 'st_pending', o.pending, a.pending)}
-    ${st('st-bad', 'x', 'st_failed', o.failed, a.failed)}
-    ${st('st-mut', 'hour', 'st_expired', o.expired, a.expired)}
-    ${st('st-mut', 'ban', 'st_canceled', o.canceled, null)}
-    ${st('st-bad', 'alert', 'st_late', o.late, null)}
-  </div>
-  <h2 class="mt">${T('per_week')}</h2>
-  <div class="grid g3">
-    ${barChart(d.weeks || [], 'signups', int, t('ch_signups'))}
-    ${barChart(d.weeks || [], 'orders', int, t('ch_orders'))}
-    ${barChart(d.weeks || [], 'paid_amount', money, t('ch_paid'))}
-  </div>`;
+VIEWS.overview = {
+  load: async () => { const [d, m] = await Promise.all([rpc('admin_overview'), loadMerchants(A.fresh)]); return { d, shops: m.rows }; },
+  html: ({ d, shops }) => {
+    const o = d.orders || {}, a = d.amounts || {}, weeks = d.weeks || [], n = k => Number(o[k]) || 0;
+    const closed = n('paid') + n('failed') + n('expired') + n('canceled'), before = weeks[weeks.length - 2] || {};
+    const kpi = (act, icon, cls, label, val, hint) => `<${act ? `button type="button" ${act}` : 'div'} class="card kpi half"><span class="lbl"><span class="dot-ic ${cls}">${ic(icon)}</span>${label}</span><span class="val num">${val}</span><span class="hint">${hint}</span></${act ? 'button' : 'div'}>`;
+    const td = (k, cnt, icon, cls, act) => (cnt ? `<button type="button" class="li" ${act}><span class="dot-ic ${cls}">${ic(icon)}</span><span class="li-m wrap2"><b>${T(k, { n: cnt })}</b><small>${T(k + '_s')}</small></span>${ic('right')}</button>` : '');
+    const cnt = k => shops.filter(SHOW[k]).length;
+    const todo = td('td_late', n('late'), 'alert', 'bad', 'data-act="see-orders" data-status="late"') + td('td_never', cnt('never'), 'phone', 'warn', 'data-act="see-shops" data-show="never"')
+      + td('td_asleep', cnt('asleep'), 'moon', 'mut', 'data-act="see-shops" data-show="asleep"') + td('td_susp', cnt('suspended'), 'pause', 'mut', 'data-act="see-shops" data-show="suspended"');
+    const best = shops.filter(m => Number(m.paid_amount) > 0).sort((x, y) => y.paid_amount - x.paid_amount).slice(0, 6), most = best.length ? Number(best[0].paid_amount) : 1;
+    const steps = [shops.length, shops.filter(m => Number(m.n_products) > 0).length, shops.filter(m => Number(m.n_orders) > 0).length, shops.filter(m => Number(m.n_paid) > 0).length, cnt('active')];
+    return `${head(T('ov_title'), T('ov_sub') + ' · ' + upToDate(), refreshBtn())}
+    <div class="g first">
+      <section class="slab w7">${weekChart('paid', weeks, 'paid_amount', money, t('ch_paid'), true)}
+        <dl class="facts"><div><dt>${T('ov_last')}</dt><dd class="num">${esc(money(before.paid_amount))}</dd></div><div><dt>${T('ov_total')}</dt><dd class="num">${esc(money(a.paid))}</dd></div><div><dt>${T('ov_link')}</dt><dd class="num">${esc(Number(a.paid) ? pct(a.paid_link / a.paid) : '—')}</dd></div></dl>${weekTable('paid')}</section>
+      <div class="g w5">
+        ${kpi('data-act="see-shops" data-show="all"', 'store', '', T('k_merchants'), int(d.merchants), T('k_active', { n: Number(d.merchants_active_30d) || 0 }))}
+        ${kpi('data-act="see-orders" data-status=""', 'receipt', '', T('k_orders'), int(o.total), T('k_avg', { a: money(n('paid') ? a.paid / n('paid') : 0) }))}
+        ${kpi('data-act="see-orders" data-status="pending"', 'clock', 'warn', T('k_pending'), tileMoney(a.pending), T('k_pending_h', { n: n('pending') }))}
+        ${kpi('data-act="see-orders" data-status="paid"', 'gauge', 'ok', T('k_rate'), closed ? pct(n('paid') / closed) : '—', closed ? T('k_rate_h', { p: n('paid'), n: closed }) : T('k_rate_0'))}
+      </div>
+    </div>
+    <div class="g">
+      <section class="card w5"><h2>${T('todo')}</h2>${todo ? `<div class="list">${todo}</div>` : `<p class="muted">${T('todo_none')}</p>`}</section>
+      <section class="card w7"><h2>${T('top')}</h2>${best.map(m => barRow(bdi(m.name || '—'), esc(money(m.paid_amount)), m.paid_amount / most, '#/merchant/' + esc(m.id))).join('') || `<p class="muted">${T('top_none')}</p>`}</section>
+    </div>
+    <div class="g">
+      <section class="card w5"><h2>${T('statuses')}</h2>${splitBar(o)}<div class="leg">${ST5.map(s => `<button type="button" data-act="see-orders" data-status="${s}">${key(s)}<span class="nm">${T('st_' + s)}</span><b class="num">${int(o[s])}</b><span class="pc num">${n('total') ? pct(n(s) / n('total')) : '—'}</span>${ic('right', 'i-sm')}</button>`).join('')}</div></section>
+      <section class="card w7"><h2>${T('funnel')}</h2>${steps.map((v, i) => barRow(T('fn_' + (i + 1)), `${int(v)} <small>${steps[0] ? pct(v / steps[0]) : ''}</small>`, steps[0] ? v / steps[0] : 0)).join('')}</section>
+    </div>
+    <div class="g">
+      <section class="card w4" id="split">${splitHtml(shops)}</section>
+      <section class="card w4 pair">${weekChart('signups', weeks, 'signups', int, t('ch_signups'))}${weekTable('signups')}</section>
+      <section class="card w4 pair">${weekChart('orders', weeks, 'orders', int, t('ch_orders'))}${weekTable('orders')}</section>
+    </div>`;
+  },
 };
-
-function merchantRows(rows) {
-  return rows.map(m => `<tr class="click" data-act="open-m" data-id="${esc(m.id)}" tabindex="0">
-    <td><a href="#/merchant/${esc(m.id)}"><strong>${esc(m.name || '—')}</strong></a><div class="small muted">${esc(m.email || '')}</div></td>
-    <td>${esc(m.city || '—')}</td><td>${btTxt(m.business_type)}</td><td class="nowrap">${fmtD(m.created_at, false)}</td>
-    <td class="r num">${int(m.n_orders)} <span class="small muted">(${int(m.n_paid)} ${T('st_paid').toLowerCase()})</span></td>
-    <td class="r num nowrap">${esc(money(m.paid_amount))}</td>
-    <td>${m.suspended ? `<span class="b b-bad">${ic('pause')}${T('suspended')}</span>` : `<span class="b b-ok">${ic('check')}${T('active')}</span>`}${m.is_admin ? ` <span class="b b-ink">${T('is_admin')}</span>` : ''}</td></tr>`);
-}
-async function merchantsResults() {
-  const d = await rpc('admin_merchants', { p_search: A.mq || null, p_limit: PAGE_M, p_offset: A.mOff });
-  return table([{ h: t('c_shop') }, { h: t('c_city') }, { h: t('c_type') }, { h: t('c_joined') }, { h: t('c_orders'), r: 1 }, { h: t('c_received'), r: 1 }, { h: t('c_status') }],
-    merchantRows(d.rows || []), t('m_none')) + pager(d.total, A.mOff, PAGE_M, 'm-page');
-}
-VIEWS.merchants = async () => {
-  const res = await merchantsResults();
-  return `<h1>${T('nav_merchants')}</h1><p class="sub">${T('m_sub')}</p>
-    <div class="search"><label class="f" for="mq">${T('search')}</label>${ic('search')}<input class="in" id="mq" type="search" value="${esc(A.mq)}" autocomplete="off" maxlength="100"></div>
-    <div id="m-res" class="mt">${res}</div>`;
-};
-async function refreshMerchants() {
-  const box = $('#m-res'); if (!box) return;
-  const seq = ++A.seq;
-  try { const html = await merchantsResults(); if (seq === A.seq && $('#m-res')) $('#m-res').innerHTML = html; }
-  catch (e) { if (!(e instanceof GateError) && $('#m-res')) $('#m-res').innerHTML = errorHtml(); }
+function splitHtml(shops) {
+  const by = new Map();
+  shops.forEach(m => { const raw = A.split === 'type' ? named('bt_', m.business_type) : String(m.city || '').trim(), k = fold(raw); const g = by.get(k) || { name: raw || t('unknown'), n: 0, sum: 0 }; g.n++; g.sum += Number(m.paid_amount) || 0; by.set(k, g); });
+  const l = [...by.values()].sort((a, b) => b.sum - a.sum || b.n - a.n).slice(0, 5), max = Math.max(1, ...l.map(g => g.sum));
+  return `<h2>${T('split')}</h2><div class="seg" role="group" aria-label="${T('split')}">${['type', 'city'].map(k => `<button type="button" data-act="split" data-v="${k}" aria-pressed="${A.split === k}">${T('by_' + k)}</button>`).join('')}</div>`
+    + l.map(g => barRow(`${bdi(g.name)} <span class="muted small nowrap">${T('shops', { n: g.n })}</span>`, esc(money(g.sum)), g.sum / max)).join('');
 }
 
-function orderRows(rows, withMerchant) {
-  return rows.map(o => `<tr>
-    <td class="nowrap">${fmtD(o.created_at)}</td>
-    <td class="nowrap mono">${esc(o.ref_no || '—')}${o.demo ? ` <span class="b b-demo">${T('demo_row')}</span>` : ''}</td>
-    ${withMerchant ? `<td><a href="#/merchant/${esc(o.merchant_id)}">${esc(o.merchant_name || '—')}</a></td>` : ''}
-    <td>${kindTxt(o.kind)}</td>
-    <td>${esc(o.product_name || o.description || '—')}${o.quantity > 1 ? ` <span class="muted">× ${int(o.quantity)}</span>` : ''}</td>
-    <td>${esc(o.customer_name || '—')}</td>
-    <td>${phoneCell(o.phone)}</td>
-    <td class="r num nowrap">${esc(money(o.amount))}</td>
-    <td>${orderBadge(o)}</td>
-    <td class="nowrap">${methodTxt(o.method)}</td></tr>`);
-}
-const orderCols = withMerchant => [{ h: t('c_date') }, { h: t('c_ref') }].concat(withMerchant ? [{ h: t('c_merchant') }] : [])
-  .concat([{ h: t('c_kind') }, { h: t('c_item') }, { h: t('c_customer') }, { h: t('c_phone') }, { h: t('c_amount'), r: 1 }, { h: t('c_status') }, { h: t('c_method') }]);
-
-VIEWS.merchant = async id => {
-  const d = await rpc('admin_merchant', { p_merchant: id });
-  A.detail = d;
-  if (!d) return `<a class="btn" href="#/merchants">${ic('left')}${T('back_list')}</a><div class="card mt"><p class="err">${T('not_found')}</p></div>`;
-  return merchantHtml(d);
+VIEWS.merchants = {
+  load: () => loadMerchants(A.fresh),
+  html: d => `${head(T('nav_merchants'), `${T('m_count', { n: d.total })} · ${upToDate(d.at)}`, csvBtn('merchants') + refreshBtn())}
+    <div class="tools"><div class="search"><label class="sr" for="mq">${T('search')}</label>${ic('search')}<input class="in" id="mq" type="search" placeholder="${T('m_ph')}" value="${esc(A.mf.q)}" autocomplete="off" maxlength="100"></div></div>
+    <div id="m-res">${shopsHtml(d)}</div>`,
 };
-function merchantHtml(d) {
-  const p = d.profile || {};
-  const counts = { orders: d.orders_total, customers: (d.customers || []).length, products: (d.products || []).length, reports: (d.income_reports || []).length };
-  const by = d.orders_by_status || {};
-  const tabs = [['orders', 't_orders'], ['customers', 't_customers'], ['products', 't_products'], ['reports', 't_reports']];
-  let body = '';
-  if (A.mTab === 'orders') {
-    body = table(orderCols(false), orderRows(d.orders || [], false))
-      + `<p class="small muted">${d.orders_total > 300 ? T('shown_last', { n: int(d.orders_total) }) + ' ' : ''}<a href="#/orders" data-act="m-orders" data-id="${esc(p.id)}">${T('see_all_orders')}</a></p>`;
-  } else if (A.mTab === 'customers') {
-    body = table([{ h: t('c_name') }, { h: t('c_phone') }, { h: t('c_consent') }, { h: t('c_notes') }, { h: t('c_joined') }, { h: t('c_seen') }],
-      (d.customers || []).map(c => `<tr><td>${esc(c.name || '—')}</td><td>${phoneCell(c.phone)}</td>
-        <td>${c.consent_at ? `<span class="b b-ok">${ic('check')}${T('yes')}</span>` : `<span class="b b-mut">${T('no')}</span>`}</td>
-        <td>${esc(c.notes || '—')}</td><td class="nowrap">${fmtD(c.created_at, false)}</td><td class="nowrap">${fmtD(c.last_seen_at, false)}</td></tr>`));
-  } else if (A.mTab === 'products') {
-    body = table([{ h: t('c_name') }, { h: t('c_price'), r: 1 }, { h: t('c_unit') }, { h: t('c_stock'), r: 1 }, { h: t('c_active') }],
-      (d.products || []).map(x => `<tr><td>${esc(x.name)}</td><td class="r num nowrap">${esc(money(x.price))}</td><td>${esc(x.unit || '—')}</td>
-        <td class="r num">${x.track_stock ? `${int(x.stock)} <span class="small muted">(${int(x.reserved)} · ${int(x.sold)})</span>` : `<span class="muted">${T('not_tracked')}</span> <span class="small muted">(${int(x.sold)})</span>`}</td>
-        <td>${x.active ? `<span class="b b-ok">${ic('check')}${T('yes')}</span>` : `<span class="b b-mut">${T('no')}</span>`}</td></tr>`));
-  } else {
-    body = table([{ h: t('c_joined') }, { h: t('c_months'), r: 1 }, { h: t('c_score'), r: 1 }, { h: t('c_total'), r: 1 }, { h: t('c_avg'), r: 1 }, { h: t('c_expires') }, { h: t('c_revoked') }, { h: t('c_opens'), r: 1 }],
-      (d.income_reports || []).map(r => `<tr><td class="nowrap">${fmtD(r.created_at)}</td><td class="r num">${int(r.months)}</td><td class="r num">${esc(r.score == null ? '—' : r.score)}</td>
-        <td class="r num nowrap">${r.total == null ? '—' : esc(money(r.total))}</td><td class="r num nowrap">${r.avg_month == null ? '—' : esc(money(r.avg_month))}</td>
-        <td class="nowrap">${fmtD(r.expires_at, false)}</td><td class="nowrap">${r.revoked_at ? fmtD(r.revoked_at) : '—'}</td><td class="r num">${int(r.open_count)}</td></tr>`));
+function shopsFound(d) {
+  const q = fold(A.mf.q).trim(), by = SORT[A.mf.sort];
+  const l = d.rows.filter(m => SHOW[A.mf.show](m) && (!q || fold([m.name, m.city, m.activity, m.email, m.id, named('bt_', m.business_type)].join(' ')).includes(q)));
+  return l.sort(by ? (x, y) => by(y) - by(x) || String(x.name).localeCompare(String(y.name)) : (x, y) => String(x.name || '').localeCompare(String(y.name || ''), LOC()));
+}
+function shopsHtml(d) {
+  const l = shopsFound(d), s = A.mf.sort, col = (h, k, r) => ({ h: t(h), s: k, on: s === k, r });
+  const res = !l.length ? empty(t('m_none'), 'store', A.mf.q || A.mf.show !== 'all' ? `<button type="button" class="btn" data-act="m-reset">${ic('x')}${T('reset')}</button>` : '')
+    : TABLES.matches ? table([col('c_shop', 'name'), { h: t('c_city') }, col('c_joined', 'recent'), col('c_last', 'last'), col('c_orders', 'orders', 1), col('c_received', 'paid', 1), { h: t('c_status') }],
+      l.map(m => `<tr class="click" data-act="open-m" data-id="${esc(m.id)}"><td><span class="cell">${avatar(m.name)}<span><a class="ell" href="#/merchant/${esc(m.id)}">${bdi(m.name || '—')}</a><small class="ell">${esc(m.email || '')}</small></span></span></td>
+        <td>${bdi(m.city || '—')}<small>${esc(named('bt_', m.business_type))}</small></td><td class="nowrap">${esc(fDay(m.created_at))}</td><td class="nowrap">${esc(ago(m.last_order_at))}</td>
+        <td class="r num">${int(m.n_orders)}${Number(m.n_orders) ? `<small>${T('n_paid', { n: Number(m.n_paid) || 0 })}</small>` : ''}</td><td class="r num nowrap"><b>${esc(money(m.paid_amount))}</b></td><td>${shopState(m)}</td></tr>`))
+    : `<div class="list">${l.map(m => `<a class="li" href="#/merchant/${esc(m.id)}">${avatar(m.name)}<span class="li-m"><b>${bdi(m.name || '—')}</b><small>${m.suspended ? `<span class="t-bad">${T('suspended')}</span> · ` : ''}${bdi(place(m))}</small></span><span class="li-e"><b class="num">${esc(money(m.paid_amount))}</b><small>${s === 'last' ? esc(ago(m.last_order_at)) : s === 'recent' ? esc(fDay(m.created_at)) : T('n_req', { n: Number(m.n_orders) || 0 })}</small></span></a>`).join('')}</div>`;
+  return `<div class="chips" role="group" aria-label="${T('c_status')}">${Object.keys(SHOW).map(k => `<button type="button" class="chip" data-act="m-show" data-v="${k}" aria-pressed="${A.mf.show === k}">${T('sh_' + k)} <span class="num">${int(d.rows.filter(SHOW[k]).length)}</span></button>`).join('')}</div>
+    <div class="sortby"><label for="m-sort">${T('sort')}</label><select id="m-sort">${['recent', 'paid', 'orders', 'last', 'name'].map(k => `<option value="${k}"${s === k ? ' selected' : ''}>${T('so_' + k)}</option>`).join('')}</select></div>
+    ${res}${d.total > d.rows.length ? `<p class="sub">${T('m_cut', { n: d.rows.length })}</p>` : ''}`;
+}
+const repaintShops = () => { const box = $('#m-res'); if (box && A.cur && A.cur.name === 'merchants') keepFocus(box, () => { box.innerHTML = shopsHtml(A.cur.data); }); };
+
+const orderRow = withShop => o => `<button type="button" class="li" data-act="open-o" data-id="${esc(o.id)}"><span class="dot-ic ${look(stOf(o))[0]}">${ic(look(stOf(o))[1])}</span>
+  <span class="li-m"><b>${bdi(o.product_name || o.description || '—')}</b><small>${withShop ? bdi(o.merchant_name || '—') : bdi(o.customer_name || named('kind_', o.kind))} · ${esc(fTime(o.created_at))}</small></span>
+  <span class="li-e"><b class="num">${esc(money(o.amount))}</b><small class="t-${look(stOf(o))[0]}">${T('st_' + stOf(o))}</small></span></button>`;
+function ordersHtml(rows, withShop) {
+  if (!TABLES.matches) return byDay(rows, 'created_at', orderRow(withShop));
+  return table([{ h: t('c_date') }, { h: t('c_ref') }].concat(withShop ? [{ h: t('c_merchant') }] : [], [{ h: t('c_item') }, { h: t('c_customer') }, { h: t('c_amount'), r: 1 }, { h: t('c_status') }]),
+    rows.map(o => `<tr class="click" data-act="open-o" data-id="${esc(o.id)}"><td class="nowrap">${esc(fNear(o.created_at))}<small>${esc(fTime(o.created_at))}</small></td>
+      <td class="nowrap"><button type="button" class="lnk num" data-act="open-o" data-id="${esc(o.id)}">${esc(o.ref_no || '—')}</button><small>${esc(named('kind_', o.kind))}${o.demo ? ' · ' + T('demo_row') : ''}</small></td>
+      ${withShop ? `<td><a class="ell" href="#/merchant/${esc(o.merchant_id)}">${bdi(o.merchant_name || '—')}</a></td>` : ''}
+      <td><span class="ell">${bdi(o.product_name || o.description || '—')}${o.quantity > 1 ? ` <span class="muted">× ${int(o.quantity)}</span>` : ''}</span></td>
+      <td><span class="ell">${bdi(o.customer_name || '—')}</span><small class="num nowrap">${esc(phoneTxt(o.phone))}</small></td><td class="r num nowrap"><b>${esc(money(o.amount))}</b></td>
+      <td>${badge(stOf(o))}${o.method ? `<small>${esc(named('m_', o.method))}</small>` : ''}</td></tr>`));
+}
+
+VIEWS.merchant = {
+  load: id => rpc('admin_merchant', { p_merchant: id }),
+  html: d => {
+    const back = `<a class="back-l" href="#/merchants">${ic('left', 'i-sm')}${T('back_list')}</a>`;
+    if (!d) return back + empty(t('not_found'), 'store');
+    const p = d.profile || {}, by = d.orders_by_status || {}, orders = d.orders || [], closed = ['paid', 'failed', 'expired', 'canceled'].reduce((n, s) => n + (Number(by[s]) || 0), 0);
+    const counts = { orders: d.orders_total, customers: (d.customers || []).length, products: (d.products || []).length, reports: (d.income_reports || []).length };
+    const paidW = {}; orders.forEach(o => { if (o.status === 'paid') { const k = weekKey(o.resolved_at || o.created_at); paidW[k] = (paidW[k] || 0) + Number(o.amount); } });
+    const weeks = Array.from({ length: 12 }, (_, i) => { const week = weekKey(Date.now() - (11 - i) * 7 * DAY); return { week, paid_amount: paidW[week] || 0 }; }).filter((w, i) => i === 11 || orders.length >= d.orders_total || w.week > weekKey(orders[orders.length - 1].created_at)); // 300 at most are loaded: only full weeks are drawn
+    return `${back}<div class="g">
+      <section class="card w5"><div class="ph-head">${avatar(p.name, true)}<div><h1 tabindex="-1">${bdi(p.name || '—')}</h1><div class="ph-b">${shopState(p)}<span class="b b-demo">${T('demo_pill')}</span></div></div></div>
+        <dl class="kv">${kv('email', p.email && `<a href="mailto:${esc(encodeURIComponent(p.email).replace('%40', '@'))}">${esc(p.email)}</a>`)}${kv('c_city', p.city && bdi(p.city))}${kv('activity', bdi([p.activity, named('bt_', p.business_type)].filter(Boolean).join(' · ') || '—'))}
+          ${kv('c_joined', esc(fDay(p.created_at)))}${kv('last_login', esc(ago(p.last_sign_in_at)))}${kv('confirmed', T(p.email_confirmed_at ? 'yes' : 'no'))}${kv('id', `<span class="mono">${esc(p.id)}</span>`)}</dl><button type="button" class="btn block mt" data-act="see-log" data-id="${esc(p.id)}" data-name="${esc(p.name || '')}">${ic('shield')}${T('see_log')}</button></section>
+      <section class="slab w7">${weekChart('paid', weeks, 'paid_amount', money, t('ch_paid'), true)}
+        <dl class="facts"><div><dt>${T('ov_total')}</dt><dd class="num">${esc(money(d.paid_amount))}</dd></div><div><dt>${T('t_orders')}</dt><dd class="num">${int(d.orders_total)}</dd></div><div><dt>${T('k_rate')}</dt><dd class="num">${closed ? pct((by.paid || 0) / closed) : '—'}</dd></div></dl>${weekTable('paid')}</section>
+    </div>
+    <div class="seg" role="group" aria-label="${T('c_detail')}">${Object.keys(counts).map(k => `<button type="button" data-act="m-tab" data-v="${k}" aria-pressed="${A.mTab === k}">${T('t_' + k)} <span class="num">${int(counts[k])}</span></button>`).join('')}</div>
+    <div id="m-body">${shopTab(d)}</div>
+    <details class="card danger"><summary>${ic('alert')}${T('danger')}${ic('right', 'i-sm')}</summary><p class="small muted">${T('danger_text')}</p>
+      <div class="acts">${p.suspended ? `<button type="button" class="btn" data-act="action" data-kind="unsuspend">${ic('play')}${T('a_unsuspend')}</button>` : `<button type="button" class="btn btn-bad-o" data-act="action" data-kind="suspend" ${p.is_admin ? 'disabled' : ''}>${ic('pause')}${T('a_suspend')}</button>`}
+        <button type="button" class="btn btn-bad-o" data-act="action" data-kind="delete" ${p.is_admin ? 'disabled' : ''}>${ic('trash')}${T('a_delete')}</button></div></details>`;
+  },
+};
+function shopTab(d) {
+  const li = (icon, cls, title, sub, val, end) => `<div class="li"><span class="dot-ic ${cls}">${ic(icon)}</span><span class="li-m wrap2"><b>${title}</b><small>${sub}</small></span><span class="li-e"><b class="num">${val}</b><small>${end}</small></span></div>`;
+  const list = { orders: d.orders, customers: d.customers, products: d.products, reports: d.income_reports }[A.mTab] || [];
+  if (!list.length) return empty();
+  if (A.mTab === 'orders') return `${ordersHtml(list.slice(0, 25), false)}<p class="sub mt">${d.orders_total > 25 ? T('shown_last', { n: d.orders_total }) : ''}</p><p><button type="button" class="btn block" data-act="see-orders" data-status="" data-id="${esc(d.profile.id)}">${ic('filter')}${T('see_all_orders')}</button></p>`;
+  if (A.mTab === 'customers') return TABLES.matches ? table([{ h: t('c_name') }, { h: t('c_phone') }, { h: t('c_consent') }, { h: t('c_notes') }, { h: t('c_joined') }, { h: t('c_seen') }],
+      list.map(c => `<tr><td><b>${bdi(c.name || '—')}</b></td><td class="num nowrap">${esc(phoneTxt(c.phone) || '—')}</td><td>${T(c.consent_at ? 'yes' : 'no')}</td><td>${bdi(c.notes || '—')}</td><td class="nowrap">${esc(fDay(c.created_at))}</td><td class="nowrap">${esc(ago(c.last_seen_at))}</td></tr>`))
+    : `<div class="list">${list.map(c => `<div class="li">${avatar(c.name)}<span class="li-m wrap2"><b>${bdi(c.name || '—')}</b><small>${T(c.consent_at ? 'wa_ok' : 'wa_no')}${c.notes ? ' · ' + bdi(c.notes) : ''}</small></span><span class="li-e"><b class="num">${esc(phoneTxt(c.phone) || '—')}</b><small>${esc(ago(c.last_seen_at))}</small></span></div>`).join('')}</div>`;
+  if (A.mTab === 'products') return `<div class="list">${list.map(x => li('box', x.active ? '' : 'mut', bdi(x.name), (x.track_stock ? T('in_stock', { n: Number(x.stock) }) : T('not_tracked')) + (x.active ? '' : ' · ' + T('off_sale')), esc(money(x.price)), T('n_sold', { n: Number(x.sold) || 0 }) + (x.unit ? ' · ' + esc(named('u_', x.unit)) : ''))).join('')}</div>`;
+  return `<div class="list">${list.map(r => li('shield', r.revoked_at ? 'mut' : 'ok', `${esc(fDay(r.created_at))} · ${T('n_months', { n: Number(r.months) })}`, `${r.revoked_at ? T('revoked', { d: fDay(r.revoked_at) }) : T('until', { d: fDay(r.expires_at) })} · ${T('n_opens', { n: Number(r.open_count) || 0 })}`, r.total == null ? '—' : esc(money(r.total)), `${T('c_score')} ${esc(r.score == null ? '—' : r.score)}/100`)).join('')}</div>`;
+}
+
+const PERIODS = { all: null, today: 0, d7: 6, d30: 29 };
+const periodOf = f => Object.keys(PERIODS).find(k => (PERIODS[k] == null ? !f.from && !f.to : f.to === '' && f.from === dayKey(Date.now() - PERIODS[k] * DAY))) || '';
+const orderArgs = (f, limit, off) => ({ p_status: f.status || null, p_from: f.from || null, p_to: f.to || null, p_merchant: f.merchant || null, p_search: f.q || null, p_limit: limit, p_offset: off });
+VIEWS.orders = {
+  load: async () => { const [m, d] = await Promise.all([loadMerchants(), rpc('admin_orders', orderArgs(A.of, PAGE_O, A.of.off))]); return { d, shops: m.rows }; },
+  html: ({ d, shops }) => {
+    const f = A.of, on = [f.status, f.merchant, f.from || f.to].filter(Boolean).length, opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+    return `${head(T('nav_orders'), T('o_sub'), csvBtn('orders') + refreshBtn())}
+    <div class="tools"><div class="search"><label class="sr" for="o-q">${T('search')}</label>${ic('search')}<input class="in" id="o-q" type="search" enterkeyhint="search" placeholder="${T('o_ph')}" value="${esc(f.q)}" maxlength="100"></div>
+      <button type="button" class="btn phone" data-act="o-more" aria-expanded="${A.oOpen}" aria-controls="o-panel">${ic('filter')}${T('filters')}${on ? `<i class="n">${on}</i>` : ''}</button></div>
+    <div id="o-panel"${A.oOpen || WIDE.matches ? '' : ' hidden'}>
+      <div class="chips" role="group" aria-label="${T('period')}">${Object.keys(PERIODS).map(k => `<button type="button" class="chip" data-act="o-period" data-v="${k}" aria-pressed="${periodOf(f) === k}">${T('p_' + k)}</button>`).join('')}</div>
+      <div class="panel"><div class="half"><label class="f" for="o-st">${T('f_status')}</label><select class="in" id="o-st" data-of="status">${opt('', t('st_all'), f.status)}${['paid', 'pending', 'late', 'failed', 'canceled', 'expired'].map(s => opt(s, t('st_' + s), f.status)).join('')}</select></div>
+        <div class="half"><label class="f" for="o-m">${T('f_merchant')}</label><select class="in" id="o-m" data-of="merchant">${opt('', t('f_all_merchants'), f.merchant)}${shops.slice().sort((x, y) => String(x.name).localeCompare(String(y.name))).map(m => opt(m.id, m.name || m.email || m.id, f.merchant)).join('')}</select></div>
+        <div class="half"><label class="f" for="o-from">${T('f_from')}</label><input class="in" id="o-from" data-of="from" type="date" value="${esc(f.from)}"></div><div class="half"><label class="f" for="o-to">${T('f_to')}</label><input class="in" id="o-to" data-of="to" type="date" value="${esc(f.to)}"></div></div></div>
+    <dl class="card sums"><div><dt>${T('s_n')}</dt><dd class="num" id="o-n">${int(d.total)}</dd></div><div><dt>${T('s_amt')}</dt><dd class="num">${esc(money(d.amount))}</dd></div><div><dt>${T('s_paid')}</dt><dd class="num t-ok">${esc(money(d.paid_amount))}</dd></div></dl>
+    ${(d.rows || []).length ? ordersHtml(d.rows, true) : empty(t('o_none'), 'receipt', on || f.q ? `<button type="button" class="btn" data-act="o-reset">${ic('x')}${T('reset')}</button>` : '')}
+    ${pager(d.total, f.off, PAGE_O, 'o-page')}`;
+  },
+};
+/* one payment, from its creation to its end */
+function openOrder(id) {
+  const c = A.cur, rows = !c ? [] : c.name === 'orders' ? c.data.d.rows : c.name === 'merchant' ? c.data.orders : [], o = rows.find(x => x.id === id); if (!o) return;
+  const shop = o.merchant_name || '—', li = (icon, cls, title, at, more) => `<li><span class="dot-ic ${cls}">${ic(icon, 'i-sm')}</span><span><b>${title}</b><small>${esc([at && fFull(at), more].filter(Boolean).join(' · '))}</small></span></li>`;
+  const why = o.cancel_reason && o.cancel_reason !== 'merchant' ? t('r_' + (DICT['r_' + o.cancel_reason] ? o.cancel_reason : 'other')) : '';
+  const end = o.status === 'paid' ? li('check', 'ok', T('tl_paid', { m: named('m_', o.method) || '—' }), o.resolved_at) : o.status === 'failed' ? li('x', 'bad', T('tl_failed'), o.resolved_at) : o.status === 'expired' ? li('hour', 'mut', T('tl_expired'), o.expires_at || o.resolved_at)
+    : o.status === 'canceled' ? li('ban', 'mut', T(o.canceled_by === 'customer' ? 'tl_canceled_c' : 'tl_canceled_m'), o.resolved_at, why) : o.due_at ? li(o.late ? 'alert' : 'clock', o.late ? 'bad' : 'warn', T(o.late ? 'tl_late' : 'tl_due'), o.due_at) : o.expires_at ? li('clock', 'warn', T('tl_exp'), o.expires_at) : '';
+  sheet('right', o.ref_no || '—', `<div class="o-top"><p class="o-amt num">${esc(money(o.amount))}</p><p>${bdi(o.product_name || '—')}${o.quantity > 1 ? ` × ${int(o.quantity)}` : ''}</p>${badge(stOf(o))}${o.demo ? ` <span class="b b-demo">${T('demo_row')}</span>` : ''}</div>
+    <dl class="kv">${kv('c_merchant', c.name === 'orders' ? `<a href="#/merchant/${esc(o.merchant_id)}">${bdi(shop)}</a>` : bdi(shop))}${kv('c_customer', o.customer_name && bdi(o.customer_name))}${kv('c_phone', o.phone && `<span class="num nowrap">${esc(phoneTxt(o.phone))}</span>`)}${kv('c_kind', esc(named('kind_', o.kind)))}${kv('c_detail', o.description && bdi(o.description))}</dl>
+    <ol class="tl">${li('plus', '', T('tl_created'), o.created_at)}${o.opened_at ? li('eye', '', T('tl_opened', { n: Number(o.open_count) || 1 }), o.opened_at) : o.status === 'pending' ? li('eye', 'mut', T('tl_notopen')) : ''}${end}</ol>`);
+}
+
+function detailTxt(r) {
+  const x = r.detail && typeof r.detail === 'object' ? r.detail : {}, out = [], add = (k, v) => out.push(t(k, { v }));
+  const day = v => (/^\d{4}-\d\d-\d\d/.test(v) ? shortDay(String(v).slice(0, 10)) : v);
+  if (x.found === false) add('d_missing');
+  if (x.status) add('d_status', named('st_', x.status)); if (x.from) add('d_from', day(x.from)); if (x.to) add('d_to', day(x.to)); if (x.search) add('d_search', x.search);
+  if (x.action) add('d_filter', named('l_', x.action)); if (Number(x.offset) > 0) add('d_row', Number(x.offset) + 1);
+  if (x.orders != null && r.action.startsWith('action.')) out.push(t('d_counts', { o: Number(x.orders), c: Number(x.customers) || 0, p: Number(x.products) || 0 }));
+  if (x.reason && r.action.startsWith('action.')) add('d_reason', x.reason);
+  return out.join(' · ');
+}
+const sameViews = rows => rows.reduce((l, r) => {
+  const p = l[l.length - 1], more = detailTxt(r);
+  if (p && r.action.startsWith('view.') && p.r.action === r.action && p.r.merchant_id === r.merchant_id && p.r.admin_email === r.admin_email && p.more === more && dayKey(p.at) === dayKey(r.at)) p.n++; else l.push({ r, more, n: 1, at: r.at });
+  return l;
+}, []);
+VIEWS.audit = {
+  load: () => rpc('admin_audit_log', { p_action: A.af.action || null, p_merchant: A.af.merchant || null, p_limit: PAGE_A, p_offset: A.af.off }),
+  html: d => {
+    const f = A.af, kind = a => a.split('.')[0], pic = { view: ['eye', ''], action: ['alert', 'bad'], session: ['user', 'mut'], reveal: ['phone', 'warn'] };
+    return `${head(T('nav_audit'), T('a_sub'), refreshBtn())}
+    <div class="chips" role="group" aria-label="${T('filters')}">${['', 'view', 'action', 'session', 'reveal'].map(k => `<button type="button" class="chip" data-act="a-show" data-v="${k}" aria-pressed="${f.action === k}">${T('l_' + (k || 'all'))}</button>`).join('')}${f.merchant ? `<button type="button" class="chip" data-act="a-clear" aria-pressed="true">${T('only_shop', { m: f.name || t('this_shop') })}${ic('x', 'i-sm')}</button>` : ''}</div>
+    ${(d.rows || []).length ? byDay(sameViews(d.rows), 'at', ({ r, more, n }) => { const [i, cls] = pic[kind(r.action)] || pic.view; return `<div class="li"><span class="dot-ic ${cls}">${ic(i)}</span><span class="li-m wrap2"><b>${T(r.action)}${r.merchant_id ? ` · <a href="#/merchant/${esc(r.merchant_id)}">${bdi(r.merchant_name || t('this_shop'))}</a>` : ''}${n > 1 ? ` <span class="muted">× ${int(n)}</span>` : ''}</b><small>${more ? bdi(more) + ' · ' : ''}${esc(r.admin_email || '—')}</small></span><span class="li-e"><small class="num">${esc(fTime(r.at))}</small></span></div>`; }) : empty(null, 'shield')}
+    ${pager(d.total, f.off, PAGE_A, 'a-page')}`;
+  },
+};
+
+/* ---------- export: a file for Excel, made on this page ---------- */
+function saveCsv(name, head, rows) {
+  const sep = LANG === 'en' ? ',' : ';', cell = v => {
+    let s = v == null ? '' : String(v);
+    if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; // a spreadsheet must never run a name as a formula
+    return /["\r\n;,]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const url = URL.createObjectURL(new Blob(['\ufeff' + [head].concat(rows).map(r => r.map(cell).join(sep)).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
+  a.href = url; a.download = `nexapay-${name}-${dayKey(Date.now())}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  toast(t('csv_ok', { n: rows.length, f: a.download }));
+}
+const stamp = v => (v ? new Date(new Date(v).getTime() + TZ).toISOString().slice(0, 16).replace('T', ' ') : '');
+async function exportCsv(what, btn) {
+  const c = A.cur; if (!c || btn.disabled) return;
+  if (what === 'merchants') {
+    return saveCsv(LANG === 'en' ? 'merchants' : 'marchands', ['c_shop', 'email', 'c_city', 'activity', 'c_type', 'c_joined', 'c_last', 't_products', 't_customers', 'c_orders', 'st_paid', 'c_received', 'c_status'].map(k => t(k)),
+      shopsFound(c.data).map(m => [m.name, m.email, m.city, m.activity, named('bt_', m.business_type), stamp(m.created_at), stamp(m.last_order_at), Number(m.n_products), Number(m.n_customers), Number(m.n_orders), Number(m.n_paid), Number(m.paid_amount), t(m.suspended ? 'suspended' : 'active')]));
   }
-  return `<a class="btn btn-sm" href="#/merchants">${ic('left', 'i-sm')}${T('back_list')}</a>
-  <div class="grid g3 mt">
-    <div class="card">
-      <div class="ph-head"><div class="av" aria-hidden="true">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</div>
-        <div><h1>${esc(p.name || '—')}</h1><div class="row">${p.suspended ? `<span class="b b-bad">${ic('pause')}${T('suspended')}</span>` : `<span class="b b-ok">${ic('check')}${T('active')}</span>`}${p.is_admin ? `<span class="b b-ink">${T('is_admin')}</span>` : ''}<span class="b b-demo">${T('demo_pill')}</span></div></div></div>
-      <dl class="kv">
-        <dt>${T('email')}</dt><dd>${esc(p.email || '—')}</dd>
-        <dt>${T('c_city')}</dt><dd>${esc(p.city || '—')}</dd>
-        <dt>${T('activity')}</dt><dd>${esc(p.activity || '—')}</dd>
-        <dt>${T('c_type')}</dt><dd>${btTxt(p.business_type)}</dd>
-        <dt>${T('c_joined')}</dt><dd>${fmtD(p.created_at)}</dd>
-        <dt>${T('last_login')}</dt><dd>${fmtD(p.last_sign_in_at)}</dd>
-        <dt>${T('confirmed')}</dt><dd>${p.email_confirmed_at ? T('yes') : T('no')}</dd>
-        <dt>${T('id')}</dt><dd class="mono">${esc(p.id)}</dd>
-      </dl>
-    </div>
-    <div class="card kpi">
-      <div class="lbl">${ic('money')}${T('k_paid')}</div><div class="val num">${esc(money(d.paid_amount))}</div>
-      <div class="row mt">${['paid', 'pending', 'failed', 'expired', 'canceled'].map(s => `${badge(s)}<span class="num">${int(by[s])}</span>`).join(' ')}</div>
-    </div>
-    <div class="card danger">
-      <h2>${ic('alert')} ${T('danger')}</h2><p class="small muted">${T('danger_text')}</p>
-      <div class="row">${p.suspended
-        ? `<button type="button" class="btn" data-act="action" data-kind="unsuspend">${ic('play')}${T('a_unsuspend')}</button>`
-        : `<button type="button" class="btn btn-bad-o" data-act="action" data-kind="suspend" ${p.is_admin ? 'disabled' : ''}>${ic('pause')}${T('a_suspend')}</button>`}
-        <button type="button" class="btn btn-bad-o" data-act="action" data-kind="delete" ${p.is_admin ? 'disabled' : ''}>${ic('trash')}${T('a_delete')}</button></div>
-    </div>
-  </div>
-  <div class="seg" role="group" aria-label="${T('t_orders')}">${tabs.map(([k, l]) => `<button type="button" data-act="m-tab" data-v="${k}" aria-pressed="${A.mTab === k}">${T(l)} <span class="num">${int(counts[k])}</span></button>`).join('')}</div>
-  ${body}`;
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    let rows = [], total = 1; const f = Object.assign({}, A.of);
+    while (rows.length < total && rows.length < MAX_CSV) { const d = await rpc('admin_orders', orderArgs(f, 500, rows.length)); total = Number(d.total) || 0; if (!(d.rows || []).length) break; rows = rows.concat(d.rows); }
+    saveCsv(LANG === 'en' ? 'payments' : 'paiements', ['c_date', 'c_ref', 'c_merchant', 'c_kind', 'c_item', 'c_qty', 'c_customer', 'c_phone', 'c_amount', 'c_status', 'c_method'].map(k => t(k)).concat('DEMO'),
+      rows.map(o => [stamp(o.created_at), o.ref_no, o.merchant_name, named('kind_', o.kind), o.product_name, Number(o.quantity), o.customer_name, phoneTxt(o.phone), Number(o.amount), t('st_' + stOf(o)), named('m_', o.method), o.demo ? 1 : 0]));
+    if (total > rows.length) toast(t('csv_cut', { n: rows.length }), true);
+  } catch (e) { if (!(e instanceof GateError)) toast(errText(e), true); }
+  btn.disabled = false; btn.innerHTML = old;
 }
 
-async function loadMerchList() {
-  if (A.merchList) return A.merchList;
-  const d = await rpc('admin_merchants', { p_search: null, p_limit: 200, p_offset: 0 });
-  A.merchList = (d.rows || []).map(m => ({ id: m.id, name: m.name || m.email || m.id })).sort((x, y) => String(x.name).localeCompare(String(y.name)));
-  return A.merchList;
+/* ---------- sheets, and the confirmation of what changes data ---------- */
+let opener = null;
+function sheet(side, title, body) {
+  closeOv(); opener = document.activeElement;
+  const ov = document.createElement('div'); ov.className = 'ov' + (side ? ' ' + side : ''); ov.id = 'ov';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ov-t"><div class="modal-h"><h2 id="ov-t" tabindex="-1">${esc(title)}</h2><button type="button" class="btn btn-ic" data-act="close-ov" aria-label="${T('close')}">${ic('x')}</button></div>${body}</div>`;
+  document.body.appendChild(ov); $('#ov-t').focus({ preventScroll: true });
+  return ov;
 }
-VIEWS.orders = async () => {
-  const f = A.of;
-  const [list, d] = await Promise.all([loadMerchList(), rpc('admin_orders', {
-    p_status: f.status || null, p_from: f.from || null, p_to: f.to || null, p_merchant: f.merchant || null,
-    p_search: f.q || null, p_limit: PAGE_O, p_offset: f.off
-  })]);
-  const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
-  return `<h1>${T('nav_orders')}</h1><p class="sub">${T('o_sub')}</p>
-  <form id="f-orders" class="card filters" novalidate>
-    <div><label class="f" for="o-st">${T('f_status')}</label><select class="in" id="o-st">${opt('', t('st_all'), f.status)}${['paid', 'pending', 'failed', 'canceled', 'expired', 'late'].map(s => opt(s, t('st_' + s), f.status)).join('')}</select></div>
-    <div><label class="f" for="o-from">${T('f_from')}</label><input class="in" id="o-from" type="date" value="${esc(f.from)}"></div>
-    <div><label class="f" for="o-to">${T('f_to')}</label><input class="in" id="o-to" type="date" value="${esc(f.to)}"></div>
-    <div><label class="f" for="o-m">${T('f_merchant')}</label><select class="in" id="o-m">${opt('', t('f_all_merchants'), f.merchant)}${list.map(m => opt(m.id, m.name, f.merchant)).join('')}</select></div>
-    <div><label class="f" for="o-q">${T('search')}</label><input class="in" id="o-q" type="search" placeholder="${T('f_search')}" value="${esc(f.q)}" maxlength="100"></div>
-    <div class="row"><button class="btn btn-pri" type="submit">${ic('filter')}${T('apply')}</button><button class="btn" type="button" data-act="o-reset">${T('reset')}</button></div>
-  </form>
-  <p class="mt"><strong>${T('o_totals', { n: int(d.total), a: money(d.amount), p: money(d.paid_amount) })}</strong></p>
-  ${table(orderCols(true), orderRows(d.rows || [], true))}
-  ${pager(d.total, f.off, PAGE_O, 'o-page')}`;
-};
-
-function detailTxt(x) {
-  if (!x || typeof x !== 'object') return '';
-  return Object.keys(x).filter(k => x[k] !== null && x[k] !== '' && !(k === 'offset' && !x[k]))
-    .map(k => `${k}: ${typeof x[k] === 'object' ? JSON.stringify(x[k]) : x[k]}`).join(' · ');
-}
-VIEWS.audit = async () => {
-  const f = A.af;
-  const d = await rpc('admin_audit_log', { p_action: f.action || null, p_merchant: f.merchant || null, p_limit: PAGE_A, p_offset: f.off });
-  const opt = (v, l) => `<option value="${v}" ${v === f.action ? 'selected' : ''}>${esc(l)}</option>`;
-  const cls = a => (a.startsWith('action.') ? 'b-bad' : a.startsWith('reveal.') ? 'b-warn' : a.startsWith('session.') ? 'b-mut' : 'b-ok');
-  return `<h1>${T('nav_audit')}</h1><p class="sub">${T('a_sub')}</p>
-  <div class="card filters">
-    <div><label class="f" for="a-act">${T('f_action')}</label><select class="in" id="a-act">${opt('', t('f_all_actions'))}${opt('view', t('f_view'))}${opt('reveal', t('f_reveal'))}${opt('action', t('f_actionx'))}${opt('session', t('f_session'))}</select></div>
-    ${f.merchant ? `<div><span class="f">${T('f_merchant')}</span><button type="button" class="btn btn-sm" data-act="a-clear-m">${ic('x', 'i-sm')}<span class="mono">${esc(f.merchant.slice(0, 8))}…</span></button></div>` : ''}
-  </div>
-  <div class="mt">${table([{ h: t('c_when') }, { h: t('c_admin') }, { h: t('c_action') }, { h: t('c_merchant') }, { h: t('c_detail') }],
-    (d.rows || []).map(r => `<tr><td class="nowrap">${fmtD(r.at)}</td><td>${esc(r.admin_email || '—')}</td>
-      <td><span class="b ${cls(r.action)}">${esc(DICT[r.action] ? t(r.action) : r.action)}</span></td>
-      <td>${r.merchant_id ? `<a href="#/merchant/${esc(r.merchant_id)}">${esc(r.merchant_name || r.merchant_id.slice(0, 8) + '…')}</a> <button type="button" class="link" data-act="a-filter-m" data-id="${esc(r.merchant_id)}" aria-label="${T('apply')}">${ic('filter', 'i-sm')}</button>` : '—'}</td>
-      <td class="small">${esc(detailTxt(r.detail))}</td></tr>`))}</div>
-  ${pager(d.total, f.off, PAGE_A, 'a-page')}`;
-};
-
-/* ---------- confirmation dialog for actions that change data ---------- */
+function closeOv() { const ov = $('#ov'); if (!ov) return; ov.remove(); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
 const WORD = { suspend: 'SUSPENDRE', unsuspend: 'REACTIVER', delete: 'SUPPRIMER' };
 function openAction(kind) {
-  const p = (A.detail && A.detail.profile) || {};
-  if (!p.id) return;
-  const ov = document.createElement('div');
-  ov.className = 'ov'; ov.id = 'ov';
-  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
-    <h2 id="mt">${T('a_' + kind)} · ${esc(p.name || '')}</h2>
-    <p class="${kind === 'unsuspend' ? 'info' : 'err'}">${T('a_' + kind + '_t')}</p>
-    <form id="f-action" class="stack" novalidate>
+  const p = (A.cur && A.cur.name === 'merchant' && A.cur.data && A.cur.data.profile) || {}; if (!p.id) return;
+  const ov = sheet('', t('a_' + kind), `<p class="stack"><b>${bdi(p.name || '')}</b></p><p class="${kind === 'unsuspend' ? 'info' : 'err'}">${T('a_' + kind + '_t')}</p>
+    <form id="f-action" class="stack" novalidate><div></div>
       <div><label class="f" for="ac-r">${T('reason')}</label><textarea class="in" id="ac-r" maxlength="500" required></textarea></div>
-      <div><label class="f" for="ac-w">${t('type_word', { w: '' })}<span class="word">${WORD[kind]}</span></label><input class="in mono" id="ac-w" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
+      <div><label class="f" for="ac-w">${T('type_word')} <span class="word">${WORD[kind]}</span></label><input class="in mono" id="ac-w" autocomplete="off" autocapitalize="characters" spellcheck="false" required></div>
       <p class="err" id="ac-err" role="alert" hidden></p>
-      <div class="acts"><button type="button" class="btn" data-act="close-ov">${T('cancel')}</button>
-        <button type="submit" class="btn ${kind === 'unsuspend' ? 'btn-pri' : 'btn-bad'}" id="ac-go" disabled>${ic(kind === 'delete' ? 'trash' : kind === 'suspend' ? 'pause' : 'play')}${T('a_' + kind)}</button></div>
-    </form></div>`;
-  ov.dataset.kind = kind;
-  document.body.appendChild(ov);
-  $('#ac-r').focus();
+      <div class="acts"><button type="button" class="btn" data-act="close-ov">${T('cancel')}</button><button type="submit" class="btn ${kind === 'unsuspend' ? 'btn-pri' : 'btn-bad'}" id="ac-go" disabled>${ic(kind === 'delete' ? 'trash' : kind === 'suspend' ? 'pause' : 'play')}${T('a_' + kind)}</button></div></form>`);
+  ov.dataset.kind = kind; ov.dataset.id = p.id;
+  if (WIDE.matches) $('#ac-r').focus();
 }
-function closeOv() { const ov = $('#ov'); if (ov) ov.remove(); }
-function checkAction() {
-  const ov = $('#ov'); if (!ov) return;
-  const ok = $('#ac-r').value.trim().length >= 5 && $('#ac-w').value.trim() === WORD[ov.dataset.kind];
-  $('#ac-go').disabled = !ok;
-}
+const checkAction = () => { const ov = $('#ov'); if (ov && $('#ac-go')) $('#ac-go').disabled = !($('#ac-r').value.trim().length >= 5 && $('#ac-w').value.trim() === WORD[ov.dataset.kind]); };
 async function submitAction() {
-  const ov = $('#ov'); if (!ov) return;
-  const kind = ov.dataset.kind, p = A.detail.profile;
-  const fn = { suspend: 'admin_suspend_merchant', unsuspend: 'admin_unsuspend_merchant', delete: 'admin_delete_merchant_data' }[kind];
+  const ov = $('#ov'); if (!ov || $('#ac-go').disabled) return;
+  const kind = ov.dataset.kind, fn = { suspend: 'admin_suspend_merchant', unsuspend: 'admin_unsuspend_merchant', delete: 'admin_delete_merchant_data' }[kind];
   $('#ac-go').disabled = true;
   try {
-    const r = await rpc(fn, { p_merchant: p.id, p_reason: $('#ac-r').value.trim(), p_confirm: $('#ac-w').value.trim() });
-    closeOv();
-    toast(kind === 'delete' ? t('done_delete', { o: int(r.orders), c: int(r.customers), p: int(r.products) }) : t('done_' + kind));
-    A.merchList = null;
+    const r = await rpc(fn, { p_merchant: ov.dataset.id, p_reason: $('#ac-r').value.trim(), p_confirm: $('#ac-w').value.trim() });
+    closeOv(); A.merch = null;
+    toast(kind === 'delete' ? t('done_delete', { o: Number(r.orders), c: Number(r.customers), p: Number(r.products) }) : t('done_' + kind));
     route();
   } catch (e) {
-    if (e instanceof GateError) { closeOv(); return; }
+    if (e instanceof GateError) return closeOv();
     const box = $('#ac-err'); if (box) { box.textContent = errText(e); box.hidden = false; }
     checkAction();
   }
 }
 
 /* ---------- events ---------- */
-let mqT = 0;
 document.addEventListener('input', e => {
-  const el = e.target;
-  if (el.id === 'mq') { clearTimeout(mqT); mqT = setTimeout(() => { A.mq = el.value.trim(); A.mOff = 0; refreshMerchants(); }, 400); }
-  if (el.id === 'ac-r' || el.id === 'ac-w') checkAction();
+  if (e.target.id === 'mq') { A.mf.q = e.target.value; repaintShops(); }
+  if (e.target.id === 'ac-r' || e.target.id === 'ac-w') checkAction();
 });
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.id === 'a-act') { A.af.action = el.value; A.af.off = 0; route(); }
+  if (el.id === 'm-sort') { A.mf.sort = el.value; repaintShops(); }
+  if (el.id === 'o-q' && el.value.trim() !== A.of.q) { A.of.q = el.value.trim(); A.of.off = 0; route(); }
+  if (el.dataset && el.dataset.of) { A.of[el.dataset.of] = el.value; A.of.off = 0; route(); }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
-  const f = e.target;
-  if (f.id === 'f-login') {
-    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
-    const box = $('#login-err'); box.hidden = true;
-    const email = $('#em').value.trim(), password = $('#pw').value;
-    if (!email || !password) { box.textContent = t('login_err'); box.hidden = false; btn.disabled = false; return; }
-    try {
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { box.textContent = t(/fetch|network/i.test(error.message || '') ? 'net_err' : 'login_err'); box.hidden = false; btn.disabled = false; return; }
-      A.bye = '';
-      await gate();
-    } catch (_) { box.textContent = t('net_err'); box.hidden = false; btn.disabled = false; }
-  } else if (f.id === 'f-orders') {
-    A.of = { status: $('#o-st').value, from: $('#o-from').value, to: $('#o-to').value, merchant: $('#o-m').value, q: $('#o-q').value.trim(), off: 0 };
-    route();
-  } else if (f.id === 'f-action') {
-    submitAction();
-  }
+  if (e.target.id === 'f-action') return submitAction();
+  if (e.target.id !== 'f-login') return;
+  const btn = $('button[type=submit]', e.target), box = $('#login-err'), email = $('#em').value.trim(), password = $('#pw').value.trim(); // a pasted code often brings a space along
+  const say = k => { box.textContent = t(k); box.hidden = false; btn.disabled = false; };
+  btn.disabled = true; box.hidden = true;
+  if (!email || !password) return say('login_err');
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return say(/fetch|network/i.test(error.message || '') ? 'net_err' : 'login_err');
+    A.bye = ''; await gate();
+  } catch (_) { say('net_err'); }
 });
+const goTo = h => { if (location.hash === h) route(); else location.hash = h; };
 document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-act]');
-  if (!el) return;
-  const act = el.dataset.act;
-  if (act === 'open-m' && e.target.closest('a,button')) return; // the link handles it
+  if (e.target.id === 'ov') return closeOv(); // beside the sheet
+  const col = e.target.closest('[data-c]'); if (col) return pickWeek(col.dataset.c, Number(col.dataset.i));
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v, off = Math.max(0, Number(el.dataset.off) || 0);
+  if (el.tagName === 'TR' && e.target.closest('a,button')) return; // the link inside the row handles it
   switch (act) {
-    case 'lang':
-      LANG = el.dataset.v === 'en' ? 'en' : 'fr';
-      localStorage.setItem('nx_admin_lang', LANG);
-      document.documentElement.lang = LANG;
-      if (A.me) { shell(); route(); } else { gate(); }
-      break;
+    case 'lang': LANG = v === 'en' ? 'en' : 'fr'; localStorage.setItem('nx_admin_lang', LANG); document.documentElement.lang = LANG; if (A.me) { shell(); if (A.cur) { paint(); markNav(); } else route(); } else gate(); break;
+    case 'pw': { const i = $('#pw'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.setAttribute('aria-label', t(show ? 'hide_code' : 'show_code')); i.focus(); break; }
     case 'logout': logout('manual'); break;
     case 'to-login': A.bye = ''; showLogin(); break;
     case 'retry': route(); break;
+    case 'refresh': A.fresh = true; try { await route(); } finally { A.fresh = false; } break;
+    case 'csv': exportCsv(v, el); break;
     case 'open-m': location.hash = '#/merchant/' + el.dataset.id; break;
-    case 'm-page': A.mOff = Math.max(0, +el.dataset.off || 0); refreshMerchants(); break;
-    case 'o-page': A.of.off = Math.max(0, +el.dataset.off || 0); route(); break;
-    case 'a-page': A.af.off = Math.max(0, +el.dataset.off || 0); route(); break;
-    case 'o-reset': A.of = { status: '', from: '', to: '', merchant: '', q: '', off: 0 }; route(); break;
-    case 'm-orders': e.preventDefault(); A.of = { status: '', from: '', to: '', merchant: el.dataset.id, q: '', off: 0 }; if (location.hash === '#/orders') route(); else location.hash = '#/orders'; break;
-    case 'm-tab': A.mTab = el.dataset.v; if (A.detail) $('#main').innerHTML = merchantHtml(A.detail); break;
-    case 'a-filter-m': A.af.merchant = el.dataset.id; A.af.off = 0; route(); break;
-    case 'a-clear-m': A.af.merchant = ''; A.af.off = 0; route(); break;
+    case 'open-o': openOrder(el.dataset.id); break;
+    case 'see-shops': A.mf = { q: '', show: el.dataset.show, sort: 'recent' }; goTo('#/merchants'); break;
+    case 'see-orders': A.of = Object.assign(noFilter(), { status: el.dataset.status, merchant: el.dataset.id || '' }); goTo('#/orders'); break;
+    case 'see-log': A.af = { action: '', merchant: el.dataset.id, name: el.dataset.name, off: 0 }; goTo('#/audit'); break;
+    case 'split': A.split = v; $('#split').innerHTML = splitHtml(A.cur.data.shops); break;
+    case 'm-show': A.mf.show = v; repaintShops(); break;
+    case 'm-sort': A.mf.sort = v; repaintShops(); break;
+    case 'm-reset': A.mf = { q: '', show: 'all', sort: A.mf.sort }; paint(); break;
+    case 'm-tab': A.mTab = v; $('#m-body').innerHTML = shopTab(A.cur.data); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); break;
+    case 'o-more': A.oOpen = !A.oOpen; $('#o-panel').hidden = !A.oOpen; el.setAttribute('aria-expanded', A.oOpen); break;
+    case 'o-period': Object.assign(A.of, { from: PERIODS[v] == null ? '' : dayKey(Date.now() - PERIODS[v] * DAY), to: '', off: 0 }); route(); break;
+    case 'o-page': A.of.off = off; await route(); window.scrollTo(0, 0); break;
+    case 'o-reset': A.of = noFilter(); route(); break;
+    case 'a-show': Object.assign(A.af, { action: v, off: 0 }); route(); break;
+    case 'a-clear': Object.assign(A.af, { merchant: '', name: '', off: 0 }); route(); break;
+    case 'a-page': A.af.off = off; await route(); window.scrollTo(0, 0); break;
     case 'action': openAction(el.dataset.kind); break;
     case 'close-ov': closeOv(); break;
   }
 });
+/* with a mouse, passing over a week is enough */
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const col = e.target.closest && e.target.closest('[data-c]'); if (col) pickWeek(col.dataset.c, Number(col.dataset.i)); });
+document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const svg = e.target.closest && e.target.closest('.cols'); if (svg && !svg.contains(e.relatedTarget)) { const c = svg.querySelector('[data-c]'); if (c) pickWeek(c.dataset.c, A.charts[c.dataset.c].weeks.length - 1); } });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('#ov')) closeOv();
-  if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.click')) location.hash = '#/merchant/' + e.target.dataset.id;
+  const ov = $('#ov'); if (!ov) return;
+  if (e.key === 'Escape') return closeOv();
+  if (e.key === 'Tab') { // the keyboard stays inside the open sheet
+    const f = [...ov.querySelectorAll('a[href],button:not([disabled]),input,textarea,select')], first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !f.includes(document.activeElement))) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 });
-window.addEventListener('hashchange', () => { if (A.me) { if (!location.hash.startsWith('#/merchant/')) A.mTab = 'orders'; route(); } });
-if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && A.me) { A.me = null; showLogin(t('bye_expired'), true); } });
+window.addEventListener('hashchange', () => { if (!A.me) return; if (!location.hash.startsWith('#/merchant/')) A.mTab = 'orders'; route(); });
+[WIDE, TABLES].forEach(m => m.addEventListener('change', () => { if (A.me && A.cur) paint(); }));
+if (sb) sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && A.me) { A.me = null; closeOv(); showLogin(t('bye_expired'), true); } });
 
 document.documentElement.lang = LANG;
 gate().catch(() => showLogin(t('net_err'), true));

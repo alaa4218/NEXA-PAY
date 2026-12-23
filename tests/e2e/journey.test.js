@@ -16,7 +16,7 @@ const { makeDb, attachMocks } = require('./mock-backend');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(__dirname, 'shots');
 const PORT = Number(process.env.PORT) || 8766;
-const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'demo:fr', 'arabic:ar'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
+const SCENARIOS = ['shop:fr', 'shop:en', 'look:fr', 'look:en', 'numbers:fr', 'numbers:en', 'credit:fr', 'credit:en', 'comfort:fr', 'new:fr', 'services:en', 'admin:fr', 'admin:en', 'demo:fr', 'arabic:ar'].map(x => { const [scenario, lang] = x.split(':'); return { scenario, lang }; });
 
 async function run({ scenario, lang }) {
   const db = makeDb(['admin', 'look', 'numbers', 'credit', 'comfort', 'arabic'].includes(scenario) ? 'shop' : scenario);
@@ -107,63 +107,190 @@ async function run({ scenario, lang }) {
   const iconless = async () => page.evaluate(() => [...document.querySelectorAll('#view button.btn, #view a.btn, .modal button.btn, #view .getpaid, #tabs a, #more-btn, #notif-btn')]
     .filter(e => e.getBoundingClientRect().height > 0 && !e.querySelector('svg') && !e.querySelector('.spinner')).map(e => e.innerText.trim().slice(0, 40)));
 
-  // the team console: email + access code, no authenticator app, phones in full, stays signed in
+  // the team console (admin.html) on the fictional platform of mock-team.js: a phone in French, a computer in English
   const adminBody = async () => {
-    await page.goto(`http://localhost:${PORT}/admin.html`);
+    const FR = lang === 'fr', URL0 = `http://localhost:${PORT}/admin.html`, only = s => String(s).replace(/\D/g, '');
+    const same = (what, got, want) => { if (String(got) !== String(want)) throw new Error(`${what}: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`); };
+    const ready = (p = page) => p.waitForFunction(() => document.querySelector('#main h1') && !document.querySelector('#main .skel, #main[aria-busy]'), null, { timeout: 6000 });
+    const nav = async (k, p = page) => { await p.click(`[data-nav="${k}"]`); await p.waitForFunction(h => location.hash === '#/' + h, k); await ready(p); };
+    const open = async h => { await page.evaluate(x => { location.hash = x; }, h); await page.waitForFunction(x => location.hash === x, h); await page.waitForTimeout(30); await ready(); };
+    const txt = async sel => (await page.locator(sel).first().innerText()).replace(/\s+/g, ' ').trim();
+    const num = async sel => only(await txt(sel));
+    const signIn = async (code = 'demo1234') => { await page.fill('#em', 'equipe@nexapay.test'); await page.fill('#pw', code); await page.click('#f-login button[type=submit]'); };
+    const quiet = async (status, fn) => { const n = errors.length; await fn(); await page.waitForTimeout(60); errors.splice(n).filter(e => !new RegExp('status of ' + status).test(e)).forEach(e => errors.push(e)); }; // this refusal is expected here, and only here
+    const save = async () => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click('[data-act="csv"]')]); return { name: d.suggestedFilename(), raw: fs.readFileSync(await d.path(), 'utf8') }; };
+    const cells = (raw, sep) => { const out = [[]]; let s = '', q = false; for (let i = 1; i < raw.length; i++) { const c = raw[i]; if (q) { if (c === '"' && raw[i + 1] === '"') { s += c; i++; } else if (c === '"') q = false; else s += c; } else if (c === '"') q = true; else if (c === sep) { out[out.length - 1].push(s); s = ''; } else if (c === '\n') { out[out.length - 1].push(s); s = ''; out.push([]); } else if (c !== '\r') s += c; } return out.slice(0, -1); };
+    // what a small or a large screen must never do: scroll sideways, cut a figure, use inline styles (the security rule drops them), or show a tiny button
+    const fits = async what => {
+      const bad = await page.evaluate(w => { // the width asked for: a phone whose page is too wide reports a wider window instead
+        const out = [], seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+        if (document.documentElement.scrollWidth > w) out.push('sideways ' + document.documentElement.scrollWidth + ' > ' + w);
+        document.querySelectorAll('.kpi .val, .facts dd, .sums dd, .ch-v, .hb-t .vl, .li-e b, .o-amt, .seg button').forEach(e => { const box = e.closest('.modal, .slab, .card, .list, .seg') || document.body, r = e.getBoundingClientRect(), c = box.getBoundingClientRect(); if (seen(e) && (r.right > c.right - 2 || r.left < c.left + 2 || e.scrollWidth > e.clientWidth + 1)) out.push('cut: ' + e.className + ' ' + e.textContent.trim().slice(0, 24)); });
+        document.querySelectorAll('.tw').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) out.push('table cut ' + e.scrollWidth + ' > ' + e.clientWidth); });
+        if (w < 960) document.querySelectorAll('#app button, #app a, #app select, .modal button').forEach(e => { const r = e.getBoundingClientRect(); if (seen(e) && (r.height < 43.5 || r.width < 43.5) && !e.closest('dd, .li-m')) out.push('small: ' + (e.className || e.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
+        const st = [...document.querySelectorAll('#app [style], .ov [style]')].filter(e => e.getAttribute('style')).length; // a screenshot leaves an empty one on the fields
+        if (st) out.push(st + ' inline styles');
+        return out;
+      }, page.viewportSize().width);
+      if (bad.length) throw new Error(what + ': ' + [...new Set(bad)].slice(0, 5).join(' | '));
+    };
+    const everyScreen = async fn => { for (const [k, h] of [['overview', '#/overview'], ['merchants', '#/merchants'], ['merchant', '#/merchant/' + T.merchants[0].id], ['orders', '#/orders'], ['log', '#/audit']]) { await open(h); await fn(k); } };
+
+    if (!FR) await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(URL0);
     await page.waitForSelector('#em', { timeout: 6000 });
-    await check('admin: e-mail + access code form', async () => {
-      const labels = await page.$$eval('label', ls => ls.map(l => l.textContent.trim()));
-      if (!labels.some(l => /^E-mail$/.test(l)) || !labels.some(l => /Code d’accès/.test(l))) throw new Error(JSON.stringify(labels));
+    if (!FR) await page.click('[data-act="lang"][data-v="en"]');
+    await check('console: e-mail + access code form, code can be shown', async () => {
+      same('labels', JSON.stringify(await page.$$eval('form label', l => l.map(x => x.textContent.trim()))), JSON.stringify(FR ? ['E-mail', 'Code d’accès'] : ['Email', 'Access code']));
+      await page.click('[data-act="pw"]'); same('shown', await page.getAttribute('#pw', 'type'), 'text');
+      await page.click('[data-act="pw"]'); same('hidden', await page.getAttribute('#pw', 'type'), 'password');
     });
-    await shot('admin-login');
-    const before = errors.length;
-    await page.fill('#em', 'equipe@nexapay.test'); await page.fill('#pw', 'mauvais-code'); await page.click('#f-login button[type=submit]');
-    await check('admin: wrong code refused', async () => { await page.waitForSelector('#login-err:not([hidden])', { timeout: 4000 }); });
-    // the refusal itself is a 400 answer, which the browser logs: expected here, and only here
-    errors.splice(before).filter(e => !/status of 400/.test(e)).forEach(e => errors.push(e));
-    await page.fill('#pw', 'demo1234'); await page.click('#f-login button[type=submit]');
-    await check('admin: straight to the overview, no authenticator step', async () => {
-      await page.waitForSelector('.kpi', { timeout: 6000 });
-      if (await page.locator('#code').count() || /Authenticator|authentification/i.test(await page.locator('body').innerText())) throw new Error('authenticator step shown');
+    await check('console: wrong code refused in plain words', () => quiet(400, async () => { await signIn('mauvais-code'); await page.waitForSelector('#login-err:not([hidden])', { timeout: 4000 }); }));
+    await shot('login');
+    await check('console: code pasted with spaces works, no authenticator step', async () => { await signIn(' demo1234 '); await page.waitForSelector('.kpi', { timeout: 6000 }); await ready(); if (await page.locator('#code').count()) throw new Error('second step shown'); });
+    const T = db.team, paid = T.orders.filter(o => o.status === 'paid'), sum = l => l.reduce((n, o) => n + o.amount, 0), late = T.orders.filter(o => o.kind === 'invoice' && o.status === 'pending' && Date.parse(o.due_at) < Date.now());
+    const day = ms => new Date(ms + 36e5).toISOString().slice(0, 10), monday = Date.parse(day(Date.now()) + 'T00:00:00Z') - ((new Date(Date.now() + 36e5).getUTCDay() + 6) % 7) * 864e5 - 36e5;
+    const inWeek = back => sum(paid.filter(o => { const at = Date.parse(o.resolved_at), w = monday - back * 7 * 864e5; return at >= w && at < w + 7 * 864e5; }));
+    const kpi = i => `.kpi:nth-child(${i}) .val`;
+
+    await check('console: overview figures are the data’s', async () => {
+      same('this week', await num('#cv-paid'), inWeek(0)); same('last week', await num('.facts > div:nth-child(1) dd'), inWeek(1)); same('total', await num('.facts > div:nth-child(2) dd'), sum(paid));
+      same('merchants', await num(kpi(1)), 14); same('requests', await num(kpi(2)), T.orders.length); same('waiting', await num(kpi(3)), sum(T.orders.filter(o => o.status === 'pending')));
+      const closed = T.orders.filter(o => o.status !== 'pending').length; same('success rate', await num(kpi(4)), Math.round(paid.length / closed * 100));
     });
-    await shot('admin-overview');
-    await check('admin: phones shown in full, no "show" button', async () => {
-      await page.click('[data-nav="merchants"]'); await page.waitForSelector('tr.click a', { timeout: 6000 });
-      await page.click('tr.click a'); await page.waitForSelector('.ph-head', { timeout: 6000 });
-      await page.click('[data-act="m-tab"][data-v="customers"]');
-      await expectText('main', /\+213550123456/);
-      if (await page.locator('[data-act="reveal"]').count()) throw new Error('reveal button still there');
+    await shot('overview');
+    await check('console: touching a week shows that week', async () => {
+      const bar = page.locator('[data-c="paid"][data-i="9"] .hit');
+      if (FR) await bar.tap(); else await bar.hover();
+      same('amount', await num('#cv-paid'), inWeek(2)); if (!/semaine du|week of/i.test(await txt('#cl-paid'))) throw new Error(await txt('#cl-paid'));
+      if (!FR) { await page.mouse.move(5, 500); same('back to this week', await num('#cv-paid'), inWeek(0)); }
     });
-    await shot('admin-merchant');
-    await check('admin: still signed in in a new tab', async () => {
-      const p2 = await ctx.newPage(); watch(p2, 'admin2');
-      await p2.goto(`http://localhost:${PORT}/admin.html`);
-      await p2.waitForSelector('.kpi, #em', { timeout: 6000 });
-      const login = await p2.locator('#em').count(); await p2.close();
-      if (login) throw new Error('asked to sign in again');
+    await check('console: numbers in place of the chart, card keeps its height', async () => {
+      const h = () => page.evaluate(() => Math.round(document.querySelector('.slab').getBoundingClientRect().height)), a = await h();
+      await page.click('.slab summary'); same('weeks', await page.locator('.slab tbody tr').count(), 12); if (await page.locator('.slab .cols').isVisible()) throw new Error('chart still there');
+      if (Math.abs(await h() - a) > 24) throw new Error(`${a} → ${await h()}`); await page.click('.slab summary');
     });
-    await check('admin: dark follows the computer', async () => {
-      await page.emulateMedia({ colorScheme: 'dark' });
-      await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(7, 16, 30)', null, { timeout: 3000 })
-        .catch(async () => { throw new Error(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)); });
-      const bad = await lowContrast(page, '#app *'); await shot('admin-dark'); await page.emulateMedia({ colorScheme: 'light' });
-      if (bad.length) throw new Error(bad.join(' | '));
+    await check('console: from sign-up to first payment', async () => {
+      const has = l => new Set(l.map(x => x.merchant_id)).size, want = [14, has(T.products), has(T.orders), has(paid), has(T.orders.filter(o => Date.parse(o.created_at) > Date.now() - 30 * 864e5))];
+      const got = await page.evaluate(() => [...document.querySelectorAll('.g > .w7')].pop().querySelectorAll('.vl').length && [...[...document.querySelectorAll('.g > .w7')].pop().querySelectorAll('.vl')].map(e => parseInt(e.textContent, 10)));
+      same('steps', got, want);
     });
-    await check('admin: navy colours, no purple or mint left', async () => {
-      const r = await page.evaluate(() => ({ old: /8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML),
-        sky: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)) }));
+    await check('console: « À suivre » opens the late invoices', async () => {
+      await page.click('[data-act="see-orders"][data-status="late"]'); await page.waitForFunction(() => location.hash === '#/orders'); await ready();
+      same('late', await num('#o-n'), late.length); same('all late', await page.evaluate(() => [...document.querySelectorAll('.li-e small, .tw .b')].filter(e => !/En retard|Late/.test(e.textContent)).length), 0);
+      await open('#/overview'); await page.click('[data-act="see-shops"][data-show="never"]'); await page.waitForFunction(() => location.hash === '#/merchants'); await ready();
+      same('never paid', await page.locator('#m-res .li, #m-res tbody tr').count(), 4);
+    });
+
+    // ---- merchants
+    await check('console: merchants, search without accents, sort, filters', async () => {
+      await page.click('[data-act="m-show"][data-v="all"]'); const rows = page.locator('#m-res .li, #m-res tbody tr'); same('all', await rows.count(), 14);
+      const calls = T.audit.length; await page.fill('#mq', 'epicerie'); same('found', await rows.count(), 1); if (!/Épicerie Amel/.test(await rows.first().innerText())) throw new Error('wrong shop');
+      await page.fill('#mq', 'zzz'); await page.click('[data-act="m-reset"]'); same('after reset', await rows.count(), 14);
+      if (FR) await page.selectOption('#m-sort', 'paid'); else await page.click('[data-act="m-sort"][data-v="paid"]');
+      const best = T.merchants.map(m => [m.name, sum(paid.filter(o => o.merchant_id === m.id))]).sort((a, b) => b[1] - a[1])[0]; if (!(await rows.first().innerText()).includes(best[0])) throw new Error('first is not ' + best[0]);
+      same('no call for any of this', T.audit.length, calls);
+    });
+    await check('console: hostile names are only text', async () => { same('pictures', await page.locator('#main img').count(), 0); if (!/=HYPERLINK\("http:\/\/x"\)|=HYPERLINK/.test(await page.locator('#m-res').innerText())) throw new Error('name missing'); });
+    await shot('merchants');
+    await check('console: merchants exported for Excel, no formula can run', async () => {
+      const f = await save(), rows = cells(f.raw, FR ? ';' : ','); if (!/^nexapay-(marchands|merchants)-\d{4}-\d\d-\d\d\.csv$/.test(f.name) || f.raw[0] !== '\ufeff') throw new Error(f.name);
+      same('lines', rows.length, 15); same('columns', new Set(rows.map(r => r.length)).size, 1); same('received', rows.slice(1).reduce((n, r) => n + Number(r[11]), 0), sum(paid));
+      const bad = rows.flat().filter(c => /^[=+\-@]/.test(c)); if (bad.length || !rows.some(r => r[0] === '\'=HYPERLINK("http://x")')) throw new Error('formula: ' + (bad[0] || 'name changed'));
+    });
+
+    // ---- one merchant
+    await check('console: a merchant’s page, and back to the same place in the list', async () => {
+      if (FR) await page.selectOption('#m-sort', 'recent'); const link = page.locator(`#m-res a[href$="${T.merchants[0].id}"]`); await link.scrollIntoViewIfNeeded(); const y = await page.evaluate(() => scrollY);
+      await link.click(); await page.waitForSelector('.ph-head'); await ready(); await page.mouse.move(5, 500); if (await page.evaluate(() => scrollY) !== 0) throw new Error('not at the top');
+      const own = T.orders.filter(o => o.merchant_id === T.merchants[0].id), ok2 = own.filter(o => o.status === 'paid'); same('total', await num('.facts > div:nth-child(1) dd'), sum(ok2)); same('requests', await num('.facts > div:nth-child(2) dd'), own.length);
+      const week = sum(ok2.filter(o => Date.parse(o.resolved_at) >= monday)); same('this week', await num('#cv-paid'), week); same('latest', await page.locator('#m-body .li, #m-body tbody tr').count(), 25);
+      await shot('merchant');
+      await page.goBack(); await page.waitForFunction(() => location.hash === '#/merchants'); await ready(); const y2 = await page.evaluate(() => scrollY); if (Math.abs(y2 - y) > 2) throw new Error(`scroll ${y} → ${y2}`);
+    });
+    await check('console: customers with their phone, products, income files', async () => {
+      await open('#/merchant/' + T.merchants[0].id); const tab = async k => { await page.click(`[data-act="m-tab"][data-v="${k}"]`); return txt('#m-body'); };
+      if (!/0550 12 34 00/.test(await tab('customers')) || await page.locator('[data-act="reveal"]').count()) throw new Error('phone'); if (!/Robe d’été/.test(await tab('products'))) throw new Error('products'); if (!/50\/100/.test(await tab('reports'))) throw new Error('reports');
+    });
+
+    // ---- payments
+    const count = f => T.orders.filter(f).length, since = n => day(Date.now() - n * 864e5);
+    await check('console: payments by period, status, merchant and text', async () => {
+      await nav('orders'); if (await page.locator('[data-act="o-reset"]').count()) await page.click('[data-act="o-reset"]');
+      await page.waitForFunction(n => document.querySelector('#o-n') && document.querySelector('#o-n').textContent.replace(/\D/g, '') === n, String(late.length), { timeout: 3000 }).catch(() => {}); // still on the late ones, as left
+      if (FR) await page.click('[data-act="o-more"]'); await page.selectOption('#o-st', ''); await digitsAre('#o-n', String(T.orders.length));
+      await page.click('[data-act="o-period"][data-v="d7"]'); await digitsAre('#o-n', String(count(o => day(Date.parse(o.created_at)) >= since(6))));
+      await page.selectOption('#o-st', 'paid'); await digitsAre('#o-n', String(count(o => o.status === 'paid' && day(Date.parse(o.created_at)) >= since(6))));
+      await page.click('[data-act="o-period"][data-v="all"]'); await page.selectOption('#o-m', T.merchants[1].id); await digitsAre('#o-n', String(count(o => o.status === 'paid' && o.merchant_id === T.merchants[1].id)));
+      if (FR) same('badge', await txt('[data-act="o-more"] .n'), 2);
+      await page.selectOption('#o-st', ''); await page.selectOption('#o-m', ''); await page.fill('#o-q', 'karim'); await page.press('#o-q', 'Enter'); await digitsAre('#o-n', String(count(o => /karim/i.test(o.customer_name || ''))));
+      await page.fill('#o-q', ''); await page.press('#o-q', 'Enter'); await digitsAre('#o-n', String(T.orders.length));
+    });
+    await shot('payments');
+    await check('console: all filtered payments exported, phones readable', async () => {
+      const f = await save(), rows = cells(f.raw, FR ? ';' : ','); same('lines', rows.length, T.orders.length + 1); same('amounts', rows.slice(1).reduce((n, r) => n + Number(r[8]), 0), sum(T.orders));
+      if (!rows.some(r => r[7] === '0550 12 34 00') || rows.flat().some(c => /^[=+@]/.test(c))) throw new Error(JSON.stringify(rows[1]));
+    });
+    await check('console: one payment from start to end, demo label stays visible', async () => {
+      const o = T.orders.find(x => x.status === 'paid'); await page.locator(`[data-act="open-o"][data-id="${o.id}"]`).last().click(); await page.waitForSelector('.ov .tl'); await page.waitForTimeout(350);
+      same('amount', await num('.o-amt'), o.amount); const steps = await page.locator('.tl li').allInnerTexts(); same('steps', steps.length, 3); if (!/Demande créée|Request created/.test(steps[0]) || !/Payée|Paid/.test(steps[2])) throw new Error(steps.join('|'));
+      await fits('payment sheet'); await shot('payment');
+      if (!await page.evaluate(() => { const b = document.querySelector('.demo').getBoundingClientRect(); return document.elementFromPoint(innerWidth / 2, b.top + b.height / 2).closest('.demo') !== null; })) throw new Error('demo label covered');
+      for (let i = 0; i < 6; i++) await page.keyboard.press('Tab'); if (!await page.evaluate(() => document.querySelector('.ov').contains(document.activeElement))) throw new Error('the keyboard left the sheet');
+      await page.keyboard.press('Escape'); same('closed', await page.locator('.ov').count(), 0); if (!await page.evaluate(() => (document.activeElement.dataset || {}).act === 'open-o')) throw new Error('focus lost');
+    });
+
+    // ---- actions, log
+    const target = T.merchants[FR ? 5 : 6]; // the Arabic name on the phone
+    await check('console: suspend asks for a reason and the word, then says so in the log', async () => {
+      await open('#/merchant/' + target.id); await page.click('.danger summary'); await page.click('[data-kind="suspend"]'); await page.waitForSelector('#ac-go');
+      if (!await page.isDisabled('#ac-go')) throw new Error('enabled too early'); await page.fill('#ac-r', 'Demande du marchand'); await page.fill('#ac-w', 'suspendre'); if (!await page.isDisabled('#ac-go')) throw new Error('wrong word accepted');
+      await page.waitForTimeout(300); await fits('suspend sheet'); await shot('suspend'); await page.fill('#ac-w', 'SUSPENDRE'); await page.click('#ac-go'); await page.waitForSelector('.ph-b .b-bad', { timeout: 4000 }); same('database', target.suspended, true);
+      await nav('audit'); await page.click('[data-act="a-show"][data-v="action"]'); await page.waitForFunction(() => document.querySelectorAll('#main .list .li').length === 2); const row = await txt('#main .list .li'); if (!row.includes(target.name) || !/(motif|reason) ?: Demande du marchand/.test(row)) throw new Error(row);
+    });
+    await shot('log');
+    await check('console: reactivate; a team account cannot be touched', async () => {
+      await open('#/merchant/' + target.id); await page.click('.danger summary'); await page.click('[data-kind="unsuspend"]'); await page.fill('#ac-r', 'Compte vérifié'); await page.fill('#ac-w', 'REACTIVER'); await page.click('#ac-go'); await page.waitForSelector('.ph-b .b-ok', { timeout: 4000 }); same('database', target.suspended, false);
+      await open('#/merchant/' + T.admins[0]); await page.click('.danger summary'); same('locked', await page.locator('.danger button[disabled]').count(), 2);
+    });
+    if (!FR) await check('console: delete a shop’s data, the counts are told', async () => {
+      const id = T.merchants[8].id, n = count(o => o.merchant_id === id); await open('#/merchant/' + id); await page.click('.danger summary'); await page.click('[data-kind="delete"]'); await page.fill('#ac-r', 'Demande du marchand'); await page.fill('#ac-w', 'SUPPRIMER'); await page.click('#ac-go');
+      await page.waitForFunction(x => (document.querySelector('#toast') || {}).textContent === x, `Data deleted (requests: ${n}, customers: 1, products: 4).`, { timeout: 4000 }).catch(async () => { throw new Error(await txt('#toast')); }); await ready(); same('left', await num('.facts > div:nth-child(2) dd'), 0);
+    });
+    await check('console: the log is in plain words, grouped by day', async () => {
+      await nav('audit'); await page.click('[data-act="a-show"][data-v=""]'); await page.waitForFunction(() => document.querySelector('[data-act="a-show"][data-v=""]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('#main .day').length >= 2);
+      const all = await txt('#main'); if (/[{}]|view\.|action\.|session\./.test(all)) throw new Error('code words: ' + all.match(/.{12}(?:[{}]|view\.|action\.|session\.).{12}/)); if (!(FR ? /Aujourd’hui/ : /Today/).test(all) || !/× \d/.test(all)) throw new Error('days or repeats');
+    });
+
+    // ---- both languages, all sizes, both themes
+    await check('console: changing language asks nothing of the database', async () => {
+      const calls = T.audit.length; await page.click(`[data-act="lang"][data-v="${FR ? 'en' : 'fr'}"]`); same('title', await txt('#main h1'), FR ? 'Log' : 'Journal'); if (!(FR ? /Merchants/ : /Marchands/).test(await txt('.nav')) || !await page.locator('.nav [aria-current="page"]').count()) throw new Error('menu');
+      await page.click(`[data-act="lang"][data-v="${lang}"]`); same('calls', T.audit.length, calls);
+    });
+    for (const w of FR ? [390, 360, 320] : [1440, 1260, 1024]) await check(`console: everything fits at ${w} px`, async () => { await page.setViewportSize({ width: w, height: w < 960 ? 800 : 900 }); await everyScreen(k => fits(k)); });
+    await page.setViewportSize(FR ? { width: 390, height: 844 } : { width: 1280, height: 900 });
+    for (const scheme of ['light', 'dark']) await check('console: readable, ' + scheme, async () => { await page.emulateMedia({ colorScheme: scheme }); await everyScreen(async k => { await page.waitForTimeout(420); const bad = await lowContrast(page, '#app *'); if (bad.length) throw new Error(k + ': ' + bad.join(' | ')); if (scheme === 'dark' && k === 'overview') await shot('overview-dark'); }); });
+    await page.emulateMedia({ colorScheme: 'light' });
+    if (!FR) await check('console: no French left in the English version', async () => {
+      await everyScreen(async k => { const l = await page.evaluate(() => [...document.querySelectorAll('.nav a, h1, h2, th, dt, label, .chip, .btn, .sub, .ch-l, .seg button')].map(e => e.textContent.trim()).filter(x => /\b(marchand|paiement|demande|semaine|aujourd|reçu|client|voir|tous|toutes|ville|activité|depuis)/i.test(x))); if (l.length) throw new Error(k + ': ' + l.slice(0, 4).join(' | ')); });
+    });
+
+    // ---- when it goes wrong
+    await check('console: a failed load says so and can be tried again', () => quiet(500, async () => { db.adminDown = true; await open('#/overview').catch(() => {}); await nav('merchants').catch(() => {}); await page.click('[data-act="refresh"]').catch(() => {}); await page.waitForSelector('#main .err', { timeout: 4000 }); db.adminDown = false; await page.click('[data-act="retry"]'); await ready(); same('shops', await page.locator('#m-res .li, #m-res tbody tr').count(), 14); }));
+    await check('console: still signed in in a new tab', async () => { const p2 = await ctx.newPage(); watch(p2, 'admin2'); await p2.goto(URL0); await p2.waitForSelector('.kpi', { timeout: 6000 }); await p2.close(); });
+    await check('console: no way in from the merchant app, not indexed', async () => {
+      const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'); for (const f of ['index.html', 'pay.html', 'manifest.webmanifest', 'demo.js', 'insights.js']) if (/admin\.html/.test(read(f))) throw new Error('link in ' + f);
+      if (!/endsWith\('\/admin\.html'\)\) return;/.test(read('sw.js'))) throw new Error('the service worker would keep the console on the phone');
+      if (!/<meta name="robots" content="noindex/.test(read('admin.html')) || /service_role/.test(read('admin.html'))) throw new Error('head');
+    });
+    await check('console: navy colours, no purple or mint left', async () => {
+      const r = await page.evaluate(() => ({ old: /8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML), sky: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)) }));
       if (r.old || !r.sky) throw new Error(JSON.stringify(r));
     });
-    await check('admin: readable (light)', async () => { const bad = await lowContrast(page, '#app *'); if (bad.length) throw new Error(bad.join(' | ')); });
-    await check('admin: a merchant account is refused and signed out', async () => {
-      await page.click('[data-act="logout"]'); await page.waitForSelector('#em', { timeout: 6000 });
-      db.adminDenied = true;
-      const before2 = errors.length;
-      await page.fill('#em', 'marchand@example.invalid'); await page.fill('#pw', 'demo1234'); await page.click('#f-login button[type=submit]');
-      await page.waitForFunction(() => /n’est pas administrateur/.test(document.querySelector('#app').innerText), null, { timeout: 6000 })
-        .catch(async () => { throw new Error(await page.evaluate(() => document.querySelector('#app').innerText.slice(0, 200))); });
-      // the database's refusal is a 403 answer, which the browser logs: expected here, and only here
-      errors.splice(before2).filter(e => !/status of 403/.test(e)).forEach(e => errors.push(e));
+    await check('console: a merchant account is refused and signed out', async () => {
+      await page.click('[data-act="logout"]'); await page.waitForSelector('#em', { timeout: 6000 }); db.adminDenied = true;
+      await quiet(403, async () => { await signIn(); await page.waitForFunction(() => /n’est pas administrateur|is not an admin/.test(document.querySelector('#app').innerText), null, { timeout: 6000 }).catch(async () => { throw new Error((await txt('#app')).slice(0, 200)); }); });
+      if (await page.evaluate(() => localStorage.getItem('nx-admin-auth'))) throw new Error('session kept');
     });
   };
 
@@ -301,7 +428,14 @@ async function run({ scenario, lang }) {
 
   // Phone comforts: hidden amounts, a day's amount on tap, sheets pulled down, no connection, a first load that fails, older payments, the goal reached
   const comfortBody = async () => {
-    await check('small phones: the main button is always there, tiles stay tidy', async () => { await page.waitForSelector('.money'); await smallPhone(360, 640); await smallPhone(320, 568); await page.setViewportSize({ width: 390, height: 844 }); await go('#tabs a[href="#home"]', '#home'); });
+    await check('small phones: the main button is always there, tiles stay tidy', async () => { await page.waitForSelector('.money'); await smallPhone(360, 640); await smallPhone(320, 568); });
+    await check('small phones: no screen is wider than the phone', async () => {
+      const pend = db.orders.find(o => o.status === 'pending'), done = db.orders.find(o => o.status === 'paid'), bad = [];
+      for (const h of ['home', 'new', 'sales', 'order/' + done.id, 'order/' + pend.id, 'clients', 'client/' + db.customers[0].id, 'stock', 'analysis', 'analysis/charts', 'credits', 'help', 'more', 'income', 'profile', 'qr/' + pend.id]) {
+        await page.evaluate(x => { location.hash = '#' + x; }, h); await page.waitForTimeout(260); const w = await page.evaluate(() => document.documentElement.scrollWidth); if (w > 320) bad.push(h + ' ' + w);
+      }
+      if (bad.length) throw new Error(bad.join(' | ')); await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForSelector('.money');
+    });
     const digits = v => String(v).replace(/\D/g, ''), day = 864e5, when = o => Date.parse(o.resolved_at) || Date.parse(o.created_at);
     const paidOn = (a, b) => db.orders.filter(o => o.status === 'paid' && when(o) >= a && when(o) < b).reduce((n, o) => n + Number(o.amount), 0);
     const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
@@ -637,17 +771,17 @@ async function run({ scenario, lang }) {
   const smallPhone = async (width, height) => {
     await page.setViewportSize({ width, height }); await page.evaluate(() => { location.hash = '#home'; }); await page.waitForTimeout(150);
     await page.evaluate(() => { location.hash = '#new'; }); await page.waitForSelector('.ptile'); await page.waitForTimeout(400);
-    const seen = () => page.evaluate(() => {
+    const seen = () => page.evaluate(width => {
       const r = e => e.getBoundingClientRect(), go = r(document.querySelector('.go-btn')), top = document.elementFromPoint(go.x + go.width / 2, go.y + go.height / 2), out = [];
       if (go.bottom > r(document.querySelector('.tab .pill')).top || !top || !top.closest('.go-btn')) out.push('main button hidden: ' + Math.round(go.bottom));
-      if (document.documentElement.scrollWidth > innerWidth) out.push('wider than the screen');
+      if (document.documentElement.scrollWidth > width) out.push('wider than the screen'); // not innerWidth: it grows with a page that is too wide
       document.querySelectorAll('.ptile').forEach(t => {
         const box = r(t), row = t.querySelector('.pend'), pic = row && row.querySelector('svg');
         t.querySelectorAll('.pp').forEach(p => { if (r(p).right > box.right - 3 || r(p).left < box.left + 3) out.push('price out of its tile: ' + p.textContent); });
         if (pic && r(pic).top < r(row).bottom - 1) { const a = r(row.querySelector('.pp')), b = r(pic); if (Math.min(a.right, b.right) > Math.max(a.left, b.left)) out.push('icon on the price: ' + t.textContent); }
       });
       return out;
-    });
+    }, width);
     const bad = await seen(); await page.locator('.ptile').first().click(); await page.waitForTimeout(200); bad.push(...(await seen()).map(x => 'chosen: ' + x)); await page.locator('.ptile').first().click();
     if (bad.length) throw new Error(width + 'x' + height + ' ' + bad.join(' | '));
   };
