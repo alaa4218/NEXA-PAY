@@ -1,7 +1,8 @@
 # NexaPay v8: a prototype you can show to anyone
 
-Asked on 23 December 2026: "Improve the prototype. Take it as far as it can go." The database did not change. The colours, the Facettes logo, the five tabs, the bell and **Plus** stay where they were.
+Asked on 23 December 2026: "Improve the prototype. Take it as far as it can go." The database did not change. The colours, the five tabs, the bell and **Plus** stay where they were.
 Design notes: `docs/superpowers/specs/2026-12-23-nexapay-v8-design.md`.
+New logo since 24 December 2026: `docs/LOGO.md`.
 
 ## How to show it in two minutes
 

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="NexaPay : prototype de démonstration (paiements simulés).">
 <title>NexaPay</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231F55D6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230A1838%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7v24h-7z%22%20fill%3D%22%236FD3FF%22%2F%3E%3Cpath%20d%3D%22M28.5%2012h7v24h-7z%22%20fill%3D%22%232B5FE8%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7l16%2024h-7z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M28.5%2036l7-10.5V36z%22%20fill%3D%22%231546C8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22%231546C8%22%2F%3E%3Cpath%20d%3D%22M15.21%2015.91Q15.3%2015.5%2015.71%2015.5L22.87%2015.5Q23.22%2015.5%2023.35%2015.82L25.44%2020.84Q25.61%2021.27%2025.21%2021.49L19.2%2024.88L16.67%2035.84Q16.58%2036.24%2016.16%2036.24L11.18%2036.24Q10.53%2036.24%2010.68%2035.61Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M31.33%2012.16Q31.43%2011.76%2031.84%2011.76L36.82%2011.76Q37.47%2011.76%2037.32%2012.39L31.93%2035.84Q31.84%2036.24%2031.43%2036.24L24.27%2036.24Q23.92%2036.24%2023.79%2035.92L19.98%2026.75Q19.8%2026.33%2020.2%2026.1L25.71%2023.01Q26.22%2022.72%2026.44%2023.26L27.95%2026.88Z%22%20fill%3D%22%236FD3FF%22%2F%3E%3C%2Fsvg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,10 +31,10 @@
   src:url(fonts/readex-pro-arabic-full.woff2) format("woff2-variations"),url(fonts/readex-pro-arabic-full.woff2) format("woff2");
   unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
 :root{
-  /* tokens "Bleu nuit & Ciel": deep navy (the money slab, the logo), royal blue (what you can tap), sky (today, money received) */
+  /* tokens "Bleu nuit & Ciel": deep navy (the money slab), royal blue (what you can tap), sky (today, money received) */
   --paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#EBF0F7;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;
   --seg-on:#FFFFFF;--brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--brand-soft:#C2D4FF;--dec:#9DB8F2;
-  --indigo:#081430;--indigo-2:#13305F;--accent:#6FD3FF;--on-indigo:#C9D8F2;--on-indigo-2:#9DB0D3;--pine:var(--indigo);--pine-2:var(--indigo-2);
+  --logo:#1D55E6;--indigo:#081430;--indigo-2:#13305F;--accent:#6FD3FF;--on-indigo:#C9D8F2;--on-indigo-2:#9DB0D3;--pine:var(--indigo);--pine-2:var(--indigo-2);
   --ok:#06734F;--ok-bg:#E3F7EE;--ok-strong:#087F5B;--warn:#8A5300;--warn-edge:#F5A524;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;
   --bad:#B42318;--bad-bg:#FDECEA;--bad-ink:#7A1A12;--bad-line:#F1C4BF;--info:#1D4E89;--info-bg:#E8F0FB;
   --muted:#4F5568;--muted-bg:#EDEFF4;--exp:#7A5B3E;--exp-bg:#F4EDE6;--reserved:#D9A52B;
@@ -53,7 +53,7 @@
 [data-theme="dark"]{
   --paper:#07101E;--surface:#101B2E;--surface-2:#16243A;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;
   --seg-on:#2A4168;--brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;--brand-soft:#264A86;--dec:#3A5C9A;
-  --indigo:#0C1A36;--indigo-2:#163463;
+  --logo:#6FD3FF;--indigo:#0C1A36;--indigo-2:#163463;
   --ok:#3DD68C;--ok-bg:rgba(61,214,140,.14);--warn:#F7B955;--warn-bg:rgba(247,185,85,.14);--warn-ink:#F7D49A;
   --bad:#FF7A6E;--bad-bg:rgba(255,122,110,.14);--bad-ink:#FFB4AC;--bad-line:rgba(255,122,110,.4);--info:#9CC3F5;--info-bg:rgba(156,195,245,.12);
   --muted:#9AA8BE;--muted-bg:rgba(169,174,198,.12);--exp:#D9B48F;--exp-bg:rgba(217,180,143,.14);
@@ -83,7 +83,8 @@ svg{flex:none}
 .app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;
   background:var(--top-bg);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:48px}
+.brand{display:flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;min-height:48px}
+.nx,.nx-word{display:block;flex:none}.top .brand{gap:6px}.brand>span{display:block}
 .demo-pill{font-size:14px;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:var(--r-full);padding:3px 10px}
 .grow{flex:1}
 .icon-btn{position:relative;width:48px;height:48px;border-radius:var(--r-full);border:0;background:transparent;display:grid;place-items:center;color:var(--ink)}
@@ -648,7 +649,7 @@ ul.plain li svg{color:var(--link);margin-top:2px}
 .wel::before{content:"";position:absolute;inset:0;background:var(--stars);background-size:54px;-webkit-mask-image:radial-gradient(90% 46% at 80% 12%,#000,transparent);mask-image:radial-gradient(90% 46% at 80% 12%,#000,transparent);pointer-events:none}
 .wel>*{position:relative}
 .wel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:calc(12px + env(safe-area-inset-top,0px)) 0;padding-inline:20px 16px}
-.wel .brand{color:#fff;font-size:19px}
+.wel{--logo:#6FD3FF}.wel .brand{color:#fff}
 .langs.short button{flex:none;min-width:48px;padding:0 8px;min-height:44px;font-size:15px}
 .wel .langs{background:rgba(255,255,255,.1)}
 .wel .langs button{color:var(--on-indigo)}
@@ -1718,8 +1719,12 @@ const ICONS = {
 };
 const ic = (name, size = 20, sw = 1.8) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${/^(chev[LR]|up|down|chart|logout|send)$/.test(name) ? ' class="flip-rtl"' : ''}>${ICONS[name] || ''}</svg>`;
-let logoN = 0; // each drawing of the logo gets its own gradient id
-const LOGO = (s = 28) => { const id = 'nxg' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg>`; };
+/* the NexaPay logo: an N whose second half is a check mark. The first half takes the colour of the text around it, the second one --logo */
+const MARK = ['M9.16 8.13Q9.35 7.34 10.16 7.34L24.2 7.34Q24.88 7.34 25.14 7.97L29.23 17.81Q29.57 18.64 28.79 19.09L16.99 25.72L12.04 47.21Q11.85 48 11.05 48L1.28 48Q0 48 .29 46.76Z', 'M40.79 .79Q40.97 0 41.78 0L51.54 0Q52.82 0 52.53 1.24L41.97 47.21Q41.78 48 40.97 48L26.93 48Q26.25 48 25.99 47.37L18.52 29.4Q18.17 28.57 18.96 28.12L29.76 22.05Q30.76 21.49 31.2 22.55L34.15 29.64Z'];
+const WORD_D = 'M0 33.6V0H8.1L22.8 20.5V0H30.6V33.6H22.8L7.7 12.5V33.6ZM111.2 33.6V0H124.4Q128.1 0 130.9 1.5Q133.7 2.9 135.3 5.5Q136.9 8.1 136.9 11.5Q136.9 14.8 135.4 17.4Q133.8 20 131 21.5Q128.3 23 124.7 23H118.9V33.6ZM46.4 34.2Q42.6 34.2 39.7 32.6Q36.9 31 35.2 28.1Q33.6 25.3 33.6 21.6Q33.6 17.9 35.3 15Q36.9 12.2 39.8 10.6Q42.7 9 46.5 9Q49.9 9 52.6 10.7Q55.3 12.3 57 15.5Q58.6 18.7 58.6 23.5H41.4Q41.6 25.6 43.1 26.8Q44.5 28 46.6 28Q48.3 28 49.6 27.2Q50.8 26.4 51.3 25.2L57.9 27.5Q56.9 29.8 55.2 31.2Q53.4 32.7 51.2 33.5Q48.9 34.2 46.4 34.2ZM169 43.8Q167.4 43.8 165.7 43.2Q164 42.6 162.9 42L165.6 35.9Q166.3 36.3 167 36.6Q167.6 36.8 168.1 36.8Q169.1 36.8 169.8 36.4Q170.5 35.9 170.9 34.9L171.6 33.2L160.6 9.6H168.9L175 24.8L180.8 9.6H189.1L178.5 35Q177.5 37.6 176.3 39.6Q175.2 41.6 173.4 42.7Q171.7 43.8 169 43.8ZM146.2 34.2Q141.9 34.2 139.5 32.3Q137.2 30.3 137.2 26.8Q137.2 23 139.6 21.2Q142.1 19.3 146.5 19.3H152.4Q152.1 17.4 151.2 16.3Q150.3 15.2 148.4 15.2Q147 15.2 146 15.8Q145 16.5 144.3 17.6L137.8 15.4Q138.6 13.6 140 12.2Q141.4 10.8 143.5 9.9Q145.5 9 148.3 9Q152 9 154.6 10.4Q157.2 11.8 158.5 14.3Q159.8 16.8 159.8 20.2L159.7 33.6H152.7L152.6 31.2Q151.6 32.6 150 33.4Q148.4 34.2 146.2 34.2ZM93.6 34.2Q89.4 34.2 87 32.3Q84.7 30.3 84.7 26.8Q84.7 23 87.1 21.2Q89.6 19.3 94 19.3H99.8Q99.6 17.4 98.7 16.3Q97.8 15.2 95.9 15.2Q94.5 15.2 93.5 15.8Q92.5 16.5 91.8 17.6L85.2 15.4Q86.1 13.6 87.5 12.2Q88.9 10.8 91 9.9Q93 9 95.8 9Q99.5 9 102.1 10.4Q104.7 11.8 106 14.3Q107.3 16.8 107.3 20.2L107.2 33.6H100.2L100.1 31.2Q99.1 32.6 97.5 33.4Q95.9 34.2 93.6 34.2ZM58.3 33.6 67.3 21.2 58.9 9.6H67.8L71.4 15.1L75 9.6H83.9L75.6 21.2L84.4 33.6H75.6L71.4 27.3L67.2 33.6ZM118.9 15.9H124.5Q126.5 15.9 127.8 14.7Q129 13.4 129 11.5Q129 9.5 127.7 8.3Q126.4 7.1 124.2 7.1H118.9ZM41.6 18.5H50.7Q50.5 17.1 49.8 16.2Q49.1 15.4 48.1 15Q47.2 14.7 46.2 14.7Q45.3 14.7 44.3 15Q43.3 15.4 42.6 16.2Q41.8 17.1 41.6 18.5ZM95.3 28.5Q96.7 28.5 97.7 27.9Q98.8 27.4 99.4 26.4Q100 25.4 100 24.2V24.1H96.8Q94.4 24.1 93.4 24.8Q92.3 25.4 92.3 26.6Q92.3 27.5 93.1 28Q93.9 28.5 95.3 28.5ZM147.8 28.5Q149.2 28.5 150.2 27.9Q151.3 27.4 151.9 26.4Q152.5 25.4 152.5 24.2V24.1H149.3Q146.9 24.1 145.9 24.8Q144.8 25.4 144.8 26.6Q144.8 27.5 145.6 28Q146.4 28.5 147.8 28.5Z';
+const LOGO = (h = 21) => `<svg class="nx" width="${+(h * 1.1004).toFixed(1)}" height="${h}" viewBox="0 0 52.82 48" aria-hidden="true"><path d="${MARK[0]}" fill="currentColor"/><path d="${MARK[1]}" fill="var(--logo)"/></svg>`;
+/* the name in the logo's own letters; h: height of the N. "tall" keeps the N in the middle of its line, next to the mark */
+const WORDMARK = (h, tall = true) => { const k = h / 33.6, top = tall ? 10.2 : 0; return `<svg class="nx-word" width="${+(189.1 * k).toFixed(1)}" height="${+((43.8 + top) * k).toFixed(1)}" viewBox="0 ${-top} 189.1 ${43.8 + top}" role="img" aria-label="NexaPay"><path d="${WORD_D}" fill="currentColor"/></svg>`; };
 
 /* status */
 const STATUS_IC = { pending: 'clock', paid: 'check', failed: 'x', canceled: 'ban', expired: 'hourglass', late: 'alert' };
@@ -3297,7 +3302,7 @@ VIEWS.profile = () => {
 /* ----- welcome and sign-in ----- */
 const langSwitch = short => `<div class="seg langs${short ? ' short' : ''}" role="group" aria-label="${T('auth.lang')}">${Object.keys(LANGS).map(k =>
   `<button type="button" data-act="lang" data-l="${k}" lang="${k}" aria-pressed="${LANG === k}"${short ? ` aria-label="${LANGS[k].name}"` : ''}>${short ? LANGS[k].short : LANGS[k].name}</button>`).join('')}</div>`;
-const welTop = back => `<div class="wel-top">${back ? `<button type="button" class="back" data-act="auth-mode" data-m="welcome">${ic('chevL', 18, 2)}${T('back')}</button>` : `<span class="brand">${LOGO(32)}<span>NexaPay</span></span>`}${langSwitch(true)}</div>`;
+const welTop = back => `<div class="wel-top">${back ? `<button type="button" class="back" data-act="auth-mode" data-m="welcome">${ic('chevL', 18, 2)}${T('back')}</button>` : `<span class="brand">${LOGO(25)}<span>${WORDMARK(18)}</span></span>`}${langSwitch(true)}</div>`;
 function authView() {
   if (S.authMode === 'welcome') {
     // the drawn QR is a real one: scanned from a computer, it opens this demo on the phone
@@ -3315,7 +3320,7 @@ function authView() {
   }
   const signup = S.authMode === 'signup';
   return `<div class="wel in">${welTop(true)}
-    <div class="wel-hero">${LOGO(44)}<h1>${T(signup ? 'auth.new' : 'auth.hi')}</h1><p>${T(signup ? 'auth.newS' : 'auth.sub')}</p></div>
+    <div class="wel-hero">${LOGO(40)}<h1>${T(signup ? 'auth.new' : 'auth.hi')}</h1><p>${T(signup ? 'auth.newS' : 'auth.sub')}</p></div>
     <form class="wel-panel" id="auth-form" novalidate>
       ${signup ? `<div class="field mt0"><label for="a-shop">${T('auth.shop')}</label><input class="input" id="a-shop" maxlength="60" autocomplete="organization" placeholder="${T('auth.shopPh')}"></div>` : ''}
       <div class="field${signup ? '' : ' mt0'}"><label for="a-email">${T('auth.email')}</label><input class="input" id="a-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></div>
@@ -4584,14 +4589,23 @@ function makePdf() {
       ops.push(`${rgb(hex)} rg ${X(cx + r)} ${Y(cy)} m ${X(cx + r)} ${Y(cy + k)} ${X(cx + k)} ${Y(cy + r)} ${X(cx)} ${Y(cy + r)} c ${X(cx - k)} ${Y(cy + r)} ${X(cx - r)} ${Y(cy + k)} ${X(cx - r)} ${Y(cy)} c `
         + `${X(cx - r)} ${Y(cy - k)} ${X(cx - k)} ${Y(cy - r)} ${X(cx)} ${Y(cy - r)} c ${X(cx + k)} ${Y(cy - r)} ${X(cx + r)} ${Y(cy - k)} ${X(cx + r)} ${Y(cy)} c f`);
     },
-    logo(x, y, s) { // the NexaPay mark "Facettes" (an N cut like a gem), drawn on a 48-unit grid
-      const f = s / 48, X = v => (x + v * f).toFixed(2), Y = v => (H - (y + v * f)).toFixed(2);
-      const face = (hex, pts) => ops.push(`${rgb(hex)} rg ${pts.map(([u, v], i) => `${X(u)} ${Y(v)} ${i ? 'l' : 'm'}`).join(' ')} h f`);
-      P.roundRect(x, y, s, s, 13 * f, '#163B92');
-      face('#6FD3FF', [[12.5, 12], [19.5, 12], [19.5, 36], [12.5, 36]]);
-      face('#2B5FE8', [[28.5, 12], [35.5, 12], [35.5, 36], [28.5, 36]]);
-      face('#FFFFFF', [[12.5, 12], [19.5, 12], [35.5, 36], [28.5, 36]]);
-      face('#1546C8', [[28.5, 36], [35.5, 25.5], [35.5, 36]]);
+    shape(d, x, y, k, hex) { // an SVG outline made of M L H V Q Z, drawn k times bigger from (x, y)
+      const out = [rgb(hex) + ' rg'], n = d.match(/[A-Z]|-?[\d.]+/g), X = v => (x + v * k).toFixed(2), Y = v => (H - (y + v * k)).toFixed(2);
+      let c = '', a = 0, b = 0;
+      for (let i = 0; i < n.length;) {
+        if (/[A-Z]/.test(n[i])) c = n[i++];
+        if (c === 'Z') { out.push('h'); continue; }
+        if (c === 'Q') { const [q, r, u, v] = n.slice(i, i += 4).map(Number); out.push(X(a + (q - a) * 2 / 3), Y(b + (r - b) * 2 / 3), X(u + (q - u) * 2 / 3), Y(v + (r - v) * 2 / 3), X(u), Y(v), 'c'); a = u; b = v; continue; }
+        if (c === 'H') a = +n[i++]; else if (c === 'V') b = +n[i++]; else { a = +n[i++]; b = +n[i++]; }
+        out.push(X(a), Y(b), c === 'M' ? 'm' : 'l');
+        if (c === 'M') c = 'L';
+      }
+      ops.push(out.join(' ') + ' f');
+    },
+    logo(x, y, h) { // the mark, then the name in the logo's letters (still read as "NexaPay")
+      const cap = h / 1.38;
+      P.shape(MARK[0], x, y, h / 48, '#0B1B33'); P.shape(MARK[1], x, y, h / 48, '#1D55E6');
+      ops.push(`/Span << /ActualText ${pdfHex('NexaPay')} >> BDC`); P.shape(WORD_D, x + h * 1.4, y + (h - cap) / 2, cap / 33.6, '#0B1B33'); ops.push('EMC');
     },
     qr(text, x, y, size) {
       if (typeof qrcode !== 'function') return;
@@ -4641,8 +4655,7 @@ function incomePdf(r) {
   const ink = '#14201B', grey = '#52605A', line = '#E1E7E4', brand = '#13305F', dec = '#9DB8F2';
   const prof = S.profile, sc = d.score || {}, inv = d.invoices || {}, cl = d.clients || {}, n = d.months;
   // header
-  P.logo(L, 36, 26);
-  P.text(L + 34, 55, 'NexaPay', 15, { bold: true });
+  P.logo(L, 37, 24);
   P.text(R, 55, t('pdf.ref', { c: r.code.slice(0, 8).toUpperCase() }), 8.5, { color: grey, align: 'right' });
   P.text(L, 98, t('inc.title'), 24, { bold: true });
   P.text(L, 118, [prof.name, prof.activity, prof.city].filter(Boolean).map(bidi).join(' · '), 11, { color: ink });
@@ -4780,14 +4793,14 @@ function render() {
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANGS[LANG].dir;
   const app = $('#app');
-  if (S.booting) { app.innerHTML = `<div class="boot">${LOGO(64)}<div class="spinner dark"></div>${S.booting === 'demo' ? `<p class="muted">${T('demo.loading')}</p>` : ''}</div>`; return; }
+  if (S.booting) { app.innerHTML = `<div class="boot">${LOGO(54)}<div class="spinner dark"></div>${S.booting === 'demo' ? `<p class="muted">${T('demo.loading')}</p>` : ''}</div>`; return; }
   if (!S.user) {
     app.innerHTML = authView(); fitAll(app);
     if (S.authMode === 'welcome' && !S.welcomed) { S.welcomed = true; $('.wel', app).classList.add('enter'); }
     return;
   }
   if (!$('#view')) {
-    app.innerHTML = `<header class="top"><a class="brand" href="#home" aria-label="NexaPay">${LOGO(28)}<span>NexaPay</span></a>${S.demo ? `<button type="button" class="demo-btn" data-act="demo-menu" aria-haspopup="dialog"><span class="demo-pill"></span></button>` : '<span class="demo-pill"></span>'}<span class="grow"></span>
+    app.innerHTML = `<header class="top"><a class="brand" href="#home" aria-label="NexaPay">${LOGO(20)}<span>${WORDMARK(14.2)}</span></a>${S.demo ? `<button type="button" class="demo-btn" data-act="demo-menu" aria-haspopup="dialog"><span class="demo-pill"></span></button>` : '<span class="demo-pill"></span>'}<span class="grow"></span>
       <button class="icon-btn bell" id="notif-btn" type="button" data-act="notifs"></button><a class="more-btn" id="more-btn" href="#more"></a></header>
       <div class="net" id="net" role="status" hidden></div><main class="view" id="view"></main><nav class="tabs" id="tabs"></nav>`;
   }

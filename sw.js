@@ -1,6 +1,6 @@
 /* NexaPay service worker: the app can be installed, opens quickly on a slow network, and its demo works without internet.
    Never touches Supabase traffic (data always comes live from the server). */
-const VERSION = 'nexapay-v8-2';
+const VERSION = 'nexapay-v8-3';
 const SHELL = ['./index.html', './pay.html', './insights.js', './demo.js', './receipt.js', './lang-ar.js', './manifest.webmanifest', './icon-192.png',
   './fonts/readex-pro-latin-full.woff2', './fonts/readex-pro-arabic-full.woff2'];
 const LIBS = ['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
