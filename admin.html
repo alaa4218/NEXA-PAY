@@ -6,11 +6,11 @@
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9y0AEALJFl/8Kk2P+Qn/ZKaSqFPX5WcB5/loq2Ra1Ng=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-F4rSABGS2303ar1t4TBCzoleTJi4uHCtLMp/kYYFKys='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v3o6ylS7BBv2SamR6gi8gCHzdbFOBbszDw/M8ND5rOY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js; style-src 'sha256-igYjAMUbMX+wHanIqFl5icqLs7eBP91lO/O5qdaeSoo='; font-src 'self'; img-src data:; connect-src https://dolcwgdhmbnnulxfvxkd.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#F3F6FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07101E" media="(prefers-color-scheme: dark)">
 <title>NexaPay · Admin (démonstration)</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231F55D6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230A1838%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7v24h-7z%22%20fill%3D%22%236FD3FF%22%2F%3E%3Cpath%20d%3D%22M28.5%2012h7v24h-7z%22%20fill%3D%22%232B5FE8%22%2F%3E%3Cpath%20d%3D%22M12.5%2012h7l16%2024h-7z%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M28.5%2036l7-10.5V36z%22%20fill%3D%22%231546C8%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2213%22%20fill%3D%22%231546C8%22%2F%3E%3Cpath%20d%3D%22M15.21%2015.91Q15.3%2015.5%2015.71%2015.5L22.87%2015.5Q23.22%2015.5%2023.35%2015.82L25.44%2020.84Q25.61%2021.27%2025.21%2021.49L19.2%2024.88L16.67%2035.84Q16.58%2036.24%2016.16%2036.24L11.18%2036.24Q10.53%2036.24%2010.68%2035.61Z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M31.33%2012.16Q31.43%2011.76%2031.84%2011.76L36.82%2011.76Q37.47%2011.76%2037.32%2012.39L31.93%2035.84Q31.84%2036.24%2031.43%2036.24L24.27%2036.24Q23.92%2036.24%2023.79%2035.92L19.98%2026.75Q19.8%2026.33%2020.2%2026.1L25.71%2023.01Q26.22%2022.72%2026.44%2023.26L27.95%2026.88Z%22%20fill%3D%22%236FD3FF%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* ---------- NexaPay · team console. No inline styles anywhere: the page's security rule refuses them ---------- */
 @font-face{font-family:"Readex Pro";font-style:normal;font-display:swap;font-weight:160 700;
@@ -22,7 +22,7 @@
 :root{
   --paper:#F3F6FB;--surface:#FFFFFF;--surface-2:#EBF0F7;--ink:#0B1B33;--ink-2:#5B6880;--ink-3:#8A96AB;--line:#E1E7F0;--line-2:#EBF0F6;--field:#C5CEDD;
   --seg-on:#FFFFFF;--brand:#1546C8;--brand-press:#1039A8;--link:#1546C8;--brand-ink:#0D2F8A;--brand-tint:#E5EDFF;--brand-soft:#C2D4FF;
-  --indigo:#081430;--indigo-2:#13305F;--on-indigo:#C9D8F2;--on-indigo-2:#9DB0D3;--accent:#6FD3FF;
+  --logo:#1D55E6;--indigo:#081430;--indigo-2:#13305F;--on-indigo:#C9D8F2;--on-indigo-2:#9DB0D3;--accent:#6FD3FF;
   --ok:#06734F;--ok-bg:#E3F7EE;--warn:#8A5300;--warn-bg:#FFF3DC;--warn-ink:#5E3D00;--bad:#B42318;--bad-bg:#FDECEA;--bad-line:#F2C6C0;--muted:#4F5568;--muted-bg:#EDEFF4;
   --o-paid:#087F5B;--o-pending:#D9921A;--o-expired:#B9C4D6;--o-canceled:#64748F;--o-failed:#C8402F;
   --tag-bg:#0B1B33;--tag-ink:#FFFFFF;--overlay:rgba(8,20,48,.5);
@@ -31,6 +31,7 @@
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235B6880' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
   --band:30px;--tabs:70px;--font:"Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{
+  --logo:#6FD3FF;
   --paper:#07101E;--surface:#101B2E;--surface-2:#16243A;--ink:#EEF3FB;--ink-2:#9AA8BE;--ink-3:#6B7A93;--line:#1E2B42;--line-2:#18243A;--field:#2A3A55;
   --seg-on:#2A4168;--brand:#2B5FE8;--brand-press:#2350CC;--link:#7DB4FF;--brand-ink:#D3E2FF;--brand-tint:#16305E;--brand-soft:#264A86;
   --indigo:#0C1A36;--indigo-2:#163463;
@@ -65,7 +66,8 @@ h1:focus{outline:none}
 
 /* frame: tabs at the bottom on a phone, a side menu on a computer */
 .side{position:sticky;top:var(--band);z-index:30;display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 14px;background:var(--surface);border-bottom:1px solid var(--line-2)}
-.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:44px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:44px}
+.nx,.nx-word{display:block;flex:none}
 .tag{background:var(--tag-bg);color:var(--tag-ink);font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px}
 .side-foot{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
 .who{display:none;font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -315,7 +317,7 @@ dl.kv dd{min-width:0;overflow-wrap:anywhere;text-align:end;font-weight:500}
 /* sign-in */
 .auth{max-width:460px;margin:0 auto;padding:14px 14px 40px}
 .auth-hero{position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:18px 20px 74px;background:var(--stars),linear-gradient(160deg,var(--indigo-2),var(--indigo))}
-.auth-hero .brand{color:#fff}
+.auth-hero{--logo:#6FD3FF}.auth-hero .brand{color:#fff}
 .auth-hero .tag{background:rgba(255,255,255,.16);color:#fff}
 .auth-hero .lang{background:rgba(255,255,255,.12)}
 .auth-hero .lang button{color:#fff}
@@ -536,8 +538,12 @@ const IC = {
   box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', gauge: '<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/><circle cx="12" cy="14.5" r="1.2"/>', plus: '<path d="M12 5v14M5 12h14"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.500 2 7.500 6"/>', arrow: '<path d="M12 5v14M6 13l6 6 6-6"/>',
 };
 const ic = (n, cls) => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n] || ''}</svg>`;
-let logoN = 0; // each drawing of the logo gets its own gradient id
-const LOGO = s => { const id = 'nxa' + (++logoN); return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F55D6"/><stop offset="1" stop-color="#0A1838"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${id})"/><path d="M12.5 12h7v24h-7z" fill="#6FD3FF"/><path d="M28.5 12h7v24h-7z" fill="#2B5FE8"/><path d="M12.5 12h7l16 24h-7z" fill="#FFFFFF"/><path d="M28.5 36l7-10.5V36z" fill="#1546C8"/></svg>`; };
+/* the NexaPay logo: an N whose second half is a check mark. The first half takes the colour of the text around it, the second one --logo */
+const MARK = ['M9.16 8.13Q9.35 7.34 10.16 7.34L24.2 7.34Q24.88 7.34 25.14 7.97L29.23 17.81Q29.57 18.64 28.79 19.09L16.99 25.72L12.04 47.21Q11.85 48 11.05 48L1.28 48Q0 48 .29 46.76Z', 'M40.79 .79Q40.97 0 41.78 0L51.54 0Q52.82 0 52.53 1.24L41.97 47.21Q41.78 48 40.97 48L26.93 48Q26.25 48 25.99 47.37L18.52 29.4Q18.17 28.57 18.96 28.12L29.76 22.05Q30.76 21.49 31.2 22.55L34.15 29.64Z'];
+const WORD_D = 'M0 33.6V0H8.1L22.8 20.5V0H30.6V33.6H22.8L7.7 12.5V33.6ZM111.2 33.6V0H124.4Q128.1 0 130.9 1.5Q133.7 2.9 135.3 5.5Q136.9 8.1 136.9 11.5Q136.9 14.8 135.4 17.4Q133.8 20 131 21.5Q128.3 23 124.7 23H118.9V33.6ZM46.4 34.2Q42.6 34.2 39.7 32.6Q36.9 31 35.2 28.1Q33.6 25.3 33.6 21.6Q33.6 17.9 35.3 15Q36.9 12.2 39.8 10.6Q42.7 9 46.5 9Q49.9 9 52.6 10.7Q55.3 12.3 57 15.5Q58.6 18.7 58.6 23.5H41.4Q41.6 25.6 43.1 26.8Q44.5 28 46.6 28Q48.3 28 49.6 27.2Q50.8 26.4 51.3 25.2L57.9 27.5Q56.9 29.8 55.2 31.2Q53.4 32.7 51.2 33.5Q48.9 34.2 46.4 34.2ZM169 43.8Q167.4 43.8 165.7 43.2Q164 42.6 162.9 42L165.6 35.9Q166.3 36.3 167 36.6Q167.6 36.8 168.1 36.8Q169.1 36.8 169.8 36.4Q170.5 35.9 170.9 34.9L171.6 33.2L160.6 9.6H168.9L175 24.8L180.8 9.6H189.1L178.5 35Q177.5 37.6 176.3 39.6Q175.2 41.6 173.4 42.7Q171.7 43.8 169 43.8ZM146.2 34.2Q141.9 34.2 139.5 32.3Q137.2 30.3 137.2 26.8Q137.2 23 139.6 21.2Q142.1 19.3 146.5 19.3H152.4Q152.1 17.4 151.2 16.3Q150.3 15.2 148.4 15.2Q147 15.2 146 15.8Q145 16.5 144.3 17.6L137.8 15.4Q138.6 13.6 140 12.2Q141.4 10.8 143.5 9.9Q145.5 9 148.3 9Q152 9 154.6 10.4Q157.2 11.8 158.5 14.3Q159.8 16.8 159.8 20.2L159.7 33.6H152.7L152.6 31.2Q151.6 32.6 150 33.4Q148.4 34.2 146.2 34.2ZM93.6 34.2Q89.4 34.2 87 32.3Q84.7 30.3 84.7 26.8Q84.7 23 87.1 21.2Q89.6 19.3 94 19.3H99.8Q99.6 17.4 98.7 16.3Q97.8 15.2 95.9 15.2Q94.5 15.2 93.5 15.8Q92.5 16.5 91.8 17.6L85.2 15.4Q86.1 13.6 87.5 12.2Q88.9 10.8 91 9.9Q93 9 95.8 9Q99.5 9 102.1 10.4Q104.7 11.8 106 14.3Q107.3 16.8 107.3 20.2L107.2 33.6H100.2L100.1 31.2Q99.1 32.6 97.5 33.4Q95.9 34.2 93.6 34.2ZM58.3 33.6 67.3 21.2 58.9 9.6H67.8L71.4 15.1L75 9.6H83.9L75.6 21.2L84.4 33.6H75.6L71.4 27.3L67.2 33.6ZM118.9 15.9H124.5Q126.5 15.9 127.8 14.7Q129 13.4 129 11.5Q129 9.5 127.7 8.3Q126.4 7.1 124.2 7.1H118.9ZM41.6 18.5H50.7Q50.5 17.1 49.8 16.2Q49.1 15.4 48.1 15Q47.2 14.7 46.2 14.7Q45.3 14.7 44.3 15Q43.3 15.4 42.6 16.2Q41.8 17.1 41.6 18.5ZM95.3 28.5Q96.7 28.5 97.7 27.9Q98.8 27.4 99.4 26.4Q100 25.4 100 24.2V24.1H96.8Q94.4 24.1 93.4 24.8Q92.3 25.4 92.3 26.6Q92.3 27.5 93.1 28Q93.9 28.5 95.3 28.5ZM147.8 28.5Q149.2 28.5 150.2 27.9Q151.3 27.4 151.9 26.4Q152.5 25.4 152.5 24.2V24.1H149.3Q146.9 24.1 145.9 24.8Q144.8 25.4 144.8 26.6Q144.8 27.5 145.6 28Q146.4 28.5 147.8 28.5Z';
+const LOGO = (h = 21) => `<svg class="nx" width="${+(h * 1.1004).toFixed(1)}" height="${h}" viewBox="0 0 52.82 48" aria-hidden="true"><path d="${MARK[0]}" fill="currentColor"/><path d="${MARK[1]}" fill="var(--logo)"/></svg>`;
+/* the name in the logo's own letters; h: height of the N. "tall" keeps the N in the middle of its line, next to the mark */
+const WORDMARK = (h, tall = true) => { const k = h / 33.6, top = tall ? 10.2 : 0; return `<svg class="nx-word" width="${+(189.1 * k).toFixed(1)}" height="${+((43.8 + top) * k).toFixed(1)}" viewBox="0 ${-top} 189.1 ${43.8 + top}" role="img" aria-label="NexaPay"><path d="${WORD_D}" fill="currentColor"/></svg>`; };
 
 /* ---------- state ---------- */
 const app = document.getElementById('app'), WIDE = matchMedia('(min-width:960px)'), TABLES = matchMedia('(min-width:1260px)'); // under that, a table would hide its amounts: rows instead
@@ -663,7 +669,7 @@ async function loadMerchants(fresh) {
 /* ---------- sign-in (email + access code) and sign-out ---------- */
 function authShell(inner) {
   document.title = 'NexaPay · Admin';
-  app.innerHTML = `${demoBand()}<div class="auth"><div class="auth-hero"><div class="auth-t"><span class="brand">${LOGO(34)}<span>NexaPay</span><span class="tag">${T('admin')}</span></span>${langBtns()}</div><h1>${T('login_title')}</h1><p>${T('team_only')}</p></div><div class="card stack">${inner}</div></div>`;
+  app.innerHTML = `${demoBand()}<div class="auth"><div class="auth-hero"><div class="auth-t"><span class="brand">${LOGO(25)}<span>${WORDMARK(18)}</span><span class="tag">${T('admin')}</span></span>${langBtns()}</div><h1>${T('login_title')}</h1><p>${T('team_only')}</p></div><div class="card stack">${inner}</div></div>`;
 }
 function showLogin(msg, isErr) {
   A.me = null;
@@ -702,7 +708,7 @@ async function gate() {
 const NAV = [['overview', 'grid'], ['merchants', 'store'], ['orders', 'receipt'], ['audit', 'shield']];
 function shell() {
   app.innerHTML = `${demoBand()}<div class="app"><header class="side">
-      <a class="brand" href="#/overview">${LOGO(30)}<span>NexaPay</span><span class="tag">${T('admin')}</span></a>
+      <a class="brand" href="#/overview">${LOGO(23)}<span>${WORDMARK(16.6)}</span><span class="tag">${T('admin')}</span></a>
       <nav class="nav" aria-label="${T('menu')}">${NAV.map(([k, i]) => `<a href="#/${k}" data-nav="${k}"><span class="ico">${ic(i)}</span>${T('nav_' + k)}</a>`).join('')}</nav>
       <div class="side-foot"><span class="who" title="${esc(A.me && A.me.email)}">${esc(A.me && A.me.email)}</span>${langBtns()}<button type="button" class="btn btn-ic" data-act="logout" aria-label="${T('sign_out')}" title="${T('sign_out')}">${ic('out')}<span class="lbl-w">${T('sign_out')}</span></button></div>
     </header><main id="main" class="wrap"></main></div>`;

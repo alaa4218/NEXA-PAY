@@ -299,7 +299,7 @@ async function run({ scenario, lang }) {
       if (!/<meta name="robots" content="noindex/.test(read('admin.html')) || /service_role/.test(read('admin.html'))) throw new Error('head');
     });
     await check('console: navy colours, no purple or mint left', async () => {
-      const r = await page.evaluate(() => ({ old: /8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML), sky: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)) }));
+      const r = await page.evaluate(() => ({ old: /8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML), sky: ['currentColor', 'var(--logo)'].every((c, i) => { const p = document.querySelectorAll('.brand svg.nx path')[i]; return !!p && p.getAttribute('fill') === c; }) && !!document.querySelector('.brand svg.nx-word[aria-label="NexaPay"]') && !/M12\.5 12h7v24h-7z/.test(document.documentElement.outerHTML) }));
       if (r.old || !r.sky) throw new Error(JSON.stringify(r));
     });
     await check('console: a merchant account is refused and signed out', async () => {
@@ -357,10 +357,10 @@ async function run({ scenario, lang }) {
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
         const keys = await caches.keys();
-        const c = keys.includes('nexapay-v8-2') ? await caches.open('nexapay-v8-2') : null;
+        const c = keys.includes('nexapay-v8-3') ? await caches.open('nexapay-v8-3') : null;
         return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
       });
-      if (r.keys !== 'nexapay-v8-2' || !r.font) throw new Error(JSON.stringify(r));
+      if (r.keys !== 'nexapay-v8-3' || !r.font) throw new Error(JSON.stringify(r));
     });
   };
 
@@ -1303,7 +1303,7 @@ async function run({ scenario, lang }) {
     await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgb(243, 246, 251)', null, { timeout: 3000 });
   });
   await check('logo: new mark', async () => {
-    const r = await page.evaluate(() => ({ mint: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)),
+    const r = await page.evaluate(() => ({ mint: ['currentColor', 'var(--logo)'].every((c, i) => { const p = document.querySelectorAll('.brand svg.nx path')[i]; return !!p && p.getAttribute('fill') === c; }) && !!document.querySelector('.brand svg.nx-word[aria-label="NexaPay"]') && !/M12\.5 12h7v24h-7z/.test(document.documentElement.outerHTML),
       old: /0B6B4D|8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML) }));
     if (!r.mint || r.old) throw new Error(JSON.stringify(r));
   });
@@ -1466,7 +1466,7 @@ async function run({ scenario, lang }) {
     if (s.length) throw new Error(s.join(', '));
   });
   await check('pay: new logo', async () => {
-    const r = await cust.evaluate(() => ({ mint: ['#FFFFFF', '#6FD3FF', '#2B5FE8'].every(c => [...document.querySelectorAll('.brand svg path')].some(p => (p.getAttribute('fill') || '').toUpperCase() === c)),
+    const r = await cust.evaluate(() => ({ mint: ['currentColor', 'var(--logo)'].every((c, i) => { const p = document.querySelectorAll('.brand svg.nx path')[i]; return !!p && p.getAttribute('fill') === c; }) && !!document.querySelector('.brand svg.nx-word[aria-label="NexaPay"]') && !/M12\.5 12h7v24h-7z/.test(document.documentElement.outerHTML),
       old: /0B6B4D|8BEFC4|5143E0|2E2780/i.test(document.documentElement.outerHTML) }));
     if (!r.mint || r.old) throw new Error(JSON.stringify(r));
   });
