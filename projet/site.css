@@ -57,6 +57,7 @@ em,i{font-style:normal}
 .top-in{display:flex;align-items:center;gap:20px;min-height:72px}
 .brand{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:620;font-size:21px;letter-spacing:-.02em;text-decoration:none;min-height:44px}
 .logo,.word{flex:none}
+.top .brand,.top .btn{flex:none}.top .btn{white-space:nowrap} /* never squeezed: the menu gives way first */
 .nav{display:flex;align-items:center;gap:24px;flex:1;justify-content:flex-end}
 .nav nav{display:flex;gap:4px}
 .nav nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:12px;color:var(--ink);font-size:16px;font-weight:500;text-decoration:none;transition:background-color .15s,color .15s}
@@ -552,6 +553,9 @@ details p{padding:0 0 24px;padding-inline-end:56px;color:var(--ink-2);max-width:
   .play{--k:.88}
   .nav{gap:14px}.nav nav a{padding:0 9px;font-size:15px}
 }
+@media (min-width:1021px) and (max-width:1080px){ /* room for the scrollbar of a Windows browser */
+  .top-in{gap:14px}.nav{gap:10px}.nav nav{gap:0}.nav nav a{padding:0 8px}
+}
 @media (max-width:1020px){
   .btn-s{margin-inline-start:auto}
   .burger{display:block}
@@ -657,6 +661,7 @@ details p{padding:0 0 24px;padding-inline-end:56px;color:var(--ink-2);max-width:
   .fin .btn{width:100%}
   .fin-in>div:first-child{width:100%}
 }
+@media (max-width:400px){.top-in{gap:8px}.top .btn{padding:8px 12px;font-size:15px}}
 @media (max-width:374px){.top .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.steps{column-gap:12px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:.001s!important;transition-delay:0s!important}}
 @media print{.top,.play,.screen,.burger{display:none}}
