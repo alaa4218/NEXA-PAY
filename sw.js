@@ -1,9 +1,10 @@
 /* NexaPay service worker: the app can be installed, opens quickly on a slow network, and its demo works without internet.
    Never touches Supabase traffic (data always comes live from the server). */
-const VERSION = 'nexapay-v8-1';
+const VERSION = 'nexapay-v8-2';
 const SHELL = ['./index.html', './pay.html', './insights.js', './demo.js', './receipt.js', './lang-ar.js', './manifest.webmanifest', './icon-192.png',
   './fonts/readex-pro-latin-full.woff2', './fonts/readex-pro-arabic-full.woff2'];
 const LIBS = ['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+const SITE = new URL('./projet', location).pathname; // the presentation website sits next to the app: it opens like any website and is never kept on the phone
 const WAIT = 4000; // when the network has not answered after this long, the kept copy opens
 let slowUntil = 0; // after one silent file, the next ones do not wait: the app would open 4 seconds at a time
 
@@ -33,6 +34,7 @@ self.addEventListener('fetch', e => {
   if (LIBS.includes(url.href)) { e.respondWith(lib(url.href)); return; }
   if (url.origin !== location.origin) return;            // Supabase and anything else: untouched
   if (url.pathname.endsWith('/admin.html')) return;       // team console: never cached on a device
+  if (url.pathname === SITE || url.pathname.startsWith(SITE + '/')) return;
   // App files: the live one first, the kept copy when there is no network or when it is too slow.
   // Kept without what follows "?": on the customer page, that part is the secret code of an order.
   const key = url.origin + url.pathname.replace(/\/$/, '/index.html'), live = fetch(req);
