@@ -34,5 +34,6 @@ In Vercel: **Add New > Project**, import this repository a second time, set **Ro
 
 ## Keep in mind
 
+- The film: 2 min 28, 1920 x 1080, 60 frames a second, in `projet/assets/film/`. To change it, replace `nexapay.mp4`, `poster.webp` and the three `.vtt` files (same names), then build: the page asks for the new files by itself. Keep the film under 50 MB, with its index at the start (`ffmpeg -movflags +faststart`).
 - The film's voice comes from a free ElevenLabs account: non-commercial use, with elevenlabs.io credited. Record it again before NexaPay sells anything.
 - The numbers about Algeria have their sources at the bottom of the page. The 309 accounts are the team's own count.

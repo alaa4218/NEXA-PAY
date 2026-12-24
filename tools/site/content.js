@@ -59,7 +59,7 @@ const fr = {
       ['Votre écran passe au vert', 'Un son, une notification. Le client garde son reçu.', 'Écran vert « Paiement reçu », 6 900 dinars, payé par Amine Belkacem'],
     ],
   },
-  film: { h2: 'Toute l’application en 2 minutes 20', title: 'NexaPay, le film. Voix : elevenlabs.io', p: 'Film en français, sous-titres en français, anglais et arabe.', play: 'Lire le film' },
+  film: { h2: 'Toute l’idée en 2 minutes 30', title: 'NexaPay, le film. Voix : elevenlabs.io', p: 'Film en français, sous-titres en français, anglais et arabe.', play: 'Lire le film' },
   ways: {
     h2: 'Devant vous, à~distance ou~sur~facture',
     spot: ['Devant vous', 'Le client scanne votre écran et paie. Le code reste valable 30 minutes.'], try: 'Ce code marche : il ouvre la démo.',
@@ -190,7 +190,7 @@ const en = {
       ['Your screen turns green', 'A sound, a notification. The customer keeps a receipt.', 'Green “Payment received” screen, 6,900 dinars, paid by Amine Belkacem'],
     ],
   },
-  film: { h2: 'The whole app in 2 minutes 20', title: 'NexaPay, the film. Voice: elevenlabs.io', p: 'Film in French, with subtitles in English, French and Arabic.', play: 'Play the film' },
+  film: { h2: 'The whole idea in 2 minutes 30', title: 'NexaPay, the film. Voice: elevenlabs.io', p: 'Film in French, with subtitles in English, French and Arabic.', play: 'Play the film' },
   ways: {
     h2: 'In front of you, from~a~distance or~by~invoice',
     spot: ['In front of you', 'The customer scans your screen and pays. The code stays valid for 30 minutes.'], try: 'This code works: it opens the demo.',
@@ -321,7 +321,7 @@ const ar = {
       ['شاشتك تصبح خضراء', 'صوت وإشعار. ويحتفظ الزبون بوصله.', 'شاشة خضراء «وصلت الدفعة»، 6 900 دينار، دفعها أمين بلقاسم'],
     ],
   },
-  film: { h2: 'التطبيق كله في دقيقتين و20 ثانية', title: 'فيلم NexaPay. الصوت: elevenlabs.io', p: 'الفيلم بالفرنسية، مع ترجمة بالعربية والفرنسية والإنجليزية.', play: 'تشغيل الفيلم' },
+  film: { h2: 'الفكرة كلها في دقيقتين ونصف', title: 'فيلم NexaPay. الصوت: elevenlabs.io', p: 'الفيلم بالفرنسية، مع ترجمة بالعربية والفرنسية والإنجليزية.', play: 'تشغيل الفيلم' },
   ways: {
     h2: 'أمامك، أو~عن~بعد، أو~بفاتورة',
     spot: ['أمامك', 'يمسح الزبون شاشتك ويدفع. يبقى الرمز صالحا 30 دقيقة.'], try: 'هذا الرمز يعمل: يفتح العرض التجريبي.',

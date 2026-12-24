@@ -37,7 +37,7 @@ const dots = (() => {
   return rank.map(r => (r < 1 ? '<i class="a b c"></i>' : r < 28 ? '<i class="a b"></i>' : r < 205 ? '<i class="a"></i>' : '<i></i>')).join('');
 })();
 
-function render(t, { LINKS, FEES, LANGS }, stamp) {
+function render(t, { LINKS, FEES, LANGS }, stamp, film) {
   const T = s => esc(typo(s, t.lang)), up = t.dirName ? '../' : '', A = up + 'assets/', other = Object.values(LANGS);
   const url = l => LINKS.site + (l.dirName ? l.dirName + '/' : ''), rel = l => up + (l.dirName ? l.dirName + '/' : '') || './';
   const ext = 'target="_blank" rel="noopener"';
@@ -163,9 +163,9 @@ ${SPRITE}
   <div class="wrap">
     <div class="head"><h2 id="h-film">${T(t.film.h2)}</h2><p>${T(t.film.p)}</p></div>
     <div class="screen">
-      <video preload="none" playsinline poster="${A}film/poster.webp" width="1280" height="720" title="${T(t.film.title)}">
-        <source src="${A}film/nexapay.mp4" type="video/mp4">
-        ${other.map(l => `<track kind="subtitles" src="${A}film/${l.lang}.vtt" srclang="${l.lang}" label="${esc(l.name)}"${l.lang === t.lang && t.lang !== 'fr' ? ' default' : ''}>`).join('\n        ')}
+      <video preload="none" playsinline poster="${A}film/poster.webp?v=${film}" width="1920" height="1080" title="${T(t.film.title)}">
+        <source src="${A}film/nexapay.mp4?v=${film}" type="video/mp4">
+        ${other.map(l => `<track kind="subtitles" src="${A}film/${l.lang}.vtt?v=${film}" srclang="${l.lang}" label="${esc(l.name)}"${l.lang === t.lang && t.lang !== 'fr' ? ' default' : ''}>`).join('\n        ')}
       </video>
       <button class="go" type="button"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8z" fill="currentColor"/></svg><span>${T(t.film.play)}</span></button>
     </div>
