@@ -83,7 +83,7 @@ ${SPRITE}
 <a class="skip" href="#main">${T(t.skip)}</a>
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand" href="#top" aria-label="${T(t.home)}">${logo(28)}<span>${word(20.3)}</span></a>
+    <a class="brand" href="#top" aria-label="${T(t.home)}">${logo(26)}<span>${word(18.6)}</span></a>
     <div class="nav" id="nav">
       <nav aria-label="${T(t.menu)}">${Object.entries(t.nav).map(([id, s]) => `<a href="#${id}">${T(s)}</a>`).join('')}</nav>
       <div class="langs" role="group" aria-label="${T(t.langs)}">${other.map(l => `<a href="${rel(l)}" hreflang="${l.lang}" lang="${l.lang}" aria-label="${esc(l.name)}"${l.lang === t.lang ? ' aria-current="true"' : ''}>${esc(l.short)}</a>`).join('')}</div>
@@ -272,7 +272,7 @@ ${SPRITE}
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><a class="brand" href="#top" aria-label="${T(t.home)}">${logo(28)}<span>${word(20.3)}</span></a><p>${T(t.foot.legal)}</p></div>
+    <div><a class="brand" href="#top" aria-label="${T(t.home)}">${logo(26)}<span>${word(18.6)}</span></a><p>${T(t.foot.legal)}</p></div>
     <div id="sources"><h2>${T(t.foot.src)}</h2><ul><li><a href="${LINKS.unctad}" ${ext}>${T(t.foot.s1)}</a></li><li><a href="${LINKS.gie}" ${ext}>${T(t.foot.s2)}</a></li><li>${T(t.foot.s3)}</li></ul></div>
     <div><p>${T(t.foot.cookies)}</p><p>${T(t.foot.credits)}</p><p class="langs2">${other.map(l => `<a href="${rel(l)}" hreflang="${l.lang}" lang="${l.lang}"${l.lang === t.lang ? ' aria-current="true"' : ''}>${esc(l.name)}</a>`).join('')}</p></div>
   </div>
