@@ -13,5 +13,5 @@ Model 1 of seven, chosen on 24 December 2026: an **N** whose second half is a **
 - In the pages: `LOGO(height)` draws the mark, `WORDMARK(height of the N)` draws the name in the logo's own letters. The first half takes the text colour around it, the check takes `--logo`.
 - The mark is 1.38 times as high as the N of the name; the space between them is 0.3 times the height of the mark.
 - Icons: change `tools/make-icons.js`, then run `node tools/make-icons.js`. Copy `apple-touch-icon.png` to `projet/assets/icon-180.png`.
-- The website's film still shows the former logo. It changes with the final version of the film.
+- The website's film shows this logo too (final version, 24 December 2026).
 - Never stretch it, turn it, add a gradient or a shadow, or draw the check in another colour.

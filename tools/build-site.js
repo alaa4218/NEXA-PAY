@@ -6,7 +6,8 @@ const content = require('./site/content'), { render } = require('./site/page');
 function build() {
   const read = f => fs.readFileSync(path.join(__dirname, 'site', f), 'utf8'), css = read('site.css'), js = read('site.js');
   const stamp = crypto.createHash('sha256').update(css + js).digest('hex').slice(0, 8), out = { 'site.css': css, 'site.js': js }; // a new stamp makes browsers fetch the new files
-  for (const t of Object.values(content.LANGS)) out[(t.dirName ? t.dirName + '/' : '') + 'index.html'] = render(t, content, stamp);
+  const F = path.join(__dirname, '..', 'projet', 'assets', 'film'), film = crypto.createHash('sha256').update(Buffer.concat(fs.readdirSync(F).sort().map(f => fs.readFileSync(path.join(F, f))))).digest('hex').slice(0, 8); // same for the film, its cover and its subtitles
+  for (const t of Object.values(content.LANGS)) out[(t.dirName ? t.dirName + '/' : '') + 'index.html'] = render(t, content, stamp, film);
   return out;
 }
 module.exports = { build };
