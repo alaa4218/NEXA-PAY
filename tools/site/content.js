@@ -5,7 +5,7 @@ const LINKS = {
   site: 'https://nexapaydz.vercel.app/projet/', // public address of the website, used for sharing and search engines
   demo: 'https://nexapaydz.vercel.app/#demo',
   quiz: 'https://docs.google.com/forms/d/e/1FAIpQLSd3WjVaQWMNxoVNlsi1K2gbzw_bk_gZrQ5mN0yhysqja5d9EQ/viewform',
-  // To show a contact on the page, write it here, for example 'mailto:contact@exemple.com' or 'https://wa.me/213…'
+  // To show a contact on the page, write it here, for example 'mailto:…' or 'https://wa.me/213…'
   contact: '',
   unctad: 'https://unctad.org/publication/algeria-etrade-readiness-assessment',
   gie: 'https://news.radioalgerie.dz/fr/node/80108',
