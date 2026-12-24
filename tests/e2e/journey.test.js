@@ -193,7 +193,7 @@ async function run({ scenario, lang }) {
     await check('console: « À suivre » opens the late invoices', async () => {
       await page.click('[data-act="see-orders"][data-status="late"]'); await page.waitForFunction(() => location.hash === '#/orders'); await ready();
       same('late', await num('#o-n'), late.length); same('all late', await page.evaluate(() => [...document.querySelectorAll('.li-e small, .tw .b')].filter(e => !/En retard|Late/.test(e.textContent)).length), 0);
-      await open('#/overview'); await page.click('[data-act="see-shops"][data-show="never"]'); await page.waitForFunction(() => location.hash === '#/merchants'); await ready();
+      await open('#/overview'); await page.click('[data-act="see-shops"][data-show="never"]'); await page.waitForFunction(() => location.hash === '#/merchants'); await ready(); await page.waitForSelector('#m-res .li, #m-res tbody tr');
       same('never paid', await page.locator('#m-res .li, #m-res tbody tr').count(), 4);
     });
 
