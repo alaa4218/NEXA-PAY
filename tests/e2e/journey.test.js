@@ -357,10 +357,10 @@ async function run({ scenario, lang }) {
         const reg = await navigator.serviceWorker.getRegistration();
         if (!reg || !(reg.active || reg.waiting || reg.installing)) return { keys: 'none' };
         const keys = await caches.keys();
-        const c = keys.includes('nexapay-v8-1') ? await caches.open('nexapay-v8-1') : null;
+        const c = keys.includes('nexapay-v8-2') ? await caches.open('nexapay-v8-2') : null;
         return { keys: keys.join(','), font: !!(c && await c.match('fonts/readex-pro-latin-full.woff2')) };
       });
-      if (r.keys !== 'nexapay-v8-1' || !r.font) throw new Error(JSON.stringify(r));
+      if (r.keys !== 'nexapay-v8-2' || !r.font) throw new Error(JSON.stringify(r));
     });
   };
 
